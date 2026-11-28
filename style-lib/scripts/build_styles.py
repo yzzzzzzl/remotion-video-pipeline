@@ -135,6 +135,8 @@ def render_style_md(f):
 
 {HEADER_MD}
 
+**看图示例**：![{f['cn']}](preview.jpg) — 本画风 `demo.tsx` 真实渲染的静帧（1920×1080 缩至 480×270，frame 45 动效停稳）。60 张总览见 [PREVIEW.md](../PREVIEW.md)。
+
 ## 1. 它是什么，不是什么
 
 {f['signature']}
@@ -265,6 +267,8 @@ def render_index(data, fulls):
         "",
         f"共 **{len(fulls)}** 个画风 / **{len(cats)}** 类。选中一个 → 读 `styles/<slug>/STYLE.md` → 用 `core/StyleKit.tsx` 的 `<StyleStage>` 落地。",
         "",
+        "**看图选更直观**：[PREVIEW.md](PREVIEW.md) 收录 60/60 张真实渲染静帧；每个画风目录下也有 `preview.jpg`，`STYLE.md` 顶部内嵌同一张。",
+        "",
     ]
     by_cat = {}
     for f in fulls:
@@ -290,6 +294,40 @@ def render_index(data, fulls):
         "6. 想改画风或做自己的：见 `MY-STYLES.md`，成品放 `~/remotion-my-styles/<slug>/`，重跑本脚本即可并入索引。",
         "",
     ]
+    return "\n".join(lines)
+
+
+def render_preview_md(data, fulls):
+    """看图索引：60 张真实渲染静帧，按 12 类 × 5 排列。图片由 scripts/render_previews.py 产出。"""
+    cats = data["categories"]
+    by_cat = {}
+    for f in fulls:
+        by_cat.setdefault(f["cat"], []).append(f)
+    lines = [
+        "# 画风看图索引 · Style Preview",
+        "",
+        "**60 / 60 全覆盖**：每个画风一张真实渲染的静帧，直接由该画风自己的 `demo.tsx` 渲出",
+        "（1920×1080 @30fps，取 frame 45 动效停稳，按 0.25 缩至 480×270）。不是示意图，也不是提示词描述。",
+        "",
+        "一整支片只选一个 slug；动作另从 `motion-lib/INDEX.md` 挑，两层正交。",
+        "",
+        HEADER_MD,
+        "",
+        "总览拼图：[PREVIEW-grid.jpg](PREVIEW-grid.jpg)（12 类 × 5，5 列 × 12 行）。",
+        "单张示例在每个画风目录下的 `preview.jpg`，每张 `STYLE.md` 顶部也内嵌了同一张。",
+        "",
+    ]
+    for c in cats:
+        items = by_cat[c["id"]]
+        lines += [f"## {c['cn']} · {c['en']}", "", f"> {c['desc']}", "",
+                  "| " + " | ".join(" " for _ in items) + " |",
+                  "|" + "---|" * len(items)]
+        lines.append("| " + " | ".join(
+            f'<img src="{f["slug"]}/preview.jpg" width="220" alt="{f["cn"]}">' for f in items
+        ) + " |")
+        lines.append("| " + " | ".join(f"**{f['cn']}**<br>`{f['slug']}`" for f in items) + " |")
+        goods = list(dict.fromkeys(x for f in items for x in f["goodFor"][:2]))
+        lines += ["", f"适合：{'、'.join(goods)}", ""]
     return "\n".join(lines)
 
 
@@ -341,11 +379,13 @@ def main():
         (d / "demo.tsx").write_text(render_demo(f), encoding="utf-8")
 
     (STYLES_DIR / "INDEX.md").write_text(render_index(data, fulls), encoding="utf-8")
+    (STYLES_DIR / "PREVIEW.md").write_text(render_preview_md(data, fulls), encoding="utf-8")
     (CORE_DIR / "style-tokens.ts").write_text(render_tokens_ts(fulls), encoding="utf-8")
 
     print(f"generated {len(fulls)} styles / {len(data['categories'])} categories")
     print(f"  styles/<slug>/: STYLE.md + style.json + demo.tsx  ({len(fulls) * 3} files)")
     print("  styles/INDEX.md")
+    print("  styles/PREVIEW.md")
     print("  core/style-tokens.ts")
 
 

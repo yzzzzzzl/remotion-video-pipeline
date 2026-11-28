@@ -45,6 +45,8 @@ v1.8 之前，画风散在 `10-first-15s.md` §5 的主题映射表和 `Chrome.t
 
 完整表（含触发词、底板族、强调色）见 `style-lib/styles/INDEX.md`；每张卡的色板/字体/不变量/坑见 `style-lib/styles/<slug>/STYLE.md`。
 
+**看图选更直观**：`style-lib/styles/PREVIEW.md` 按 12 类排了 60/60 张真实渲染静帧，`PREVIEW-grid.jpg` 是一图看全的总览；每个画风目录下也有 `preview.jpg`。不是示意图，是该画风自己的 `demo.tsx` 渲出来的。
+
 ## 4. 怎么选（不追问）
 
 1. 读 `10-first-15s.md` §5 的**主题→类别**映射，先定 12 类里的哪一类。

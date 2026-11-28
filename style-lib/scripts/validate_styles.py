@@ -65,6 +65,11 @@ def main():
         d = STYLES / s["slug"]
         for name in ("STYLE.md", "style.json", "demo.tsx"):
             ok((d / name).is_file(), f"缺文件 {s['slug']}/{name}")
+        # 每个画风必须有一张能看的真实渲染静帧，不能只有代码
+        preview = d / "preview.jpg"
+        ok(preview.is_file(), f"缺看图示例 {s['slug']}/preview.jpg")
+        ok(preview.is_file() and preview.stat().st_size > 3000,
+           f"{s['slug']}/preview.jpg 体积异常（可能是空图）")
 
         full = json.loads((d / "style.json").read_text(encoding="utf-8"))
         ok(full["slug"] == s["slug"], f"{s['slug']}/style.json slug 不一致")
@@ -76,6 +81,7 @@ def main():
         ok("do not edit by hand" in md, f"{s['slug']}/STYLE.md 缺生成标记")
         ok("## 11. 质检" in md, f"{s['slug']}/STYLE.md 缺质检节")
         ok(s["slug"] in md, f"{s['slug']}/STYLE.md 未写出 slug")
+        ok("preview.jpg" in md, f"{s['slug']}/STYLE.md 未内嵌看图示例")
 
         tsx = (d / "demo.tsx").read_text(encoding="utf-8")
         ok("StyleStage" in tsx, f"{s['slug']}/demo.tsx 未使用 StyleStage")
@@ -89,6 +95,20 @@ def main():
     for c in cats.values():
         ok(f"## {c['cn']}" in index, f"INDEX.md 缺分类 {c['cn']}")
     ok("**60**" in index, "INDEX.md 总数不是 60")
+    ok("PREVIEW.md" in index, "INDEX.md 未指向看图索引")
+
+    preview_md = STYLES / "PREVIEW.md"
+    ok(preview_md.is_file(), "缺 styles/PREVIEW.md 看图索引")
+    if preview_md.is_file():
+        pm = preview_md.read_text(encoding="utf-8")
+        ok("do not edit by hand" in pm, "PREVIEW.md 缺生成标记")
+        ok("PREVIEW-grid.jpg" in pm, "PREVIEW.md 未指向总览拼图")
+        for s in styles:
+            ok(f'{s["slug"]}/preview.jpg' in pm, f"PREVIEW.md 未收录 {s['slug']}")
+        for c in cats.values():
+            ok(f"## {c['cn']}" in pm, f"PREVIEW.md 缺分类 {c['cn']}")
+    grid = STYLES / "PREVIEW-grid.jpg"
+    ok(grid.is_file() and grid.stat().st_size > 10000, "缺总览拼图 styles/PREVIEW-grid.jpg")
 
     tokens = (CORE / "style-tokens.ts").read_text(encoding="utf-8")
     ok("do not edit by hand" in tokens, "style-tokens.ts 缺生成标记")
@@ -111,7 +131,7 @@ def main():
         if len(errors) > 40:
             print(f"  ... and {len(errors) - 40} more")
         return 1
-    print("PASS: 60 styles / 180 generated files / index current / no Math.random / 12 stage types")
+    print("PASS: 60 styles / 180 generated files / 60 preview images / index current / no Math.random / 12 stage types")
     return 0
 
 

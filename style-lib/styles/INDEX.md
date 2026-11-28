@@ -8,6 +8,8 @@ Select one look for the whole film; pick motions separately from `motion-lib/IND
 
 共 **60** 个画风 / **12** 类。选中一个 → 读 `styles/<slug>/STYLE.md` → 用 `core/StyleKit.tsx` 的 `<StyleStage>` 落地。
 
+**看图选更直观**：[PREVIEW.md](PREVIEW.md) 收录 60/60 张真实渲染静帧；每个画风目录下也有 `preview.jpg`，`STYLE.md` 顶部内嵌同一张。
+
 ## 科技与界面 · Tech & Interfaces
 
 > 产品发布、工具演示、系统感

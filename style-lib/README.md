@@ -1,6 +1,6 @@
 # Remotion Style Library · 通用画风库
 
-一套 **Agent 无关**的 Remotion 讲解视频画风库：**60 个原创画风**，按「这支片整体要呈现什么气质」分 12 类；中英文触发词可查；每个画风有一张规则卡、一份机器元数据、一个最小 demo；全部底板集中在一个自包含的 `StyleKit.tsx` 里，只依赖 React + Remotion + 原生 CSS。
+一套 **Agent 无关**的 Remotion 讲解视频画风库：**60 个原创画风**，按「这支片整体要呈现什么气质」分 12 类；中英文触发词可查；每个画风有一张规则卡、一份机器元数据、一个最小 demo、一张**真实渲染的示例静帧**；全部底板集中在一个自包含的 `StyleKit.tsx` 里，只依赖 React + Remotion + 原生 CSS。
 
 参照 `lemomo-ai/lemo-opuscar` 的**组织方式**（通用入口 → 逐卡规则 → 索引 → 技术与导演指南 → 自定义目录 → 各 Agent 适配入口）。**色板、材质、镜头、不变量与坑全部为本项目原创，未复制其 STYLE.md 文本或 demo 代码**；也不依赖它的 Python / Three.js / Playwright / 素材管线。
 
@@ -51,6 +51,16 @@
 | K 绘画笔触 | 水彩笔刷、油画厚涂、彩铅科普、蜡笔绘本、浮世绘 | 故事、情绪、审美、儿童 |
 | L 几何与构成 | 包豪斯几何、装饰艺术、孟菲斯、构成主义蒙太奇、象形运动图形 | 概念、分类、方法论 |
 
+## 看图示例（60 / 60 都有）
+
+每个画风目录下都有 `preview.jpg`——不是示意图，而是用该画风自己的 `demo.tsx` 经 Remotion `renderStill` 渲出的静帧（1920×1080 @30fps，取 frame 45 动效停稳，缩至 480×270）。三个入口：
+
+- **一图看全**：[`styles/PREVIEW-grid.jpg`](styles/PREVIEW-grid.jpg)（12 类 × 5，5 列 × 12 行）
+- **按类翻**：[`styles/PREVIEW.md`](styles/PREVIEW.md)（每类一行，5 张并排 + 中文名 + slug）
+- **看单张**：`styles/<slug>/preview.jpg`，同时内嵌在该画风 `STYLE.md` 顶部
+
+`validate_styles.py` 已把「60 张 preview 必须存在且非空」列为硬校验项，缺一张即失败。改了色板要刷新示例，见下方命令。
+
 ## 目录
 
 ```text
@@ -59,7 +69,9 @@ style-lib/
 ├── SKILL.md / CLAUDE.md / GEMINI.md / .cursor/ / .github/
 │                          各 Agent 的自动发现入口
 ├── styles/INDEX.md        60 个画风索引（脚本生成，勿手改）
-├── styles/<slug>/         STYLE.md + style.json + demo.tsx（60 份）
+├── styles/PREVIEW.md      看图索引：60 张静帧按 12 类排（脚本生成，勿手改）
+├── styles/PREVIEW-grid.jpg 60 格总览拼图
+├── styles/<slug>/         STYLE.md + style.json + demo.tsx + preview.jpg（60 份）
 ├── STYLE-DIRECTOR.md      选画风、主题→类别、密度判定
 ├── STYLE-TECHNIQUE.md     实现契约、12 种底板族、质检、反模式
 ├── MY-STYLES.md           自定义画风流程
@@ -67,14 +79,17 @@ style-lib/
 ├── core/style-tokens.ts   60 份 token（脚本生成，勿手改）
 ├── core/README.md         API 速查 + 与动效库组合契约
 ├── _template/             新建画风模板
-└── scripts/               styles.json + build_styles.py + validate_styles.py
+└── scripts/               styles.json + build_styles.py + render_previews.py + validate_styles.py
 ```
 
 ## 命令
 
 ```bash
 python scripts/build_styles.py     # 改了 styles.json 或自定义画风后重建卡片与 INDEX.md
-python scripts/validate_styles.py  # 校验 60/60、字段完整、索引最新、无随机
+python scripts/validate_styles.py  # 校验 60/60、字段完整、索引最新、无随机、60 张示例齐全
+python scripts/render_previews.py \
+    --remotion-project <已 npm install 的 Remotion 工程> \
+    --ffmpeg <ffmpeg 路径>             # 改色板/底板后重渲 60 张 preview + 总览图
 ```
 
 ## 与 remotion-video-pipeline / motion-lib 的关系
@@ -84,4 +99,4 @@ python scripts/validate_styles.py  # 校验 60/60、字段完整、索引最新�
 - 是主流水线**阶段 0/4/5/6** 的画风来源；也可以脱离流水线单独用——任何 Remotion 工程拷走 `StyleKit.tsx` + `style-tokens.ts` 就能换皮。
 - 完整组合规范见 [`../references/14-style-library.md`](../references/14-style-library.md)。
 
-当前版本：**v1.0.0**（随主 skill v1.9.0 引入）。
+当前版本：**v1.1.0**（随主 skill v1.9.0 引入；v1.1.0 为 60 张看图示例补齐）。
