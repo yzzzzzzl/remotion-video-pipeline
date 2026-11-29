@@ -70,5 +70,24 @@
     "holo-reveal",
     "slow-push",
     "fore-back-title"
-  ]
+  ],
+  "quality": {
+    "grade": "C",
+    "contrast": 11.95,
+    "energy": "mid",
+    "energyScore": 0.534,
+    "minTitlePx": 72,
+    "riskyTex": [
+      "模糊"
+    ],
+    "riskyStage": false,
+    "previewMinWidth": 960,
+    "rules": [
+      "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+      "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+      "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读",
+      "不适合大字信息页（教程 / 清单 / 数字 / 逐条演示）；若必须用，标题 >=72px、改用短句，并把重影材质限制在底板层",
+      "材质含 模糊：只走底板，不压文字层"
+    ]
+  }
 }

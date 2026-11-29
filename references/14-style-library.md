@@ -43,16 +43,17 @@ v1.8 之前，画风散在 `10-first-15s.md` §5 的主题映射表和 `Chrome.t
 | 绘画笔触 | `watercolor` / `impasto` / `colored-pencil` / `crayon-book` / `ukiyo-e` | 故事、情绪、审美、儿童 |
 | 几何与构成 | `bauhaus` / `art-deco` / `memphis` / `constructivist` / `pictogram` | 概念、分类、方法论 |
 
-完整表（含触发词、底板族、强调色）见 `style-lib/styles/INDEX.md`；每张卡的色板/字体/不变量/坑见 `style-lib/styles/<slug>/STYLE.md`。
+完整表（含触发词、底板族、强调色、**可读性 A/B/C**、**色彩能量**）见 `style-lib/styles/INDEX.md`；每张卡的色板/字体/不变量/坑/可读性硬规则见 `style-lib/styles/<slug>/STYLE.md`；60 个画风的可读性总表与硬过滤规则见 `style-lib/styles/QUALITY.md`。
 
 **看图选更直观**：`style-lib/styles/PREVIEW.md` 按 12 类排了 60/60 张真实渲染静帧，`PREVIEW-grid.jpg` 是一图看全的总览；每个画风目录下也有 `preview.jpg`。不是示意图，是该画风自己的 `demo.tsx` 渲出来的。
 
 ## 4. 怎么选（不追问）
 
+0. 先查 `style-lib/styles/QUALITY.md`：**大字信息型内容只允许 A/B 级画风**，参考片 `chroma` 高时优先 `energy=high`。这一步优先于主题映射（`STYLE-DIRECTOR.md` §2.5）。
 1. 读 `10-first-15s.md` §5 的**主题→类别**映射，先定 12 类里的哪一类。
-2. 在该类的 5 个画风里按 `STYLE.md` §7 的「适合 / 不适合 / 触发词」选 1 个。
-3. 冲突时优先级：**不适合 > 适合 > 好看**。比如讲财报不要用 `crayon-book`，讲儿童不要用 `documentary`。
-4. 定不下来就用该类的第 1 个，写进配方卡即可，**不要问用户**。
+2. 在该类的 5 个画风里按 `STYLE.md` §7 与 §12 的「适合 / 不适合 / 触发词 / 可读性」选 1 个。
+3. 冲突时优先级：**可读性 > 不适合 > 适合 > 好看**。比如讲财报不要用 `crayon-book`，讲儿童不要用 `documentary`，31 条清单演示不要用 `risograph`（C 级、套印重影）。
+4. 定不下来就用该类第 1 个 A/B 级画风，写进配方卡即可，**不要问用户**。
 5. 一整支片只用这 1 个 slug；开场 15 秒、正片、结尾全部同一画风。
 
 ## 5. 落地代码
@@ -89,8 +90,10 @@ export const Shot = ({ local, at }) => (
 - [ ] 开场 15 秒与正片**同一套色板/字体/底板**；`10` 的 HUD 装饰在 450 帧后卸载，但画风底板保留。
 - [ ] 强调色 `accent` 只落在最重要的元素上；没有出现第二个同等权重的强调色。
 - [ ] 三帧抽查：起点前 1 帧底板已就位、主体未出现；起点后 2 帧色板/字体/材质全部生效且无溢出；停稳帧暗角/辉光不压字幕条。
-- [ ] 字幕条在任何画风下都可读（`StyledCaption` 用面板色 + 细边，别用画风强调色铺底）。
-- [ ] `python style-lib/scripts/validate_styles.py` 通过。
+- [ ] 字幕条在任何画风下都可读（对比度 ≥4.5，`StyledCaption` 用面板色 + 细边，别用画风强调色铺底）。
+- [ ] **可读性硬约束**：所选画风的 `QUALITY.md` 等级符合内容类型；主标题是实字、字号 ≥ `minTitlePx`；画中画示例图 ≥960×540（`14` §4、`STYLE-TECHNIQUE.md` §8）。
+- [ ] **对齐门禁**：`visual_parity.py --check` 的 `chroma` 达标；未达标按 `15-parity-gate.md` 与 `STYLE-DIRECTOR.md` §2.5 改选型/覆盖面积。
+- [ ] `python style-lib/scripts/validate_styles.py` 通过（2366 项断言，含 quality 契约）。
 - [ ] 与 `08-screen-rules.md` 四条铁律不冲突：画风只换皮，不增加文字块、不整页进场。
 
 ## 7. 改画风 / 做自己的画风
@@ -108,3 +111,6 @@ export const Shot = ({ local, at }) => (
 | 画风选了就不能用动效库 | 正相反，两层正交，取色传进去就行 |
 | 开场可以用另一套更炫的画风 | 开场与正片必须同画风；炫靠 H 组装饰特效，不靠换皮 |
 | 用户没说画风就得问他 | 按主题自动定，**不新增确认门**（G1/G2 仍是仅有的两道门） |
+| 画风好看就能用在清单/教程片 | 先看 `QUALITY.md` 的 A/B/C；C 级套印/发光会让大字发虚，实测被打回过 |
+| 用 `preview.jpg` 放大做画中画示例 | 那是 480×270 索引缩略图；用 `--scale 0.5 --suffix -hd` 渲 ≥960×540 |
+| 成片偏灰就再加一个强调色 | 违反画风不变量；应提高现有强调色覆盖或换 `energy=high` 画风 |

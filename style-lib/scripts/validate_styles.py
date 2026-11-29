@@ -77,9 +77,21 @@ def main():
         ok(full["stage"]["type"] in data["stageTypes"], f"{s['slug']} stage.type 未定义")
         ok(len(full["recommendedMotions"]) >= 2, f"{s['slug']} 未推荐动效")
 
+        # v1.10 可读性与色彩能量：防「字看不清 / 整片偏灰」复发
+        q = full.get("quality", {})
+        ok(q.get("grade") in ("A", "B", "C"), f"{s['slug']} 缺可读性等级")
+        ok(q.get("energy") in ("high", "mid", "low"), f"{s['slug']} 缺色彩能量")
+        ok(q.get("minTitlePx", 0) >= 44, f"{s['slug']} 最小标题字号过低")
+        ok(q.get("previewMinWidth", 0) >= 960, f"{s['slug']} 画中画示例图宽度下限过低")
+        ok(len(q.get("rules", [])) >= 3, f"{s['slug']} 缺可读性硬规则")
+
         md = (d / "STYLE.md").read_text(encoding="utf-8")
         ok("do not edit by hand" in md, f"{s['slug']}/STYLE.md 缺生成标记")
         ok("## 11. 质检" in md, f"{s['slug']}/STYLE.md 缺质检节")
+        ok("## 12. 可读性" in md, f"{s['slug']}/STYLE.md 缺可读性节")
+        ok(str(q.get("minTitlePx", "")) in md, f"{s['slug']}/STYLE.md 未写出最小标题字号")
+        if q.get("grade") == "C":
+            ok("不适合大字信息页" in md, f"{s['slug']} 是 C 级但没写大字信息页禁令")
         ok(s["slug"] in md, f"{s['slug']}/STYLE.md 未写出 slug")
         ok("preview.jpg" in md, f"{s['slug']}/STYLE.md 未内嵌看图示例")
 
@@ -96,6 +108,8 @@ def main():
         ok(f"## {c['cn']}" in index, f"INDEX.md 缺分类 {c['cn']}")
     ok("**60**" in index, "INDEX.md 总数不是 60")
     ok("PREVIEW.md" in index, "INDEX.md 未指向看图索引")
+    ok("可读性" in index and "能量" in index, "INDEX.md 缺可读性/能量列")
+    ok("QUALITY.md" in index, "INDEX.md 未指向质量总表")
 
     preview_md = STYLES / "PREVIEW.md"
     ok(preview_md.is_file(), "缺 styles/PREVIEW.md 看图索引")
@@ -110,11 +124,21 @@ def main():
     grid = STYLES / "PREVIEW-grid.jpg"
     ok(grid.is_file() and grid.stat().st_size > 10000, "缺总览拼图 styles/PREVIEW-grid.jpg")
 
+    quality_md = STYLES / "QUALITY.md"
+    ok(quality_md.is_file(), "缺 styles/QUALITY.md 可读性总表")
+    if quality_md.is_file():
+        qm = quality_md.read_text(encoding="utf-8")
+        ok("do not edit by hand" in qm, "QUALITY.md 缺生成标记")
+        ok("大字信息型" in qm, "QUALITY.md 缺硬规则")
+        for s in styles:
+            ok(f"`{s['slug']}`" in qm, f"QUALITY.md 未收录 {s['slug']}")
+
     tokens = (CORE / "style-tokens.ts").read_text(encoding="utf-8")
     ok("do not edit by hand" in tokens, "style-tokens.ts 缺生成标记")
     for s in styles:
         ok(f'"{s["slug"]}": {{' in tokens, f"style-tokens.ts 缺 {s['slug']}")
     ok("export const STYLE_SLUGS" in tokens, "style-tokens.ts 缺 STYLE_SLUGS")
+    ok("quality:" in tokens, "style-tokens.ts 缺 quality 契约")
 
     kit = (CORE / "StyleKit.tsx").read_text(encoding="utf-8")
     ok(no_random(kit), "StyleKit.tsx 用了 Math.random")

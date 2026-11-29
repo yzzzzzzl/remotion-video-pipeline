@@ -6,8 +6,9 @@
 
 | 用户的需求 | 去哪 |
 |---|---|
-| 没选画风 /「有哪些画风」 | [`styles/INDEX.md`](styles/INDEX.md) 按主题、触发词、类别查 |
-| 已选画风，要规则与坑 | `styles/<slug>/STYLE.md` |
+| 没选画风 /「有哪些画风」 | [`styles/INDEX.md`](styles/INDEX.md) 按主题、触发词、类别查（含可读性 / 能量两列） |
+| **选型前先过可读性 / 色彩能量** | [`styles/QUALITY.md`](styles/QUALITY.md)：A/B/C 评级、最小标题字号、≥960×540 示例图规则 |
+| 已选画风，要规则与坑 | `styles/<slug>/STYLE.md`（§12 是该画风的可读性硬约束） |
 | 怎么落地、组件 API | [`core/README.md`](core/README.md) + `core/StyleKit.tsx` |
 | 这一支片该选哪个画风、密度怎么定 | [`STYLE-DIRECTOR.md`](STYLE-DIRECTOR.md) |
 | 实现契约、质检、常见错误 | [`STYLE-TECHNIQUE.md`](STYLE-TECHNIQUE.md) |
@@ -18,7 +19,7 @@
 ## 开工顺序
 
 1. **先看用户自己的画风**：若 `~/remotion-my-styles/README.md` 存在，先读它；用户点名的画风先在自己的目录里找，再找库里的。
-2. **按主题选 1 个画风**：读 `styles/INDEX.md`，按主题对应到 12 类之一，再按 `STYLE.md` §7 的「适合 / 不适合 / 触发词」定 1 个 slug。拿不准时看 `styles/PREVIEW.md` 的 60 张真实渲染静帧（或 `PREVIEW-grid.jpg` 总览）比读文字快。**一整支片只用这一个**。
+2. **按主题选 1 个画风**：先查 `styles/QUALITY.md`——教程 / 清单 / 数字 / 逐条演示只允许 **A/B 级**，参考片色彩强时优先 `energy=high`；再读 `styles/INDEX.md` 按主题落到 12 类之一，按 `STYLE.md` §7 / §12 定 1 个 slug。拿不准时看 `styles/PREVIEW.md` 的 60 张真实渲染静帧（或 `PREVIEW-grid.jpg` 总览）比读文字快。**一整支片只用这一个**。
 3. **读那张画风卡**：`styles/<slug>/STYLE.md`，记下色板、字体、底板族、不变量、坑。
 4. **拷代码**：把 `core/StyleKit.tsx` + `core/style-tokens.ts` 拷进项目的 `src/components/`；不需要 `npm install` 任何新包。
 5. **包住整片**：`<StyleStage slug="...">` 放在 `Video.tsx` 最外层（或每个场景页最外层但值相同），开场、正片、结尾全用同一 slug。
@@ -34,7 +35,8 @@
 - **时序仍归台词**：`delay` 必须来自 `at(i)`，禁止写死秒数或常数帧；画风不接管动画锚点。
 - **禁 `Math.random()`**：底板与装饰全部确定性 CSS / 正弦派生；Remotion 逐帧独立渲染，随机会让画面抖动。
 - **不引入新 npm 依赖、不加载外部字体/图片**：字体栈全是系统字体，底板全是 CSS 渐变。
-- **字幕条必须可读**：`StyledCaption` 用面板色 + 细边，不要用强调色铺底。
+- **字幕条必须可读**：`StyledCaption` 用面板色 + 细边，不要用强调色铺底；对比度 ≥4.5。
+- **可读性等级硬过滤**：大字信息型内容只用 `QUALITY.md` 的 A/B 级；主标题是实字（禁重影/发光/模糊）、字号 ≥ `minTitlePx`；画中画示例图 ≥960×540，不放大 480×270 的 `preview.jpg`。
 - **开场 15 秒与正片同画风**：H 组装饰 450 帧后卸载，但画风底板保留（见 `../references/10-first-15s.md`）。
 
 ## 与完整流水线怎么配合
@@ -59,6 +61,7 @@ style-lib/
 ├── .github/               GitHub Copilot 指令
 ├── plugin/                Claude Code plugin 安装路径
 ├── styles/INDEX.md        60 个画风的索引（脚本生成，勿手改）
+├── styles/QUALITY.md      可读性 A/B/C + 色彩能量总表（脚本生成，勿手改）
 ├── styles/PREVIEW.md      看图索引：60 张真实渲染静帧（脚本生成，勿手改）
 ├── styles/PREVIEW-grid.jpg 60 格总览拼图
 ├── styles/<slug>/         STYLE.md + style.json + demo.tsx + preview.jpg（60 份）
@@ -75,6 +78,8 @@ style-lib/
 ## 常用命令
 
 ```bash
-python scripts/build_styles.py     # 从 styles.json + 用户自定义目录重建画风卡与 INDEX.md
-python scripts/validate_styles.py  # 校验 60/60、字段、索引、无随机、60 张示例齐全
+python scripts/build_styles.py     # 从 styles.json 重建画风卡 + INDEX/QUALITY + tokens
+python scripts/validate_styles.py  # 校验 60/60、字段、索引、无随机、60 张示例、quality 契约
+python scripts/render_previews.py --remotion-project <工程> --ffmpeg <ffmpeg> \
+    --scale 0.5 --suffix -hd       # 画中画用的 960x540 高清示例图（不覆盖缩略图）
 ```

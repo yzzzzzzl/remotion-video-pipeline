@@ -45,6 +45,15 @@ ffmpeg -y -i original.mp4 -vf "fps=1/10,scale=640:-1" -q:v 3 frames/frame_%03d.j
 
 **开场单独加密抽帧**：前 15 秒用 `fps=1`（1 秒一帧）单独抽一遍，统计镜头切点数、首屏 Hook 类型、常驻装饰层，写进配方卡。10 秒一帧会把整段开场直接漏掉，而开场恰恰是最该拆的地方（见 `10-first-15s.md`）。
 
+**抽完帧立刻量化，不要靠目测下结论**（v1.10）：
+
+```bash
+python scripts/visual_parity.py --reference source/reference.mp4 \
+    --out analysis/parity-baseline.json
+```
+
+实测教训：V3 的配方卡写了「原片单页停留偏长，我方按铁律加快切点」，而脚本量出参考片是 **21.6 次切/分**、我方成片只有 **1.49 次/分**——结论完全写反了。目测密集抽帧时容易把「碎片化快切」看成「页面停留久」。指标口径与基线字段见 `15-parity-gate.md` §2 / §4。
+
 ## 1.3 转写拿结构
 
 音频抽出来转写（`AudioTranscribe`，或本地 `faster-whisper`）：
@@ -87,6 +96,14 @@ ffmpeg -y -i original.mp4 -vn -ac 1 -ar 16000 -b:a 64k audio.mp3
 - 开场 15 秒：切点数 __ / 首屏 Hook 类型 __ / 常驻装饰层 __（见 `10-first-15s.md`）
 - 是否有「总览页复用」：是/否，复用次数
 - 转场方式：硬切/淡入/位移
+
+## 量化基线（由 scripts/visual_parity.py 产出，禁止目测填写）
+- 基线文件：analysis/parity-baseline.json
+- cuts_per_min / strong_cuts / motion / lum_std / chroma / max_static_run：__
+- 明暗结构：__（有无黑场↔亮场交替、大致占比；对应 lum_std）
+- 素材类型与占比估计：__（实拍 / 录屏 / 卡通 / 纯图形）
+- 我方目标：切点密度 ≥ 基线×0.45、运动量 ≥ 基线×0.45、明暗起伏 ≥ 基线×0.60、最长静止段 ≤ 基线×1.8
+- 覆盖项（题材确实不适用时写理由）：__
 
 ## 可迁移 / 不可迁移
 - 可迁移（结构、节奏、视觉语法）：

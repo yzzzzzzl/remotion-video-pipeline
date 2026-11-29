@@ -77,8 +77,10 @@ const t = getStyle(SLUG);
 
 - 全片只有 **1 个** slug（全局搜 `StyleStage` / `getStyle` 参数）。
 - 开场 15 秒与正片同一套色板/字体/底板；H 组装饰 450 帧后卸载，画风底板保留。
-- 字幕条在所有画风下可读；没有第二个同等权重的强调色。
-- `python scripts/validate_styles.py` 通过。
+- 字幕条在所有画风下可读（对比度 ≥4.5）；没有第二个同等权重的强调色。
+- **主标题是实字**：没有位移重影 / 发光 / 模糊 / 低透明度描边；字号 ≥ `styles/QUALITY.md` 的 `minTitlePx`。
+- **画中画示例图 ≥960×540**：用 `render_previews.py --scale 0.5 --suffix -hd` 重渲，不放大 `preview.jpg`。
+- `python scripts/validate_styles.py` 通过（含 60 个画风的 quality 契约断言）。
 
 ## 6. 常见错误
 
@@ -92,12 +94,17 @@ const t = getStyle(SLUG);
 | 把动画 `delay` 写死帧号 | 音画不同步 | 一律 `at(i)` |
 | 改 `MotionKit.tsx` 来适配画风 | 两层耦合、升级冲突 | 用 `color` / `style` prop |
 | 开场另用一套更炫的画风 | 违反铁律第 8 条 | 同画风，炫靠 H 组装饰 |
+| 主标题叠套印重影 / 发光 / 模糊 | 大字发虚，用户直接打回 | 标题层用实字；材质只留在 StyleStage 底板 |
+| 把 480×270 的 `preview.jpg` 放大当画中画 | 示例图糊，观感像整个画风都糊 | `--scale 0.5 --suffix -hd` 渲 ≥960×540 |
+| 教程片选了 C 级画风 | 清单/数字读不清 | 按 `QUALITY.md` 换 A/B 级，或按 §8 降级使用 |
 
 ## 7. 自检命令
 
 ```bash
-python scripts/build_styles.py     # 重建 180 份三件套 + INDEX.md + style-tokens.ts
-python scripts/validate_styles.py  # 1601 项断言：60/60、字段、索引、无随机、12 底板族
+python scripts/build_styles.py     # 重建 180 份三件套 + INDEX/PREVIEW/QUALITY + style-tokens.ts
+python scripts/validate_styles.py  # 2366 项断言：含 60 个画风的 quality 契约与可读性规则
+python scripts/render_previews.py --remotion-project <工程> --ffmpeg <ffmpeg> \
+    --scale 0.5 --suffix -hd       # 画中画用的 960x540 高清示例图
 ```
 
 在任何 Remotion 工程里验证可渲染：把 `core/StyleKit.tsx` + `core/style-tokens.ts` 拷进 `src/components/`，注册一个 `Composition` 用 `<StyleStage>`，跑 `remotion still` 抽帧目检。用 esbuild 批量编译全部 `demo.tsx` 可一次性查语法：
@@ -110,3 +117,14 @@ esbuild.build({
   outdir: "out/compile",
 });
 ```
+
+## 8. 可读性硬约束（v1.10）
+
+这一节是**实现层**的兜底；选型层的过滤在 `STYLE-DIRECTOR.md` §2.5，指标层的门禁在 `../references/15-parity-gate.md`。
+
+1. **标题层与底板层分离**：`StyleStage` 的纹理 / 网格 / 辉光 / 划痕只作用于底板；标题、数字、卡片文字必须画在独立的实字层，不得继承 `textShadow` 彩 offset、`filter: blur()`、`mixBlendMode` 或低透明度描边。套印类效果只允许出现在底板或装饰图形上。
+2. **字号下限**：主标题 ≥ `getStyle(slug).quality.minTitlePx`（A 44 / B 56 / C 72 @1920×1080）；竖屏按 `../references/10-first-15s.md` §10 换算后仍不得缩到下限以下。
+3. **对比度**：字幕条文字 / 面板 ≥4.5；主文字 / 底色按 `QUALITY.md` 的 `contrast` 记录值，实测低于 4.5 一律按 C 级处理。
+4. **示例图分辨率**：任何要在成片里当画中画展示的画风示例，必须 ≥960 宽；`preview.jpg` 是 480×270 的**索引缩略图**，只用于 `PREVIEW.md` 与 `STYLE.md` 内嵌。
+5. **不改源码取巧**：可读性问题通过换画风 / 换实字层 / 提高覆盖解决，不要为了「看起来清楚」改 `StyleKit.tsx` 的底板实现；改了要同步 `styles.json` → `build_styles.py` → `validate_styles.py`。
+6. **验收**：`validate_styles.py` 会校验 60 个 `style.json` 的 `quality` 字段、每张 `STYLE.md` 的 §12、C 级画风的大字禁令、`QUALITY.md` 收录完整性。任一失败都不要交付成片。

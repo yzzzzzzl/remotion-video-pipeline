@@ -17,6 +17,16 @@
 4. 同步专项（铁律三）：每个进场锚点抽两帧——「台词发声后 2 帧」应正在进场，「发声前 5 帧」应还没出现
 5. 逐页过 `08-screen-rules.md` 的六道自检卡（半成品首帧 / ≤5 元素 / 锚点可指认 / 无 3 秒静止 / 抽象逻辑有示意 / 开场专项）；**开场另过 `10-first-15s.md` §7**（≥6 页、单页 ≤75 帧、frame 0 在动、无 1.5s 静止、画风一致、HUD 在 450 帧后无残留）
 6. 改一处 → 只重渲**受影响区间**的静帧确认，再进全片
+7. **全片渲染后过成片级量化门禁**（v1.10，自动检查，不是用户确认门）：
+
+```bash
+python scripts/visual_parity.py --render output/final.mp4 \
+    --baseline analysis/parity-baseline.json --check \
+    --json analysis/qc/parity.json
+# 模式 B 无参考片：python scripts/visual_parity.py --render output/final.mp4 --check
+```
+
+任一 FAIL **不得交付**；输出会逐项指出该改 skill 的哪一层，按 `15-parity-gate.md` §5 回去改规范/组件再重走阶段 4~6，**禁止只在工程里手调这条片子**。
 
 已知典型缺陷对照：
 
@@ -31,6 +41,9 @@
 | **某页风格突然不像全片** | 外部素材跳过统一画风预处理（`12` §5），或直接用原始网图 |
 | **素材页渲染 404 / 掉帧** | 路径没从 `public/` 起（`staticFile()` 参数不含前缀），或素材分辨率过大 / 用了 `<Video>`；见 `12` §6、§8 |
 | **网图整页铺着不动** | 违反铁律一/四，素材被当背景；见 `12` §7 |
+| **静帧张张合格，整片却「平 / 慢」** | 缺全片级指标：`cuts_per_min` / `motion` / `lum_std` 不达标；每页整页淡入磨掉切点、总览页复用只改高亮、全片一张底板。见 `15` §1、`04` 节奏配额、`05` 光照层 |
+| **大字发虚 / 示例图糊** | 画风套印重影压到文字层、480×270 缩略图放大；改 `style-lib/QUALITY.md` 的可读性等级与 ≥960×540 规则，见 `14` §6 |
+| **成片偏灰、缺色彩层次** | 选型没看 `energy`；按 `STYLE-DIRECTOR.md` §2.5 换 high 画风或提高强调色覆盖 |
 
 ## 渲染
 
@@ -48,6 +61,7 @@ ffprobe -show_entries format=duration -show_entries stream=codec_type,width,heig
 ```
 
 - 版本命名：`<标题>.mp4` → `<标题>-真人配音版.mp4` → `<标题>-分镜增强版.mp4` → `<标题>-科技感开场版.mp4`……**每次改稿出新文件，不覆盖**，用户经常要回退
+- **量化门禁在渲染之后跑**：`visual_parity.py --check` 读的是成片 MP4；FAIL 时保留旧版成片，按 `15` §5 改完再出新版本
 
 ## 改稿速查（数据驱动的好处）
 
@@ -58,6 +72,7 @@ ffprobe -show_entries format=duration -show_entries stream=codec_type,width,heig
 | 用户重录配音 | 替换 `source/` 录音 | 路线 B 全流程 → **重走 G2** → 渲染 |
 | 换 AI 音色 / 语速 | `--voice` / `--rate` | `make_audio.py` 重跑 + timeline 重算 → **重走 G2** → 渲染 |
 | 换配色/字体 | `Chrome.tsx` 的 `C` / `FONT` + `Video.tsx` 全局背景色 | 仅渲染（音轨没变，不用重走 G2） |
+| **节奏 / 运动 / 明暗 / 色彩不达标** | **先改 skill 对应层**（`04` 配额、`ShotEngine.camera`、`05` 光照层、`STYLE-DIRECTOR` 能量裁决），再回到工程重排镜头表 | 仅渲染 + 重跑 `--check`；音轨不变不用重走 G2 |
 | 调某页动画 | `Scenes.tsx` 该组件 | 仅渲染 |
 | **重做开头 15 秒** | 新建/改 `scenes/Opening.tsx`，`Scenes.tsx` 把 `HookScene` 指向它 | **仅渲染**（音轨/时间轴零改动）；按 `10-first-15s.md` §7 重验 |
 | 加/减章节 | scenes.json 章节与行 + 新 Scene 组件 + `SCENE_COMPONENTS` | 全链路（回到 G1） |
@@ -79,3 +94,5 @@ ffprobe -show_entries format=duration -show_entries stream=codec_type,width,heig
 - 口播稿纯文本（提词器格式）
 - 配音路线已在 G1 选定、音轨已在 G2 试听确认；若走的是 AI 配音，说明这是 TTS 草稿级音质，用户日后想换真人录音随时可走路线 B 并重走 G2
 - **开头 15 秒已按 `10-first-15s.md` 验收**（报出镜头页数与单页最长帧数），且开场画风/色板/背景与正片一致
+- **`visual_parity.py --check` 全项 PASS**（模式 A 附 `parity-baseline.json` 与 `analysis/qc/parity.json`，模式 B 注明采用内置下限）；任一 FAIL 已按 `15` §5 回到 skill 层修复
+- **画风可读性已过**：`QUALITY.md` 等级符合内容类型、主标题实字且字号达标、画中画示例图 ≥960×540（`14` §6）

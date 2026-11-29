@@ -28,23 +28,32 @@
 每章一个 `ShotDef[]`，`from` 是**本章内的台词行索引**（不是帧！），引擎自动换算时间：
 
 ```tsx
-type ShotDef = { from: number; Comp: React.FC<ShotProps> };
+type ShotDef = {
+  from: number;
+  Comp: React.FC<ShotProps>;
+  camera?: CameraMove;      // 镜头层动作，默认 "push"（1.0→1.06 缓推近）
+  intensity?: number;       // 幅度倍数，默认 1
+  transition?: "cut" | "fade"; // 默认 "cut" 硬切；要淡入必须显式写 "fade"
+  noFadeIn?: boolean;       // 首屏页设 true，保证 frame 0 有内容
+};
 
 const CH1_SHOTS: ShotDef[] = [
-  { from: 0, Comp: (p) => <Overview1 {...p} hl={-1} /> },  // 总览，无高亮
-  { from: 1, Comp: (p) => <Overview1 {...p} hl={0} /> },  // 总览，点亮①
-  { from: 2, Comp: Expl1Code },                            // 解释页
-  { from: 4, Comp: Expl2Flow },
-  { from: 5, Comp: (p) => <Overview1 {...p} hl={1} acc={[true,false,false]} /> },
-  { from: 6, Comp: Expl3Compare },
-  { from: 8, Comp: (p) => <Overview1 {...p} hl={2} acc={[true,true,false]} /> },
-  { from: 9, Comp: Expl4Assets },
-  { from: 11, Comp: Expl5Reuse },
-  { from: 13, Comp: (p) => <Overview1 {...p} hl={3} acc={[true,true,true]} /> }, // 收束
+  { from: 0, Comp: (p) => <Overview1 {...p} hl={-1} />, camera: "push", noFadeIn: true },
+  { from: 1, Comp: (p) => <Overview1 {...p} hl={0} />, camera: "pan-right" },
+  { from: 2, Comp: Expl1Code, camera: "parallax" },
+  { from: 4, Comp: Expl2Flow, camera: "push", intensity: 1.4 },
+  { from: 5, Comp: (p) => <Overview1 {...p} hl={1} acc={[true,false,false]} />, camera: "pull" },
+  { from: 6, Comp: Expl3Compare, camera: "pan-left" },
+  { from: 8, Comp: (p) => <Overview1 {...p} hl={2} acc={[true,true,false]} />, camera: "push" },
+  { from: 9, Comp: Expl4Assets, camera: "tilt-down" },
+  { from: 11, Comp: Expl5Reuse, camera: "parallax" },
+  { from: 13, Comp: (p) => <Overview1 {...p} hl={3} acc={[true,true,true]} />, camera: "pull" },
 ];
 ```
 
-引擎（`assets/components/ShotEngine.tsx`）按「当前说到第几句」选镜头，并用相邻两页的 `relStart` 算出本页时长，做 7 帧淡入 + 36px 上滑转场。
+引擎（`assets/components/ShotEngine.tsx` v1.10）按「当前说到第几句」选镜头，用相邻两页的 `relStart` 算本页时长，并施加 `camera` 的确定性镜头变换（推 / 拉 / 摇 / 视差 / 手持，全部 `local` + 正弦派生，无 `Math.random()`）。
+
+**默认硬切**：v1.9 之前每页都套 7 帧淡入 + 6 帧淡出 + 36px 上滑，把硬切磨成渐变，实测成片 scene 检测只测到 4 次切换（参考片 45 次）。v1.10 起 `transition` 默认 `"cut"`；只有章与章之间确实需要柔和过渡时才显式写 `"fade"`。要说清一件事：**镜头层动作（camera）与元素动作（motion-lib）是两回事**，前者让整页机位在动，后者让某个元素进场，两者正交、可叠加。
 
 ## 从稿子到镜头表的做法
 
@@ -56,6 +65,23 @@ const CH1_SHOTS: ShotDef[] = [
 
 实测：80 句台词 → 34 个镜头页，单页 4~15 秒，成片 3 分 52 秒。
 
+## 正片节奏配额（v1.10，配合 `15-parity-gate.md`）
+
+「一页 4~15 秒、不超过 15 秒」只是上限，不足以保证整片节奏。阶段 1 量出参考片基线后，按下面把数字翻译成镜头表，**配额写进 `XXX_SHOTS` 而不是留在配方卡里**：
+
+| 基线指标 | 镜头表该怎么做 | 验收 |
+|---|---|---|
+| `cuts_per_min` | 一页只扛 1~2 句；总览页复用时**换 `camera` 或换景别**，不能只改高亮位；正片默认 `transition: "cut"` | 成片切点密度 ≥ 基线×0.45 |
+| `motion` | 每页显式标 `camera`（默认 `"push"` 已兜底）；页内至少 **2 个 beat**（元素错峰进场 + 数字滚动 / 遮罩揭示 / 连线生长） | `motion` ≥ 基线×0.45 |
+| `lum_std` | 全片至少 **2 种明暗场景**（深底冲击页 ↔ 亮底解释页）；同一画风 slug 下切换底板明暗变体或叠一层可控光照，不许从头到尾一张底板 | `lum_std` ≥ 基线×0.60 |
+| `max_static_run` | 任取 3 秒抽 3 帧必须不同；静止元素 >3s 挂缓推 / 缓移；观点页点亮后仍要有永动小元素 | 最长静止段 ≤ 6s |
+| `chroma` | 选 `energy=high` 的画风或提高现有强调色在主体区的覆盖（不加第二个强调色） | `chroma` ≥ 基线×0.60 |
+| 参考片素材驱动 | 按 `12` §0.1 定覆盖率，A/B 档页写进素材清单；每章至少 1 页有非代码元素（实拍 / 录屏 / 高清示例图 / 纹理） | 素材清单无空字段 |
+
+**首屏页**必须 `noFadeIn: true` 且 frame 0 有静态可见元素（大数字 / 主张短句），否则整页淡入会让第一帧空白。
+
+> 这些配额是「把差距修在 skill 里」的落点：以前只在某个工程的 `Scenes.tsx` 里手调，下一支片照样复发。现在镜头表 DSL 自带 `camera` / `transition`，阶段 6 用 `visual_parity.py --check` 统一验收。
+
 ## 反面案例
 
 - **开场沿用正片节奏**：前 15 秒只给 1~2 页，元素长完就静止 → 生硬、没有吸引力（实测被用户当场打回，见 `10-first-15s.md`）
@@ -65,6 +91,10 @@ const CH1_SHOTS: ShotDef[] = [
 - **一整页元素同时出现**：AI 味 PPT 感；必须逐个进场并卡台词帧
 - **先囤素材再定分镜**：会为了用完素材硬塞页，退化成「一页一图」——素材必须跟着分镜走（`12` §1）
 - **网图铺满主体区当背景**：违反铁律一，即使图再贴题也不行（`12` §7）
+- **每页都淡入淡出**：16 个镜头页被磨成 4 次可检测的切换，`cuts_per_min` 掉到参考片的 7%（见 `15` §1）；默认硬切，只有章界才用 `fade`
+- **总览页复用只改高亮位**：画面几乎不动，`motion` 与 `max_static_run` 一起挂；复用时换 `camera` / 景别
+- **全片一张底板走到底**：`lum_std` 只有参考片的 16%，观感「平」；安排 ≥2 种明暗场景
+- **镜头表不写 `camera`**：靠元素淡入凑运动量，观众感受到的仍是静止画面
 
 ## 常见 bug：错位一格
 
@@ -76,7 +106,8 @@ const CH1_SHOTS: ShotDef[] = [
 
 ## 页面组件写法约定
 
-- 组件只接收 `{ local, len }`（本页内帧号 / 本页帧长），**不要**在组件里判断全局时间
+- 组件只接收 `{ local, len, at }`（本页内帧号 / 本页帧长 / 台词锚点），**不要**在组件里判断全局时间
+- **整页的机位变化交给 `ShotDef.camera`**，不要在组件里再写一层 `AbsoluteFill` 的 transform——两处叠加会让幅度失控，也无法在镜头表里统一验收
 - 进场统一用 `popIn(local, delay)`（见 `Chrome.tsx`），`delay` 用本页内帧号，错开 8~12 帧
 - 循环呼吸类动效（光晕、声波、光标闪烁）用 `local` 驱动，保证每页重新起势
 - 同一页面组件的不同状态用 props（`hl` 高亮位、`acc` 已完成位），不要复制成多个组件

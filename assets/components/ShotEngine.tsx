@@ -2,24 +2,28 @@ import React from "react";
 import { interpolate, Easing } from "remotion";
 
 /* ============================================================
-   ShotEngine — 台词行索引驱动的镜头页切换引擎
-   从 Scenes.tsx 中抽出的已验证实现，直接拷贝使用。
+   ShotEngine — 台词行索引驱动的镜头页切换引擎（v1.10）
 
    用法（每章）:
      import { ShotSequence, ShotDef } from "./ShotEngine";
      const CH1_SHOTS: ShotDef[] = [
-       { from: 0, Comp: (p) => <Overview {...p} hl={-1} /> },
-       { from: 1, Comp: (p) => <Overview {...p} hl={0} /> },
-       { from: 2, Comp: ExplCode },
+       { from: 0, Comp: (p) => <Overview {...p} hl={-1} />, camera: "push", noFadeIn: true },
+       { from: 1, Comp: (p) => <Overview {...p} hl={0} />, camera: "pan-right" },
+       { from: 2, Comp: ExplCode, camera: "parallax", transition: "cut" },
      ];
      export const Ch1Scene: React.FC<SceneProps> = (p) => (
        <ShotSequence shots={CH1_SHOTS} local={p.local} len={p.len} lines={p.lines} />
      );
 
-   规则见 references/04-shot-design.md:
+   规则见 references/04-shot-design.md 与 references/15-parity-gate.md：
    - from = 本章内的台词行索引（不是帧）
    - 页时长 = 相邻两页 from 行的 relStart 之差
-   - 转场 = 7 帧淡入 + 36px 上滑
+   - v1.10 起默认「硬切」（不再整页淡入淡出）：旧版每页 7 帧淡入 + 6 帧淡出
+     把硬切磨成渐变，成片 scene 检测只测到 4 次切换，是节奏差距的直接原因。
+     要柔和转场必须显式写 transition: "fade"
+   - camera = 镜头层动作（推/拉/摇/视差/手持），默认缓推近 1.0→1.06。
+     元素动作仍由 motion-lib/ 负责，两者正交；全部确定性，禁 Math.random()
+   - noFadeIn = 首屏页专用：frame 0 必须已有可见内容（修开场首帧空白）
    ============================================================ */
 
 export type SceneLine = { text: string; relStart: number; dur: number };
@@ -40,7 +44,25 @@ export type ShotProps = {
    */
   at: (chapterLineIdx: number) => number;
 };
-export type ShotDef = { from: number; Comp: React.FC<ShotProps> };
+
+/** 镜头层动作（整页的机位变化），与 motion-lib 的元素动作正交。 */
+export type CameraMove =
+  | "none" | "push" | "pull"
+  | "pan-left" | "pan-right" | "tilt-up" | "tilt-down"
+  | "parallax" | "handheld";
+
+export type ShotDef = {
+  from: number;
+  Comp: React.FC<ShotProps>;
+  /** 镜头动作，默认 "push"（缓推近 1.0→1.06）；锁死机位要显式写 "none"。 */
+  camera?: CameraMove;
+  /** 镜头幅度倍数，默认 1；0.5 更克制，1.5 更明显。 */
+  intensity?: number;
+  /** 转场，默认 "cut"（硬切）；"fade" 才走 7 帧淡入 + 36px 上滑。 */
+  transition?: "cut" | "fade";
+  /** 首屏页设 true：跳过整页转场，保证 frame 0 有内容。 */
+  noFadeIn?: boolean;
+};
 
 const shotTransition = (local: number, len: number) => {
   const fadeIn = interpolate(local, [0, 7], [0, 1], {
@@ -56,6 +78,36 @@ const shotTransition = (local: number, len: number) => {
       easing: Easing.out(Easing.cubic),
     }),
   };
+};
+
+/** 确定性镜头变换：只用 local 与固定周期正弦，逐帧可复现、无随机数。 */
+const cameraTransform = (sl: number, slLen: number,
+                         move: CameraMove, k: number): string => {
+  const p = Math.min(1, Math.max(0, sl / Math.max(1, slLen)));
+  const e = p * p * (3 - 2 * p); // smoothstep，页内匀速起止
+  let x = 0, y = 0, scale = 1, rot = 0;
+  switch (move) {
+    case "push":      scale = 1 + 0.06 * k * e; break;
+    case "pull":      scale = 1.06 - 0.06 * k * e; break;
+    case "pan-left":  x = -72 * k * e; break;
+    case "pan-right": x = 72 * k * e; break;
+    case "tilt-up":   y = -42 * k * e; break;
+    case "tilt-down": y = 42 * k * e; break;
+    case "parallax":
+      x = Math.sin(sl / 45) * 14 * k;
+      y = Math.cos(sl / 60) * 8 * k;
+      scale = 1.02 + 0.012 * Math.sin(sl / 50) * k;
+      break;
+    case "handheld":
+      x = (Math.sin(sl / 17) * 3 + Math.sin(sl / 7) * 1.2) * k;
+      y = Math.cos(sl / 23) * 2.5 * k;
+      rot = Math.sin(sl / 31) * 0.35 * k;
+      break;
+    case "none":
+    default: break;
+  }
+  return `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) ` +
+         `scale(${scale.toFixed(4)}) rotate(${rot.toFixed(3)}deg)`;
 };
 
 const Fill: React.FC<{ children: React.ReactNode; style?: React.CSSProperties }> = ({
@@ -98,10 +150,16 @@ export const ShotSequence: React.FC<{
     return Math.max(0, rel - shotStart);
   };
 
-  const tr = shotTransition(sl, slLen);
+  const tr = (shot.transition === "fade" && !shot.noFadeIn)
+    ? shotTransition(sl, slLen)
+    : { opacity: 1, ty: 0 };
+  const cam = cameraTransform(sl, slLen, shot.camera ?? "push", shot.intensity ?? 1);
+
   return (
     <Fill style={{ opacity: tr.opacity, transform: `translateY(${tr.ty}px)` }}>
-      <Comp local={sl} len={slLen} at={at} />
+      <Fill style={{ transform: cam, transformOrigin: "center center" }}>
+        <Comp local={sl} len={slLen} at={at} />
+      </Fill>
     </Fill>
   );
 };

@@ -49,6 +49,82 @@ def mix(a, b, ratio):
     return rgb2hex(tuple(ra[i] * (1 - ratio) + rb[i] * ratio for i in range(3)))
 
 
+# ---- v1.10：可读性与色彩能量派生（数据驱动，禁止手改生成文件） ----
+# 触发来源：v1.9 的 risograph 套印重影让大字发虚、480x270 预览图放大当画中画，
+# 用户反馈「字都看不清」。这类问题必须在选画风之前就被拦住，而不是渲完再返工。
+RISKY_TEX = ("套印", "重影", "偏移", "抖动", "辉光", "扫描线", "网点", "粉尘",
+             "划痕", "颗粒", "摩尔纹", "半调", "柔焦", "模糊", "磷光")
+RISKY_STAGE = {"glow", "scanlines", "film", "dots", "lens", "chalk"}
+GRADE_TITLE_PX = {"A": 44, "B": 56, "C": 72}
+
+
+def rel_luma(h):
+    def lin(c):
+        c = c / 255.0
+        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+    r, g, b = hex2rgb(h)
+    return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+
+
+def contrast_ratio(a, b):
+    la, lb = rel_luma(a), rel_luma(b)
+    hi, lo = max(la, lb), min(la, lb)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def hsv_sat(h):
+    r, g, b = hex2rgb(h)
+    mx, mn = max(r, g, b), min(r, g, b)
+    return 0.0 if mx == 0 else (mx - mn) / mx
+
+
+def derive_quality(f):
+    """从色板 + 底板族 + 材质派生「可读性等级」与「色彩能量」。"""
+    p = f["palette"]
+    contrast = min(contrast_ratio(p["text"], p["bg"]),
+                   contrast_ratio(p["text"], p["surface"]))
+    tex = f["stage"]["texture"]
+    risky_tex = [w for w in RISKY_TEX if w in tex]
+    risky_stage = f["stage"]["type"] in RISKY_STAGE
+
+    if contrast >= 7.0 and not risky_tex and not risky_stage:
+        grade = "A"
+    elif contrast >= 4.5 and not risky_tex:
+        grade = "B"
+    else:
+        grade = "C"
+
+    energy_score = (0.45 * hsv_sat(p["accent"])
+                    + 0.25 * hsv_sat(p["accent2"])
+                    + 0.30 * min(1.0, abs(rel_luma(p["accent"]) - rel_luma(p["bg"])) * 1.2))
+    energy = "high" if energy_score >= 0.55 else ("mid" if energy_score >= 0.32 else "low")
+
+    rules = [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读",
+    ]
+    if grade == "C":
+        rules.append("不适合大字信息页（教程 / 清单 / 数字 / 逐条演示）；若必须用，"
+                     "标题 >=72px、改用短句，并把重影材质限制在底板层")
+    if risky_tex:
+        rules.append("材质含 " + "、".join(risky_tex) + "：只走底板，不压文字层")
+    if energy == "low":
+        rules.append("色彩能量低：参考片 chroma 高时需提高强调色在主体区的覆盖，或换 high 画风")
+
+    return {
+        "grade": grade,
+        "contrast": round(contrast, 2),
+        "energy": energy,
+        "energyScore": round(energy_score, 3),
+        "minTitlePx": GRADE_TITLE_PX[grade],
+        "riskyTex": risky_tex,
+        "riskyStage": risky_stage,
+        "previewMinWidth": 960,
+        "rules": rules,
+    }
+
+
 def build_full(s, data):
     cats = {c["id"]: c for c in data["categories"]}
     defs = data["categoryDefaults"][s["cat"]]
@@ -89,7 +165,7 @@ def build_full(s, data):
         "density": defs["density"],
         "fps": 30,
     }
-    return {
+    full = {
         "slug": s["slug"],
         "cn": s["cn"],
         "en": s["en"],
@@ -109,6 +185,8 @@ def build_full(s, data):
         "pitfalls": s["pit"],
         "recommendedMotions": RECOMMEND[s["cat"]],
     }
+    full["quality"] = derive_quality(full)
+    return full
 
 
 def render_style_md(f):
@@ -116,7 +194,34 @@ def render_style_md(f):
     fo = f["fonts"]
     st = f["stage"]
     mo = f["motion"]
+    q = f["quality"]
     rec = "、".join(f"`{x}`" for x in f["recommendedMotions"])
+    qrows = "\n".join(f"| {k} | {v} |" for k, v in [
+        ("可读性等级", f"**{q['grade']}**"),
+        ("文字 / 底板对比度", f"{q['contrast']} : 1"),
+        ("色彩能量", f"`{q['energy']}`（score {q['energyScore']}）"),
+        ("主标题最小字号", f"{q['minTitlePx']}px @1920x1080"),
+        ("画中画示例图最小宽度", f"{q['previewMinWidth']}px"),
+        ("风险材质", "、".join(q["riskyTex"]) or "无"),
+    ])
+    qrules = "\n".join(f"- {x}" for x in q["rules"])
+    qblock = f"""## 12. 可读性与色彩能量（v1.10 硬约束）
+
+> 由 `scripts/build_styles.py` 从色板与底板族派生，**选画风之前先看这一节**。
+> 触发来源：`risograph` 的套印重影让大字发虚、480x270 预览图放大成画中画，用户反馈「字都看不清」。
+
+| 项 | 值 |
+|---|---|
+{qrows}
+
+**硬性规则**：
+
+{qrules}
+
+- 大字信息型内容（教程 / 清单 / 数字 / 逐条演示）只允许 **A / B 级**画风；C 级只能用于氛围页或情绪片。
+- 主流水线 `references/15-parity-gate.md` 的 `chroma` 指标偏高时，优先选 `energy=high` 的画风。
+- 全库 60 个画风的评级总表见 `styles/QUALITY.md`。
+"""
     rows = "\n".join(f"| {k} | `{v}` |" for k, v in [
         ("背景 bg", p["bg"]), ("面板 surface", p["surface"]), ("面板提亮 surface2", p["surface2"]),
         ("主文字 text", p["text"]), ("次级文字 dim", p["dim"]), ("主强调 accent", p["accent"]),
@@ -211,6 +316,8 @@ def render_style_md(f):
 - 起点后 2 帧：色板、字体、网格/材质全部生效，无溢出。
 - 结果停稳帧：强调色只落在最重要的元素上，暗角 / 辉光不压字幕条。
 - 另查：`Math.random()` 零命中；H 组装饰 450 帧后完全卸载；整片只出现一个画风 slug。
+
+{qblock}
 """
 
 
@@ -269,17 +376,22 @@ def render_index(data, fulls):
         "",
         "**看图选更直观**：[PREVIEW.md](PREVIEW.md) 收录 60/60 张真实渲染静帧；每个画风目录下也有 `preview.jpg`，`STYLE.md` 顶部内嵌同一张。",
         "",
+        "**选之前先看可读性**：`可读性` 列 A/B/C 由色板对比度与底板材质派生，大字信息型片子只允许 A/B；"
+        "`能量` 列用于对齐参考片的色彩强度。总表与硬规则见 [QUALITY.md](QUALITY.md)。",
+        "",
     ]
     by_cat = {}
     for f in fulls:
         by_cat.setdefault(f["cat"], []).append(f)
     for c in cats:
         lines += [f"## {c['cn']} · {c['en']}", "", f"> {c['desc']}", "",
-                  "| 画风 / Style | slug | 底板 | 强调色 | 适合 | 触发词 |", "|---|---|---|---|---|---|"]
+                  "| 画风 / Style | slug | 底板 | 强调色 | 可读性 | 能量 | 适合 | 触发词 |",
+                  "|---|---|---|---|---|---|---|---|"]
         for f in by_cat[c["id"]]:
             lines.append(
                 f"| {f['cn']} · {f['en']} | [`{f['slug']}`]({f['slug']}/STYLE.md) "
                 f"| `{f['stage']['type']}` | `{f['palette']['accent']}` "
+                f"| **{f['quality']['grade']}** | `{f['quality']['energy']}` "
                 f"| {'、'.join(f['goodFor'][:2])} | {'、'.join(f['triggers'][:2])} |"
             )
         lines.append("")
@@ -331,6 +443,54 @@ def render_preview_md(data, fulls):
     return "\n".join(lines)
 
 
+def render_quality_md(data, fulls):
+    """60 个画风的可读性 / 色彩能量总表：选画风之前的硬过滤依据。"""
+    cats = {c["id"]: c["cn"] for c in data["categories"]}
+    grades = {g: sum(1 for f in fulls if f["quality"]["grade"] == g) for g in "ABC"}
+    energies = {e: sum(1 for f in fulls if f["quality"]["energy"] == e)
+                for e in ("high", "mid", "low")}
+    lines = [
+        "# 画风质量总表 · Legibility & Color Energy",
+        "",
+        "由 `scripts/build_styles.py` 从 `scripts/styles.json` 派生，**勿手改**。",
+        "选画风之前先过这张表：它防的是「渲完才发现字看不清 / 整片偏灰」这类返工。",
+        "",
+        HEADER_MD,
+        "",
+        f"共 {len(fulls)} 个画风｜可读性 A {grades['A']} / B {grades['B']} / C {grades['C']}"
+        f"｜色彩能量 high {energies['high']} / mid {energies['mid']} / low {energies['low']}",
+        "",
+        "## 硬规则",
+        "",
+        "1. **大字信息型内容**（教程 / 清单 / 数字 / 逐条演示）只允许 **A / B 级**画风。C 级只用于氛围页、情绪片。",
+        "2. 主标题按 `最小标题字号` 取值，且必须是**实字**：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边。",
+        "3. 画中画展示画风示例时必须用 **≥960×540** 的真实渲染图（`render_previews.py --scale 0.5 --suffix -hd`），"
+        "禁止把 480×270 的 `preview.jpg` 放大。",
+        "4. 参考片 `chroma` 高（见 `references/15-parity-gate.md`）时优先选 `energy=high` 的画风；"
+        "选了 low 就要在主体区提高强调色覆盖，不能加第二个同等权重的强调色。",
+        "5. `风险材质` 非空的画风，材质只走底板层，不压文字层；套印/重影类效果禁止作用在主标题上。",
+        "",
+        "## 60 个画风",
+        "",
+        "| 画风 | slug | 类别 | 可读性 | 对比度 | 能量 | 最小标题字号 | 风险材质 |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for f in fulls:
+        q = f["quality"]
+        lines.append(
+            f"| {f['cn']} | [`{f['slug']}`]({f['slug']}/STYLE.md) | {cats[f['cat']]} "
+            f"| **{q['grade']}** | {q['contrast']} | `{q['energy']}` "
+            f"| {q['minTitlePx']}px | {'、'.join(q['riskyTex']) or '—'} |"
+        )
+    lines += [
+        "",
+        "> 评级口径：A = 文字/底板对比度 ≥7 且底板与材质无高风险；B = ≥4.5 且材质无高风险；"
+        "C = 其余。能量 = 强调色饱和度 × 0.45 + 次强调色 × 0.25 + 强调色与底色亮度差 × 0.30。",
+        "",
+    ]
+    return "\n".join(lines)
+
+
 def render_tokens_ts(fulls):
     obj = json.dumps({f["slug"]: f for f in fulls}, ensure_ascii=False, indent=2)
     return f'''{HEADER_TS}
@@ -357,6 +517,11 @@ export type StyleToken = {{
   invariants: string[];
   pitfalls: string[];
   recommendedMotions: string[];
+  quality: {{
+    grade: "A" | "B" | "C"; contrast: number; energy: "high" | "mid" | "low";
+    energyScore: number; minTitlePx: number; riskyTex: string[];
+    riskyStage: boolean; previewMinWidth: number; rules: string[];
+  }};
 }};
 
 export const STYLE_TOKENS: Record<string, StyleToken> = {obj};
@@ -380,12 +545,15 @@ def main():
 
     (STYLES_DIR / "INDEX.md").write_text(render_index(data, fulls), encoding="utf-8")
     (STYLES_DIR / "PREVIEW.md").write_text(render_preview_md(data, fulls), encoding="utf-8")
+    (STYLES_DIR / "QUALITY.md").write_text(render_quality_md(data, fulls), encoding="utf-8")
     (CORE_DIR / "style-tokens.ts").write_text(render_tokens_ts(fulls), encoding="utf-8")
 
+    grades = {g: sum(1 for f in fulls if f["quality"]["grade"] == g) for g in "ABC"}
     print(f"generated {len(fulls)} styles / {len(data['categories'])} categories")
     print(f"  styles/<slug>/: STYLE.md + style.json + demo.tsx  ({len(fulls) * 3} files)")
     print("  styles/INDEX.md")
     print("  styles/PREVIEW.md")
+    print(f"  styles/QUALITY.md  (legibility A/B/C = {grades['A']}/{grades['B']}/{grades['C']})")
     print("  core/style-tokens.ts")
 
 

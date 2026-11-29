@@ -34,7 +34,7 @@
 
 ## 60 个画风（12 类 × 5）
 
-完整索引见 [`styles/INDEX.md`](styles/INDEX.md)，每类 5 个：
+完整索引见 [`styles/INDEX.md`](styles/INDEX.md)（含**可读性 A/B/C** 与**色彩能量**两列）；选型前的硬过滤总表见 [`styles/QUALITY.md`](styles/QUALITY.md)——大字信息型内容只允许 A/B 级，主标题按 `minTitlePx` 取字号且必须是实字。每类 5 个：
 
 | 类 | 画风 | 什么时候用 |
 |---|---|---|
@@ -59,7 +59,9 @@
 - **按类翻**：[`styles/PREVIEW.md`](styles/PREVIEW.md)（每类一行，5 张并排 + 中文名 + slug）
 - **看单张**：`styles/<slug>/preview.jpg`，同时内嵌在该画风 `STYLE.md` 顶部
 
-`validate_styles.py` 已把「60 张 preview 必须存在且非空」列为硬校验项，缺一张即失败。改了色板要刷新示例，见下方命令。
+`validate_styles.py` 已把「60 张 preview 必须存在且非空」与「60 个 `quality` 契约、每张卡 §12、C 级大字禁令」列为硬校验项，缺一项即失败。改了色板要刷新示例，见下方命令。
+
+`preview.jpg` 是 **480×270 的索引缩略图**，只用于 `PREVIEW.md` / `STYLE.md` 内嵌；要在成片里当画中画展示某个画风，必须用 `--scale 0.5 --suffix -hd` 重渲 ≥960×540 的 `preview-hd.jpg`，放大缩略图会糊（实测被用户指出过）。
 
 ## 目录
 
@@ -69,6 +71,7 @@ style-lib/
 ├── SKILL.md / CLAUDE.md / GEMINI.md / .cursor/ / .github/
 │                          各 Agent 的自动发现入口
 ├── styles/INDEX.md        60 个画风索引（脚本生成，勿手改）
+├── styles/QUALITY.md      可读性 A/B/C + 色彩能量总表与硬规则（脚本生成，勿手改）
 ├── styles/PREVIEW.md      看图索引：60 张静帧按 12 类排（脚本生成，勿手改）
 ├── styles/PREVIEW-grid.jpg 60 格总览拼图
 ├── styles/<slug>/         STYLE.md + style.json + demo.tsx + preview.jpg（60 份）
@@ -85,11 +88,13 @@ style-lib/
 ## 命令
 
 ```bash
-python scripts/build_styles.py     # 改了 styles.json 或自定义画风后重建卡片与 INDEX.md
-python scripts/validate_styles.py  # 校验 60/60、字段完整、索引最新、无随机、60 张示例齐全
+python scripts/build_styles.py     # 改了 styles.json 后重建 180 份卡片 + INDEX/QUALITY + tokens
+python scripts/validate_styles.py  # 2366 项断言：60/60、字段、索引、无随机、示例、quality 契约
 python scripts/render_previews.py \
     --remotion-project <已 npm install 的 Remotion 工程> \
     --ffmpeg <ffmpeg 路径>             # 改色板/底板后重渲 60 张 preview + 总览图
+python scripts/render_previews.py --remotion-project <工程> --ffmpeg <ffmpeg> \
+    --scale 0.5 --suffix -hd          # 画中画用的 960x540 高清示例图（不覆盖缩略图）
 ```
 
 ## 与 remotion-video-pipeline / motion-lib 的关系
@@ -99,4 +104,4 @@ python scripts/render_previews.py \
 - 是主流水线**阶段 0/4/5/6** 的画风来源；也可以脱离流水线单独用——任何 Remotion 工程拷走 `StyleKit.tsx` + `style-tokens.ts` 就能换皮。
 - 完整组合规范见 [`../references/14-style-library.md`](../references/14-style-library.md)。
 
-当前版本：**v1.1.0**（随主 skill v1.9.0 引入；v1.1.0 为 60 张看图示例补齐）。
+当前版本：**v1.2.0**（随主 skill v1.10.0 更新；新增可读性与色彩能量评级、最小标题字号、≥960×540 画中画示例图规则，并把它们接进生成与校验脚本）。

@@ -70,5 +70,20 @@
     "draw-path",
     "sweep-highlight",
     "leader-line"
-  ]
+  ],
+  "quality": {
+    "grade": "B",
+    "contrast": 14.12,
+    "energy": "high",
+    "energyScore": 0.857,
+    "minTitlePx": 56,
+    "riskyTex": [],
+    "riskyStage": true,
+    "previewMinWidth": 960,
+    "rules": [
+      "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+      "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+      "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+    ]
+  }
 }

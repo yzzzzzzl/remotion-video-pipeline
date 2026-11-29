@@ -22,6 +22,11 @@ export type StyleToken = {
   invariants: string[];
   pitfalls: string[];
   recommendedMotions: string[];
+  quality: {
+    grade: "A" | "B" | "C"; contrast: number; energy: "high" | "mid" | "low";
+    energyScore: number; minTitlePx: number; riskyTex: string[];
+    riskyStage: boolean; previewMinWidth: number; rules: string[];
+  };
 };
 
 export const STYLE_TOKENS: Record<string, StyleToken> = {
@@ -97,7 +102,26 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "number-accent",
       "ui-flow",
       "typewriter-copy"
-    ]
+    ],
+    "quality": {
+      "grade": "C",
+      "contrast": 15.25,
+      "energy": "high",
+      "energyScore": 0.709,
+      "minTitlePx": 72,
+      "riskyTex": [
+        "颗粒"
+      ],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读",
+        "不适合大字信息页（教程 / 清单 / 数字 / 逐条演示）；若必须用，标题 >=72px、改用短句，并把重影材质限制在底板层",
+        "材质含 颗粒：只走底板，不压文字层"
+      ]
+    }
   },
   "holo-hud": {
     "slug": "holo-hud",
@@ -171,7 +195,26 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "number-accent",
       "ui-flow",
       "typewriter-copy"
-    ]
+    ],
+    "quality": {
+      "grade": "C",
+      "contrast": 13.94,
+      "energy": "high",
+      "energyScore": 0.731,
+      "minTitlePx": 72,
+      "riskyTex": [
+        "扫描线"
+      ],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读",
+        "不适合大字信息页（教程 / 清单 / 数字 / 逐条演示）；若必须用，标题 >=72px、改用短句，并把重影材质限制在底板层",
+        "材质含 扫描线：只走底板，不压文字层"
+      ]
+    }
   },
   "terminal-crt": {
     "slug": "terminal-crt",
@@ -245,7 +288,27 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "number-accent",
       "ui-flow",
       "typewriter-copy"
-    ]
+    ],
+    "quality": {
+      "grade": "C",
+      "contrast": 14.96,
+      "energy": "high",
+      "energyScore": 0.708,
+      "minTitlePx": 72,
+      "riskyTex": [
+        "辉光",
+        "扫描线"
+      ],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读",
+        "不适合大字信息页（教程 / 清单 / 数字 / 逐条演示）；若必须用，标题 >=72px、改用短句，并把重影材质限制在底板层",
+        "材质含 辉光、扫描线：只走底板，不压文字层"
+      ]
+    }
   },
   "desktop-cards": {
     "slug": "desktop-cards",
@@ -319,7 +382,22 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "number-accent",
       "ui-flow",
       "typewriter-copy"
-    ]
+    ],
+    "quality": {
+      "grade": "A",
+      "contrast": 14.29,
+      "energy": "high",
+      "energyScore": 0.779,
+      "minTitlePx": 44,
+      "riskyTex": [],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
   },
   "spreadsheet-film": {
     "slug": "spreadsheet-film",
@@ -393,7 +471,22 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "number-accent",
       "ui-flow",
       "typewriter-copy"
-    ]
+    ],
+    "quality": {
+      "grade": "A",
+      "contrast": 13.77,
+      "energy": "high",
+      "energyScore": 0.813,
+      "minTitlePx": 44,
+      "riskyTex": [],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
   },
   "dataviz-clean": {
     "slug": "dataviz-clean",
@@ -467,7 +560,22 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "context-then-value",
       "checklist-trend",
       "flow-dots"
-    ]
+    ],
+    "quality": {
+      "grade": "A",
+      "contrast": 14.44,
+      "energy": "high",
+      "energyScore": 0.841,
+      "minTitlePx": 44,
+      "riskyTex": [],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
   },
   "blueprint": {
     "slug": "blueprint",
@@ -541,7 +649,22 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "context-then-value",
       "checklist-trend",
       "flow-dots"
-    ]
+    ],
+    "quality": {
+      "grade": "A",
+      "contrast": 8.35,
+      "energy": "high",
+      "energyScore": 0.626,
+      "minTitlePx": 44,
+      "riskyTex": [],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
   },
   "radar-sweep": {
     "slug": "radar-sweep",
@@ -615,7 +738,22 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "context-then-value",
       "checklist-trend",
       "flow-dots"
-    ]
+    ],
+    "quality": {
+      "grade": "A",
+      "contrast": 12.6,
+      "energy": "high",
+      "energyScore": 0.751,
+      "minTitlePx": 44,
+      "riskyTex": [],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
   },
   "thermal": {
     "slug": "thermal",
@@ -689,7 +827,26 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "context-then-value",
       "checklist-trend",
       "flow-dots"
-    ]
+    ],
+    "quality": {
+      "grade": "C",
+      "contrast": 16.11,
+      "energy": "high",
+      "energyScore": 0.638,
+      "minTitlePx": 72,
+      "riskyTex": [
+        "模糊"
+      ],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读",
+        "不适合大字信息页（教程 / 清单 / 数字 / 逐条演示）；若必须用，标题 >=72px、改用短句，并把重影材质限制在底板层",
+        "材质含 模糊：只走底板，不压文字层"
+      ]
+    }
   },
   "xray": {
     "slug": "xray",
@@ -763,7 +920,22 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "context-then-value",
       "checklist-trend",
       "flow-dots"
-    ]
+    ],
+    "quality": {
+      "grade": "A",
+      "contrast": 13.02,
+      "energy": "high",
+      "energyScore": 0.694,
+      "minTitlePx": 44,
+      "riskyTex": [],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
   },
   "chalkboard": {
     "slug": "chalkboard",
@@ -837,7 +1009,26 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "draw-path",
       "sweep-highlight",
       "leader-line"
-    ]
+    ],
+    "quality": {
+      "grade": "C",
+      "contrast": 9.28,
+      "energy": "high",
+      "energyScore": 0.585,
+      "minTitlePx": 72,
+      "riskyTex": [
+        "颗粒"
+      ],
+      "riskyStage": true,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读",
+        "不适合大字信息页（教程 / 清单 / 数字 / 逐条演示）；若必须用，标题 >=72px、改用短句，并把重影材质限制在底板层",
+        "材质含 颗粒：只走底板，不压文字层"
+      ]
+    }
   },
   "whiteboard": {
     "slug": "whiteboard",
@@ -911,7 +1102,22 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "draw-path",
       "sweep-highlight",
       "leader-line"
-    ]
+    ],
+    "quality": {
+      "grade": "B",
+      "contrast": 14.12,
+      "energy": "high",
+      "energyScore": 0.857,
+      "minTitlePx": 56,
+      "riskyTex": [],
+      "riskyStage": true,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
   },
   "sketchnote": {
     "slug": "sketchnote",
@@ -985,7 +1191,22 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "draw-path",
       "sweep-highlight",
       "leader-line"
-    ]
+    ],
+    "quality": {
+      "grade": "B",
+      "contrast": 13.02,
+      "energy": "high",
+      "energyScore": 0.73,
+      "minTitlePx": 56,
+      "riskyTex": [],
+      "riskyStage": true,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
   },
   "marker": {
     "slug": "marker",
@@ -1059,7 +1280,22 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "draw-path",
       "sweep-highlight",
       "leader-line"
-    ]
+    ],
+    "quality": {
+      "grade": "B",
+      "contrast": 17.6,
+      "energy": "high",
+      "energyScore": 0.724,
+      "minTitlePx": 56,
+      "riskyTex": [],
+      "riskyStage": true,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
   },
   "one-line": {
     "slug": "one-line",
@@ -1132,7 +1368,22 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "draw-path",
       "sweep-highlight",
       "leader-line"
-    ]
+    ],
+    "quality": {
+      "grade": "B",
+      "contrast": 18.88,
+      "energy": "high",
+      "energyScore": 0.618,
+      "minTitlePx": 56,
+      "riskyTex": [],
+      "riskyStage": true,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
   },
   "editorial": {
     "slug": "editorial",
@@ -1206,7 +1457,22 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "fore-back-title",
       "result-hold",
       "sweep-highlight"
-    ]
+    ],
+    "quality": {
+      "grade": "A",
+      "contrast": 15.72,
+      "energy": "high",
+      "energyScore": 0.623,
+      "minTitlePx": 44,
+      "riskyTex": [],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
   },
   "newspaper": {
     "slug": "newspaper",
@@ -1280,7 +1546,22 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "fore-back-title",
       "result-hold",
       "sweep-highlight"
-    ]
+    ],
+    "quality": {
+      "grade": "A",
+      "contrast": 14.09,
+      "energy": "high",
+      "energyScore": 0.668,
+      "minTitlePx": 44,
+      "riskyTex": [],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
   },
   "risograph": {
     "slug": "risograph",
@@ -1354,7 +1635,28 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "fore-back-title",
       "result-hold",
       "sweep-highlight"
-    ]
+    ],
+    "quality": {
+      "grade": "C",
+      "contrast": 14.47,
+      "energy": "high",
+      "energyScore": 0.732,
+      "minTitlePx": 72,
+      "riskyTex": [
+        "偏移",
+        "颗粒",
+        "半调"
+      ],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读",
+        "不适合大字信息页（教程 / 清单 / 数字 / 逐条演示）；若必须用，标题 >=72px、改用短句，并把重影材质限制在底板层",
+        "材质含 偏移、颗粒、半调：只走底板，不压文字层"
+      ]
+    }
   },
   "woodcut": {
     "slug": "woodcut",
@@ -1428,7 +1730,22 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "fore-back-title",
       "result-hold",
       "sweep-highlight"
-    ]
+    ],
+    "quality": {
+      "grade": "A",
+      "contrast": 13.75,
+      "energy": "high",
+      "energyScore": 0.659,
+      "minTitlePx": 44,
+      "riskyTex": [],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
   },
   "type-swiss": {
     "slug": "type-swiss",
@@ -1502,7 +1819,22 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "fore-back-title",
       "result-hold",
       "sweep-highlight"
-    ]
+    ],
+    "quality": {
+      "grade": "A",
+      "contrast": 17.15,
+      "energy": "high",
+      "energyScore": 0.659,
+      "minTitlePx": 44,
+      "riskyTex": [],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
   },
   "paper-cut": {
     "slug": "paper-cut",
@@ -1576,7 +1908,22 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "holo-reveal",
       "slow-push",
       "fore-back-title"
-    ]
+    ],
+    "quality": {
+      "grade": "B",
+      "contrast": 4.59,
+      "energy": "mid",
+      "energyScore": 0.506,
+      "minTitlePx": 56,
+      "riskyTex": [],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
   },
   "paper-lightbox": {
     "slug": "paper-lightbox",
@@ -1650,7 +1997,26 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "holo-reveal",
       "slow-push",
       "fore-back-title"
-    ]
+    ],
+    "quality": {
+      "grade": "C",
+      "contrast": 11.95,
+      "energy": "mid",
+      "energyScore": 0.534,
+      "minTitlePx": 72,
+      "riskyTex": [
+        "模糊"
+      ],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读",
+        "不适合大字信息页（教程 / 清单 / 数字 / 逐条演示）；若必须用，标题 >=72px、改用短句，并把重影材质限制在底板层",
+        "材质含 模糊：只走底板，不压文字层"
+      ]
+    }
   },
   "stained-glass": {
     "slug": "stained-glass",
@@ -1724,7 +2090,22 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "holo-reveal",
       "slow-push",
       "fore-back-title"
-    ]
+    ],
+    "quality": {
+      "grade": "A",
+      "contrast": 12.38,
+      "energy": "high",
+      "energyScore": 0.647,
+      "minTitlePx": 44,
+      "riskyTex": [],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
   },
   "gilded": {
     "slug": "gilded",
@@ -1798,7 +2179,22 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "holo-reveal",
       "slow-push",
       "fore-back-title"
-    ]
+    ],
+    "quality": {
+      "grade": "A",
+      "contrast": 10.85,
+      "energy": "mid",
+      "energyScore": 0.522,
+      "minTitlePx": 44,
+      "riskyTex": [],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
   },
   "ink-wash": {
     "slug": "ink-wash",
@@ -1872,7 +2268,22 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "holo-reveal",
       "slow-push",
       "fore-back-title"
-    ]
+    ],
+    "quality": {
+      "grade": "A",
+      "contrast": 15.06,
+      "energy": "high",
+      "energyScore": 0.685,
+      "minTitlePx": 44,
+      "riskyTex": [],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
   },
   "cel-anime": {
     "slug": "cel-anime",
@@ -1946,7 +2357,22 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "pulse-cells",
       "drag-relink",
       "geometric-wipe"
-    ]
+    ],
+    "quality": {
+      "grade": "A",
+      "contrast": 11.83,
+      "energy": "high",
+      "energyScore": 0.568,
+      "minTitlePx": 44,
+      "riskyTex": [],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
   },
   "rubber-hose": {
     "slug": "rubber-hose",
@@ -2019,7 +2445,27 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "pulse-cells",
       "drag-relink",
       "geometric-wipe"
-    ]
+    ],
+    "quality": {
+      "grade": "C",
+      "contrast": 16.39,
+      "energy": "high",
+      "energyScore": 0.597,
+      "minTitlePx": 72,
+      "riskyTex": [
+        "抖动",
+        "颗粒"
+      ],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读",
+        "不适合大字信息页（教程 / 清单 / 数字 / 逐条演示）；若必须用，标题 >=72px、改用短句，并把重影材质限制在底板层",
+        "材质含 抖动、颗粒：只走底板，不压文字层"
+      ]
+    }
   },
   "midcentury": {
     "slug": "midcentury",
@@ -2093,7 +2539,22 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "pulse-cells",
       "drag-relink",
       "geometric-wipe"
-    ]
+    ],
+    "quality": {
+      "grade": "A",
+      "contrast": 11.73,
+      "energy": "high",
+      "energyScore": 0.675,
+      "minTitlePx": 44,
+      "riskyTex": [],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
   },
   "manga": {
     "slug": "manga",
@@ -2167,7 +2628,26 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "pulse-cells",
       "drag-relink",
       "geometric-wipe"
-    ]
+    ],
+    "quality": {
+      "grade": "C",
+      "contrast": 17.17,
+      "energy": "high",
+      "energyScore": 0.655,
+      "minTitlePx": 72,
+      "riskyTex": [
+        "网点"
+      ],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读",
+        "不适合大字信息页（教程 / 清单 / 数字 / 逐条演示）；若必须用，标题 >=72px、改用短句，并把重影材质限制在底板层",
+        "材质含 网点：只走底板，不压文字层"
+      ]
+    }
   },
   "pixel-rpg": {
     "slug": "pixel-rpg",
@@ -2241,7 +2721,22 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "pulse-cells",
       "drag-relink",
       "geometric-wipe"
-    ]
+    ],
+    "quality": {
+      "grade": "A",
+      "contrast": 12.98,
+      "energy": "high",
+      "energyScore": 0.735,
+      "minTitlePx": 44,
+      "riskyTex": [],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
   },
   "low-poly": {
     "slug": "low-poly",
@@ -2315,7 +2810,22 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "dual-merge",
       "draw-path",
       "node-connect"
-    ]
+    ],
+    "quality": {
+      "grade": "A",
+      "contrast": 10.35,
+      "energy": "high",
+      "energyScore": 0.633,
+      "minTitlePx": 44,
+      "riskyTex": [],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
   },
   "isometric": {
     "slug": "isometric",
@@ -2389,7 +2899,22 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "dual-merge",
       "draw-path",
       "node-connect"
-    ]
+    ],
+    "quality": {
+      "grade": "A",
+      "contrast": 12.23,
+      "energy": "high",
+      "energyScore": 0.783,
+      "minTitlePx": 44,
+      "riskyTex": [],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
   },
   "brick-toy": {
     "slug": "brick-toy",
@@ -2463,7 +2988,22 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "dual-merge",
       "draw-path",
       "node-connect"
-    ]
+    ],
+    "quality": {
+      "grade": "A",
+      "contrast": 10.76,
+      "energy": "high",
+      "energyScore": 0.723,
+      "minTitlePx": 44,
+      "riskyTex": [],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
   },
   "tilt-shift": {
     "slug": "tilt-shift",
@@ -2537,7 +3077,26 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "dual-merge",
       "draw-path",
       "node-connect"
-    ]
+    ],
+    "quality": {
+      "grade": "C",
+      "contrast": 8.85,
+      "energy": "high",
+      "energyScore": 0.607,
+      "minTitlePx": 72,
+      "riskyTex": [
+        "模糊"
+      ],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读",
+        "不适合大字信息页（教程 / 清单 / 数字 / 逐条演示）；若必须用，标题 >=72px、改用短句，并把重影材质限制在底板层",
+        "材质含 模糊：只走底板，不压文字层"
+      ]
+    }
   },
   "glass-product": {
     "slug": "glass-product",
@@ -2611,7 +3170,22 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "dual-merge",
       "draw-path",
       "node-connect"
-    ]
+    ],
+    "quality": {
+      "grade": "A",
+      "contrast": 12.79,
+      "energy": "mid",
+      "energyScore": 0.504,
+      "minTitlePx": 44,
+      "riskyTex": [],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
   },
   "newsreel": {
     "slug": "newsreel",
@@ -2685,7 +3259,27 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "result-first-frame",
       "counter-roll",
       "geometric-wipe"
-    ]
+    ],
+    "quality": {
+      "grade": "C",
+      "contrast": 9.9,
+      "energy": "mid",
+      "energyScore": 0.436,
+      "minTitlePx": 72,
+      "riskyTex": [
+        "抖动",
+        "划痕"
+      ],
+      "riskyStage": true,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读",
+        "不适合大字信息页（教程 / 清单 / 数字 / 逐条演示）；若必须用，标题 >=72px、改用短句，并把重影材质限制在底板层",
+        "材质含 抖动、划痕：只走底板，不压文字层"
+      ]
+    }
   },
   "caption-news": {
     "slug": "caption-news",
@@ -2759,7 +3353,26 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "result-first-frame",
       "counter-roll",
       "geometric-wipe"
-    ]
+    ],
+    "quality": {
+      "grade": "C",
+      "contrast": 11.57,
+      "energy": "high",
+      "energyScore": 0.594,
+      "minTitlePx": 72,
+      "riskyTex": [
+        "颗粒"
+      ],
+      "riskyStage": true,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读",
+        "不适合大字信息页（教程 / 清单 / 数字 / 逐条演示）；若必须用，标题 >=72px、改用短句，并把重影材质限制在底板层",
+        "材质含 颗粒：只走底板，不压文字层"
+      ]
+    }
   },
   "documentary": {
     "slug": "documentary",
@@ -2833,7 +3446,26 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "result-first-frame",
       "counter-roll",
       "geometric-wipe"
-    ]
+    ],
+    "quality": {
+      "grade": "C",
+      "contrast": 12.28,
+      "energy": "mid",
+      "energyScore": 0.405,
+      "minTitlePx": 72,
+      "riskyTex": [
+        "颗粒"
+      ],
+      "riskyStage": true,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读",
+        "不适合大字信息页（教程 / 清单 / 数字 / 逐条演示）；若必须用，标题 >=72px、改用短句，并把重影材质限制在底板层",
+        "材质含 颗粒：只走底板，不压文字层"
+      ]
+    }
   },
   "found-footage": {
     "slug": "found-footage",
@@ -2907,7 +3539,22 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "result-first-frame",
       "counter-roll",
       "geometric-wipe"
-    ]
+    ],
+    "quality": {
+      "grade": "B",
+      "contrast": 9.9,
+      "energy": "mid",
+      "energyScore": 0.408,
+      "minTitlePx": 56,
+      "riskyTex": [],
+      "riskyStage": true,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
   },
   "broadcast": {
     "slug": "broadcast",
@@ -2981,7 +3628,22 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "result-first-frame",
       "counter-roll",
       "geometric-wipe"
-    ]
+    ],
+    "quality": {
+      "grade": "B",
+      "contrast": 13.1,
+      "energy": "high",
+      "energyScore": 0.68,
+      "minTitlePx": 56,
+      "riskyTex": [],
+      "riskyStage": true,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
   },
   "neon-tubes": {
     "slug": "neon-tubes",
@@ -3055,7 +3717,26 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "flow-dots",
       "equalizer-bars",
       "node-connect"
-    ]
+    ],
+    "quality": {
+      "grade": "C",
+      "contrast": 16.16,
+      "energy": "high",
+      "energyScore": 0.606,
+      "minTitlePx": 72,
+      "riskyTex": [
+        "辉光"
+      ],
+      "riskyStage": true,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读",
+        "不适合大字信息页（教程 / 清单 / 数字 / 逐条演示）；若必须用，标题 >=72px、改用短句，并把重影材质限制在底板层",
+        "材质含 辉光：只走底板，不压文字层"
+      ]
+    }
   },
   "circuit-board": {
     "slug": "circuit-board",
@@ -3129,7 +3810,22 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "flow-dots",
       "equalizer-bars",
       "node-connect"
-    ]
+    ],
+    "quality": {
+      "grade": "B",
+      "contrast": 11.18,
+      "energy": "high",
+      "energyScore": 0.643,
+      "minTitlePx": 56,
+      "riskyTex": [],
+      "riskyStage": true,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
   },
   "oscilloscope": {
     "slug": "oscilloscope",
@@ -3203,7 +3899,26 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "flow-dots",
       "equalizer-bars",
       "node-connect"
-    ]
+    ],
+    "quality": {
+      "grade": "C",
+      "contrast": 15.06,
+      "energy": "high",
+      "energyScore": 0.733,
+      "minTitlePx": 72,
+      "riskyTex": [
+        "辉光"
+      ],
+      "riskyStage": true,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读",
+        "不适合大字信息页（教程 / 清单 / 数字 / 逐条演示）；若必须用，标题 >=72px、改用短句，并把重影材质限制在底板层",
+        "材质含 辉光：只走底板，不压文字层"
+      ]
+    }
   },
   "flow-field": {
     "slug": "flow-field",
@@ -3277,7 +3992,22 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "flow-dots",
       "equalizer-bars",
       "node-connect"
-    ]
+    ],
+    "quality": {
+      "grade": "B",
+      "contrast": 13.93,
+      "energy": "high",
+      "energyScore": 0.578,
+      "minTitlePx": 56,
+      "riskyTex": [],
+      "riskyStage": true,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
   },
   "firefly": {
     "slug": "firefly",
@@ -3351,7 +4081,27 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "flow-dots",
       "equalizer-bars",
       "node-connect"
-    ]
+    ],
+    "quality": {
+      "grade": "C",
+      "contrast": 14.21,
+      "energy": "high",
+      "energyScore": 0.592,
+      "minTitlePx": 72,
+      "riskyTex": [
+        "颗粒",
+        "柔焦"
+      ],
+      "riskyStage": true,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读",
+        "不适合大字信息页（教程 / 清单 / 数字 / 逐条演示）；若必须用，标题 >=72px、改用短句，并把重影材质限制在底板层",
+        "材质含 颗粒、柔焦：只走底板，不压文字层"
+      ]
+    }
   },
   "satellite": {
     "slug": "satellite",
@@ -3425,7 +4175,22 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "scan-zones",
       "leader-line",
       "playhead-frames"
-    ]
+    ],
+    "quality": {
+      "grade": "B",
+      "contrast": 12.25,
+      "energy": "high",
+      "energyScore": 0.674,
+      "minTitlePx": 56,
+      "riskyTex": [],
+      "riskyStage": true,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
   },
   "transit-map": {
     "slug": "transit-map",
@@ -3499,7 +4264,22 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "scan-zones",
       "leader-line",
       "playhead-frames"
-    ]
+    ],
+    "quality": {
+      "grade": "B",
+      "contrast": 14.94,
+      "energy": "high",
+      "energyScore": 0.82,
+      "minTitlePx": 56,
+      "riskyTex": [],
+      "riskyStage": true,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
   },
   "microscope": {
     "slug": "microscope",
@@ -3573,7 +4353,26 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "scan-zones",
       "leader-line",
       "playhead-frames"
-    ]
+    ],
+    "quality": {
+      "grade": "C",
+      "contrast": 16.08,
+      "energy": "mid",
+      "energyScore": 0.54,
+      "minTitlePx": 72,
+      "riskyTex": [
+        "柔焦"
+      ],
+      "riskyStage": true,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读",
+        "不适合大字信息页（教程 / 清单 / 数字 / 逐条演示）；若必须用，标题 >=72px、改用短句，并把重影材质限制在底板层",
+        "材质含 柔焦：只走底板，不压文字层"
+      ]
+    }
   },
   "archive-light": {
     "slug": "archive-light",
@@ -3647,7 +4446,22 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "scan-zones",
       "leader-line",
       "playhead-frames"
-    ]
+    ],
+    "quality": {
+      "grade": "B",
+      "contrast": 10.07,
+      "energy": "mid",
+      "energyScore": 0.472,
+      "minTitlePx": 56,
+      "riskyTex": [],
+      "riskyStage": true,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
   },
   "data-physical": {
     "slug": "data-physical",
@@ -3721,7 +4535,26 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "scan-zones",
       "leader-line",
       "playhead-frames"
-    ]
+    ],
+    "quality": {
+      "grade": "C",
+      "contrast": 13.04,
+      "energy": "high",
+      "energyScore": 0.657,
+      "minTitlePx": 72,
+      "riskyTex": [
+        "颗粒"
+      ],
+      "riskyStage": true,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读",
+        "不适合大字信息页（教程 / 清单 / 数字 / 逐条演示）；若必须用，标题 >=72px、改用短句，并把重影材质限制在底板层",
+        "材质含 颗粒：只走底板，不压文字层"
+      ]
+    }
   },
   "watercolor": {
     "slug": "watercolor",
@@ -3795,7 +4628,26 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "holo-reveal",
       "slow-push",
       "image-relay"
-    ]
+    ],
+    "quality": {
+      "grade": "C",
+      "contrast": 11.31,
+      "energy": "high",
+      "energyScore": 0.617,
+      "minTitlePx": 72,
+      "riskyTex": [
+        "颗粒"
+      ],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读",
+        "不适合大字信息页（教程 / 清单 / 数字 / 逐条演示）；若必须用，标题 >=72px、改用短句，并把重影材质限制在底板层",
+        "材质含 颗粒：只走底板，不压文字层"
+      ]
+    }
   },
   "impasto": {
     "slug": "impasto",
@@ -3869,7 +4721,22 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "holo-reveal",
       "slow-push",
       "image-relay"
-    ]
+    ],
+    "quality": {
+      "grade": "A",
+      "contrast": 12.44,
+      "energy": "high",
+      "energyScore": 0.619,
+      "minTitlePx": 44,
+      "riskyTex": [],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
   },
   "colored-pencil": {
     "slug": "colored-pencil",
@@ -3943,7 +4810,26 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "holo-reveal",
       "slow-push",
       "image-relay"
-    ]
+    ],
+    "quality": {
+      "grade": "C",
+      "contrast": 12.39,
+      "energy": "high",
+      "energyScore": 0.563,
+      "minTitlePx": 72,
+      "riskyTex": [
+        "颗粒"
+      ],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读",
+        "不适合大字信息页（教程 / 清单 / 数字 / 逐条演示）；若必须用，标题 >=72px、改用短句，并把重影材质限制在底板层",
+        "材质含 颗粒：只走底板，不压文字层"
+      ]
+    }
   },
   "crayon-book": {
     "slug": "crayon-book",
@@ -4017,7 +4903,26 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "holo-reveal",
       "slow-push",
       "image-relay"
-    ]
+    ],
+    "quality": {
+      "grade": "C",
+      "contrast": 11.72,
+      "energy": "high",
+      "energyScore": 0.673,
+      "minTitlePx": 72,
+      "riskyTex": [
+        "颗粒"
+      ],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读",
+        "不适合大字信息页（教程 / 清单 / 数字 / 逐条演示）；若必须用，标题 >=72px、改用短句，并把重影材质限制在底板层",
+        "材质含 颗粒：只走底板，不压文字层"
+      ]
+    }
   },
   "ukiyo-e": {
     "slug": "ukiyo-e",
@@ -4091,7 +4996,22 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "holo-reveal",
       "slow-push",
       "image-relay"
-    ]
+    ],
+    "quality": {
+      "grade": "A",
+      "contrast": 10.41,
+      "energy": "high",
+      "energyScore": 0.697,
+      "minTitlePx": 44,
+      "riskyTex": [],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
   },
   "bauhaus": {
     "slug": "bauhaus",
@@ -4165,7 +5085,22 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "pulse-cells",
       "dual-merge",
       "result-hold"
-    ]
+    ],
+    "quality": {
+      "grade": "A",
+      "contrast": 16.03,
+      "energy": "high",
+      "energyScore": 0.842,
+      "minTitlePx": 44,
+      "riskyTex": [],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
   },
   "art-deco": {
     "slug": "art-deco",
@@ -4239,7 +5174,22 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "pulse-cells",
       "dual-merge",
       "result-hold"
-    ]
+    ],
+    "quality": {
+      "grade": "A",
+      "contrast": 13.55,
+      "energy": "mid",
+      "energyScore": 0.495,
+      "minTitlePx": 44,
+      "riskyTex": [],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
   },
   "memphis": {
     "slug": "memphis",
@@ -4313,7 +5263,22 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "pulse-cells",
       "dual-merge",
       "result-hold"
-    ]
+    ],
+    "quality": {
+      "grade": "A",
+      "contrast": 14.67,
+      "energy": "high",
+      "energyScore": 0.698,
+      "minTitlePx": 44,
+      "riskyTex": [],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
   },
   "constructivist": {
     "slug": "constructivist",
@@ -4387,7 +5352,26 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "pulse-cells",
       "dual-merge",
       "result-hold"
-    ]
+    ],
+    "quality": {
+      "grade": "C",
+      "contrast": 15.34,
+      "energy": "high",
+      "energyScore": 0.622,
+      "minTitlePx": 72,
+      "riskyTex": [
+        "网点"
+      ],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读",
+        "不适合大字信息页（教程 / 清单 / 数字 / 逐条演示）；若必须用，标题 >=72px、改用短句，并把重影材质限制在底板层",
+        "材质含 网点：只走底板，不压文字层"
+      ]
+    }
   },
   "pictogram": {
     "slug": "pictogram",
@@ -4461,7 +5445,22 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
       "pulse-cells",
       "dual-merge",
       "result-hold"
-    ]
+    ],
+    "quality": {
+      "grade": "A",
+      "contrast": 16.08,
+      "energy": "high",
+      "energyScore": 0.653,
+      "minTitlePx": 44,
+      "riskyTex": [],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
   }
 };
 

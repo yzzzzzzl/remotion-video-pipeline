@@ -10,6 +10,10 @@
       --remotion-project "F:/remotion-video-work/motion-lib-intro-v2/remotion-project" \
       --ffmpeg "F:/ffmpeg/bin/ffmpeg.exe"
 
+  # 画中画 / 大图展示用：渲 >=960x540 的高清示例，不覆盖缩略图
+  python scripts/render_previews.py --remotion-project ... --ffmpeg ... \
+      --scale 0.5 --suffix -hd
+
 依赖：
   - 该 Remotion 工程已 npm install（提供 node_modules 与 chromium），remotion 4.x
   - ffmpeg（用于拼 12 类 x 5 的总览图）
@@ -40,6 +44,8 @@ const { getCompositions, renderStill } = require("@remotion/renderer");
 
 const ROOT = __dirname;
 const OUT = process.env.STYLE_PREVIEW_OUT;
+const SCALE = parseFloat(process.env.STYLE_PREVIEW_SCALE || "0.25");
+const SUFFIX = process.env.STYLE_PREVIEW_SUFFIX || "";
 const order = JSON.parse(fs.readFileSync(path.join(ROOT, "src/order.json"), "utf-8"));
 
 (async () => {
@@ -58,9 +64,9 @@ const order = JSON.parse(fs.readFileSync(path.join(ROOT, "src/order.json"), "utf
       await renderStill({
         composition: c,
         serveUrl,
-        output: path.join(OUT, c.id, "preview.jpg"),
+        output: path.join(OUT, c.id, `preview${SUFFIX}.jpg`),
         frame: 45,
-        scale: 0.25,
+        scale: SCALE,
         overwrite: true,
         imageFormat: "jpeg",
         jpegQuality: 90,
@@ -102,6 +108,10 @@ def main():
     ap.add_argument("--remotion-project", required=True,
                     help="已安装 remotion 4.x 的工程目录（提供 node_modules / chromium）")
     ap.add_argument("--ffmpeg", required=True, help="ffmpeg 可执行文件")
+    ap.add_argument("--scale", type=float, default=0.25,
+                    help="渲染缩放（默认 0.25 = 480x270 缩略图；画中画用 0.5 = 960x540）")
+    ap.add_argument("--suffix", default="",
+                    help='输出文件名后缀，如 "-hd" → preview-hd.jpg；非空时不覆盖缩略图与总览拼图')
     ap.add_argument("--keep-temp", action="store_true", help="保留临时渲染工程")
     args = ap.parse_args()
 
@@ -141,30 +151,34 @@ def main():
         encoding="utf-8")
     (tmp / "render.cjs").write_text(RENDER_CJS, encoding="utf-8")
 
-    print(f"Rendering {len(styles)} style previews ...")
-    env = dict(__import__("os").environ, STYLE_PREVIEW_OUT=str(STYLES))
+    out_name = f"preview{args.suffix}.jpg"
+    print(f"Rendering {len(styles)} style previews -> {out_name} (scale={args.scale}) ...")
+    env = dict(__import__("os").environ, STYLE_PREVIEW_OUT=str(STYLES),
+               STYLE_PREVIEW_SCALE=str(args.scale), STYLE_PREVIEW_SUFFIX=args.suffix)
     r = subprocess.run(["node", "render.cjs"], cwd=str(tmp), env=env)
     if r.returncode != 0:
         print("ERROR: Remotion render failed", file=sys.stderr)
         return 1
 
-    # 拼 12 类 x 5 总览图（按 styles.json 顺序，每 5 个一类）
-    grid = tmp / "grid"
-    grid.mkdir(exist_ok=True)
-    for i, s in enumerate(styles):
-        shutil.copy(STYLES / s["slug"] / "preview.jpg", grid / f"{i:02d}.jpg")
-    png = tmp / "grid.png"
-    subprocess.run([ffmpeg, "-y", "-v", "error", "-framerate", "1", "-start_number", "0",
-                    "-i", str(grid / "%02d.jpg"), "-vf",
-                    "scale=384:216,tile=5x12:padding=6:margin=6:color=0x1a1a1a",
-                    "-frames:v", "1", str(png)], check=True)
-    subprocess.run([ffmpeg, "-y", "-v", "error", "-i", str(png), "-q:v", "3",
-                    str(STYLES / "PREVIEW-grid.jpg")], check=True)
+    # 拼 12 类 x 5 总览图（按 styles.json 顺序，每 5 个一类）；只针对默认缩略图
+    if not args.suffix:
+        grid = tmp / "grid"
+        grid.mkdir(exist_ok=True)
+        for i, s in enumerate(styles):
+            shutil.copy(STYLES / s["slug"] / out_name, grid / f"{i:02d}.jpg")
+        png = tmp / "grid.png"
+        subprocess.run([ffmpeg, "-y", "-v", "error", "-framerate", "1", "-start_number", "0",
+                        "-i", str(grid / "%02d.jpg"), "-vf",
+                        "scale=384:216,tile=5x12:padding=6:margin=6:color=0x1a1a1a",
+                        "-frames:v", "1", str(png)], check=True)
+        subprocess.run([ffmpeg, "-y", "-v", "error", "-i", str(png), "-q:v", "3",
+                        str(STYLES / "PREVIEW-grid.jpg")], check=True)
 
-    sizes = [(STYLES / s["slug"] / "preview.jpg").stat().st_size for s in styles]
+    sizes = [(STYLES / s["slug"] / out_name).stat().st_size for s in styles]
     print(f"OK: {len(sizes)} previews, min={min(sizes)}B max={max(sizes)}B "
           f"total={sum(sizes)/1024/1024:.2f} MiB")
-    print(f"OK: {STYLES / 'PREVIEW-grid.jpg'}")
+    if not args.suffix:
+        print(f"OK: {STYLES / 'PREVIEW-grid.jpg'}")
 
     if not args.keep_temp:
         shutil.rmtree(tmp)

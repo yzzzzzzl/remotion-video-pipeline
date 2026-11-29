@@ -26,8 +26,10 @@
 - **外部素材规范**：代码画不出的真实物件/场景允许检索可商用素材，含版权判定、统一画风与落地引用规则。
 - **讲解型动效库**：21 个语义动作模式 + 可复用 Remotion 组件原语，做到「讲到什么就演什么」。
 - **Agent 通用动效库 `motion-lib/`**：31 个效果卡（中英文触发词可查）+ 一份自包含 `MotionKit.tsx`，Claude Code / Cursor / Gemini CLI / GitHub Copilot / WorkBuddy 都能直接用，也能脱离本流水线单独用。
-- **60 种整片画风 `style-lib/`**：12 类各 5 个，从深色科技发布到中国水墨、黑板粉笔、工程蓝图、像素 RPG；`StyleStage` 一个组件换皮，色板/字体/底板/材质全跟着变。与 31 个动效正交组合，一支片选 1 个画风 + 每章 1 个主动作。
-- **质检与渲染**：先静帧检查排版，再抽帧验动效，最后输出 MP4。
+- **60 种整片画风 `style-lib/`**：12 类各 5 个，从深色科技发布到中国水墨、黑板粉笔、工程蓝图、像素 RPG；`StyleStage` 一个组件换皮，色板/字体/底板/材质全跟着变。与 31 个动效正交组合，一支片选 1 个画风 + 每章 1 个主动作。另附 A/B/C 可读性与色彩能量评级，防止「字看不清 / 整片偏灰」。
+- **成片量化对齐门禁**：`scripts/visual_parity.py` 量切点密度 / 运动量 / 明暗起伏 / 色彩能量 / 最长静止段，与参考片基线对照；FAIL 会直接指出该改 skill 的哪一层，而不是只调这一条片子。规则见 `references/15-parity-gate.md`。
+- **镜头层动作**：`ShotEngine` 的 `camera`（推 / 拉 / 摇 / 视差 / 手持）+ 默认硬切 + 首屏 `noFadeIn`，补上「元素在动但机位不动」这个老缺口。
+- **质检与渲染**：先静帧检查排版，再抽帧验动效，渲染后过量化和可读性门禁，最后交付 MP4。
 
 ## Agent 从哪里开始
 
@@ -57,8 +59,8 @@ remotion-video-pipeline/
 ├── AGENTS.md                    唯一通用入口：Agent 先读这份
 ├── SKILL.md                     主流程：七阶段、两道门、四条铁律
 ├── README.md                    本说明
-├── references/                  各阶段详细规范（00~13）
-├── scripts/                     环境体检、配音、对轴、时间轴生成、抖音流截获
+├── references/                  各阶段详细规范（00~15；15 是量化对齐门禁）
+├── scripts/                     环境体检、配音、对轴、时间轴生成、抖音流截获、visual_parity.py 量化验收
 ├── motion-lib/                  Agent 通用动效库（31 个效果，可单独使用）
 │   ├── AGENTS.md                通用入口；INDEX.md 效果索引
 │   ├── MOTION-DIRECTOR.md / MOTION-TECHNIQUE.md / MY-MOTIONS.md
@@ -70,7 +72,8 @@ remotion-video-pipeline/
 │   ├── STYLE-DIRECTOR.md / STYLE-TECHNIQUE.md / MY-STYLES.md
 │   ├── core/StyleKit.tsx       12 种底板族的唯一渲染代码源
 │   ├── core/style-tokens.ts    脚本生成的 60 份 token
-│   ├── styles/<slug>/          STYLE.md + style.json + demo.tsx
+│   ├── styles/<slug>/          STYLE.md + style.json + demo.tsx + preview.jpg
+│   ├── styles/QUALITY.md       60 个画风的可读性 A/B/C 与色彩能量总表
 │   └── plugin/ .cursor/ .github/ 各 Agent 的自动发现入口
 └── assets/
     ├── components/              可复用 Remotion 组件：Chrome / ShotEngine / Opening / Motion.primitives
@@ -79,4 +82,4 @@ remotion-video-pipeline/
 
 ## 版本
 
-当前版本：**v1.9.0**（默认横屏、画幅自适应底座、Agent 通用动效库 `motion-lib/` + 60 画风库 `style-lib/`）。完整变更记录见 `SKILL.md` 末尾「参考」章节。
+当前版本：**v1.10.0**（在 v1.9 的动效库 + 60 画风库之上，新增成片量化对齐门禁、镜头层动作、画风可读性/色彩能量评级；差距映射回 skill 而不是改单片）。完整变更记录见 `SKILL.md` 末尾「参考」章节。
