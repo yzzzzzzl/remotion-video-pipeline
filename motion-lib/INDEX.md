@@ -77,6 +77,44 @@ Select by what the shot must explain, then read its `MOTION.md`. Names work in E
 | 节点连线 · Node & Edge Reveal | 流程、生态、兼容性 | `NodeConnect` | 24~60 | 纯代码 |
 | 缓推近 / 书页翻动 / 烫金浮出 · Slow Push / Flip / Gild | 书籍、人文、历史 | `SlowPush` | 60~120 | 可选 |
 
+## I · 页间转场
+
+| 效果 / Effect | 触发词 | 组件 | 时长(帧) | 素材 |
+|---|---|---|---|---|
+| 缩放穿越 · Zoom Through | 换页、接着看、进入下一部分 | `ZoomThrough` | 14~24 | 纯代码 |
+| 擦除推移 · Wipe Push | 另一方面、接下来、换一页 | `WipePush` | 12~22 | 纯代码 |
+| 圆形扩散 · Iris Reveal | 聚焦、只看这一点、收进来 | `IrisReveal` | 16~28 | 纯代码 |
+| 闪白切换 · Flash Cut | 重点、注意、结论是 | `FlashCut` | 10~18 | 纯代码 |
+| 百叶窗翻转 · Blinds Reveal | 逐条、一栏一栏、换个角度看 | `BlindsReveal` | 18~30 | 纯代码 |
+
+## J · 讲解零件
+
+| 效果 / Effect | 触发词 | 组件 | 时长(帧) | 素材 |
+|---|---|---|---|---|
+| 聚光强调 · Spotlight | 关键、只有它、重点在这里 | `Spotlight` | 20~36 | 纯代码 |
+| 折线引线批注 · Callout | 这里、看这个数、标注一下 | `Callout` | 16~28 | 纯代码 |
+| 词语轮换 · Word Rotate | 不只是、既可以也能、三个词 | `WordRotate` | 24~72 | 纯代码 |
+| 逐词聚焦 · True Focus | 第一步、拆开看、按顺序 | `TrueFocus` | 22~66 | 纯代码 |
+| 榜单换名次 · Rank Reorder | 排名变了、反超、重新排序 | `RankReorder` | 24~42 | 纯代码 |
+| 中心包围图 · Surround In | 由哪些组成、围绕、几个方面 | `SurroundIn` | 30~54 | 纯代码 |
+| AI 对话吐字 · Chat Stream | 提问、AI 回答、它怎么说 | `ChatStream` | 40~90 | 纯代码 |
+| 代码增删 · Code Diff | 改掉、不要这样写、换成 | `CodeDiff` | 24~42 | 纯代码 |
+
+## K · 手绘批注
+
+| 效果 / Effect | 触发词 | 组件 | 时长(帧) | 素材 |
+|---|---|---|---|---|
+| 手绘圈注 · Ink Circle | 圈出来、就是这个、划重点 | `InkCircle` | 22~36 | 纯代码 |
+| 手绘箭头 · Ink Arrow | 指向、从这里到那里、导致 | `InkArrow` | 20~34 | 纯代码 |
+| 手绘下划线 · Ink Underline | 划一下、重点是、划掉 | `InkUnderline` | 18~30 | 纯代码 |
+
+## L · 纸艺拼贴
+
+| 效果 / Effect | 触发词 | 组件 | 时长(帧) | 素材 |
+|---|---|---|---|---|
+| 纸张展开 · Paper Unfold | 翻开、新的一页、展开看 | `PaperUnfold` | 22~36 | 纯代码 |
+| 剪刀剪开 · Cut In | 剪出来、一刀一刀、撕开看 | `CutIn` | 22~36 | 纯代码 |
+
 ## 用法
 
 1. 阶段 4 分镜：按台词触发词从上表挑 **1 个主动作/章**，不是每页换花活。

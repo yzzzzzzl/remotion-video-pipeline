@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""把 60 个画风各自的 demo.tsx 真实渲染成 preview.jpg，并拼一张总览图。
+"""把全部画风各自的 demo.tsx 真实渲染成 preview.jpg，并拼一张总览图。
 
 示例不是示意图：每个画风都用自己目录里的 demo.tsx（StyleStage + StyledTitle）
 经 Remotion renderStill 渲出，取 frame 45（入场动效已停稳），0.25 缩至 480x270。
@@ -26,6 +26,7 @@
 """
 import argparse
 import json
+import math
 import shutil
 import subprocess
 import sys
@@ -113,6 +114,7 @@ def main():
     ap.add_argument("--suffix", default="",
                     help='输出文件名后缀，如 "-hd" → preview-hd.jpg；非空时不覆盖缩略图与总览拼图')
     ap.add_argument("--keep-temp", action="store_true", help="保留临时渲染工程")
+    ap.add_argument("--only", default="", help="只渲染指定 slug（逗号分隔），用于增量新增画风")
     args = ap.parse_args()
 
     project = Path(args.remotion_project)
@@ -122,7 +124,14 @@ def main():
         return 1
 
     data = json.loads(SRC.read_text(encoding="utf-8"))
-    styles = data["styles"]
+    all_styles = data["styles"]
+    only = {x.strip() for x in args.only.split(",") if x.strip()}
+    styles = [s for s in all_styles if not only or s["slug"] in only]
+    if only:
+        missing = only - {s["slug"] for s in styles}
+        if missing:
+            print(f"ERROR: unknown slugs: {sorted(missing)}", file=sys.stderr)
+            return 1
     tmp = project / "style-preview-render"
     if tmp.exists():
         shutil.rmtree(tmp)
@@ -164,12 +173,14 @@ def main():
     if not args.suffix:
         grid = tmp / "grid"
         grid.mkdir(exist_ok=True)
-        for i, s in enumerate(styles):
+        for i, s in enumerate(all_styles):
             shutil.copy(STYLES / s["slug"] / out_name, grid / f"{i:02d}.jpg")
+        cols = 8
+        rows = math.ceil(len(all_styles) / cols)
         png = tmp / "grid.png"
         subprocess.run([ffmpeg, "-y", "-v", "error", "-framerate", "1", "-start_number", "0",
                         "-i", str(grid / "%02d.jpg"), "-vf",
-                        "scale=384:216,tile=5x12:padding=6:margin=6:color=0x1a1a1a",
+                        f"scale=384:216,tile={cols}x{rows}:padding=6:margin=6:color=0x1a1a1a",
                         "-frames:v", "1", str(png)], check=True)
         subprocess.run([ffmpeg, "-y", "-v", "error", "-i", str(png), "-q:v", "3",
                         str(STYLES / "PREVIEW-grid.jpg")], check=True)

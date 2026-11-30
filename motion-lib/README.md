@@ -1,6 +1,6 @@
 # Remotion Motion Library · 通用动效库
 
-一套 **Agent 无关**的 Remotion 讲解视频动效库：31 个可复用效果，按「这一页要让观众看懂什么」分类，中英文触发词可查；每个效果有一张规则卡、一份机器元数据和最小 demo；全部组件集中在一个自包含的 `MotionKit.tsx` 里，只依赖 React + Remotion。
+一套 **Agent 无关**的 Remotion 讲解视频动效库：49 个可复用效果，按「这一页要让观众看懂什么」分类，中英文触发词可查；每个效果有一张规则卡、一份机器元数据和最小 demo；全部组件集中在一个自包含的 `MotionKit.tsx` 里，只依赖 React + Remotion。
 
 参考 `lemomo-ai/lemo-opuscar` 的组织方式：**通用入口 → 逐效果卡 → 索引 → 技术/导演指南 → 自定义目录 → 各 Agent 适配入口**。
 
@@ -32,7 +32,7 @@
 
 > 本库**不新增用户确认门**。完整口播流水线的 G1（选配音方式）与 G2（试听确认）由上一级 `../SKILL.md` 管理。
 
-## 31 个效果
+## 49 个效果
 
 按讲解目的分八组，完整表见 [`INDEX.md`](INDEX.md)：
 
@@ -59,7 +59,7 @@ motion-lib/
 ├── SKILL.md / CLAUDE.md / GEMINI.md / .cursor/rules/ / .github/
 │                          各 Agent 的自动发现入口
 ├── plugin/                Claude Code plugin 安装路径
-├── core/MotionKit.tsx     31 个组件的唯一代码源
+├── core/MotionKit.tsx     49 个组件的唯一代码源
 ├── core/README.md         API 速查
 ├── effects/<slug>/        MOTION.md + motion.json + demo.tsx（31 份）
 ├── _template/             新建效果模板
@@ -77,6 +77,6 @@ python scripts/validate.py        # 校验元数据、组件导出、禁用随�
 
 本库是那套口播流水线在**阶段 4 分镜选动作 / 阶段 5 搭画面 / 阶段 6 抽帧质检**的组件与规则来源；也可以脱离流水线单独使用——任何 Remotion 工程拷走 `MotionKit.tsx` 就能用。
 
-**与平级 `../style-lib/`（60 个画风）正交**：画风管「整片长什么样」，本库管「元素怎么动」。一支片选 1 个画风 slug + 每章 1 个主动作；用 `getStyle(slug).palette.accent` 把画风色传给本库组件即可，**不需要修改 `MotionKit.tsx`**。组合规范见 `../references/14-style-library.md`。
+**与平级 `../style-lib/`（64 个画风）正交**：画风管「整片长什么样」，本库管「元素怎么动」。一支片选 1 个画风 slug + 每章 1 个主动作；用 `getStyle(slug).palette.accent` 把画风色传给本库组件即可，**不需要修改 `MotionKit.tsx`**。组合规范见 `../references/14-style-library.md`。
 
 当前版本：**v1.0.0**。

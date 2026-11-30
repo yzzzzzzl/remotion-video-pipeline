@@ -1,0 +1,19 @@
+{
+  "slug": "spotlight",
+  "en": "Spotlight",
+  "cn": "聚光强调",
+  "category": "J · 讲解零件",
+  "source": "honestTai/motion-lib (MIT): spotlight",
+  "component": "Spotlight",
+  "triggers": [
+    "关键",
+    "只有它",
+    "重点在这里"
+  ],
+  "duration_frames": [
+    20,
+    36
+  ],
+  "asset": "none",
+  "custom": false
+}

@@ -1,0 +1,19 @@
+{
+  "slug": "rank-reorder",
+  "en": "Rank Reorder",
+  "cn": "榜单换名次",
+  "category": "J · 讲解零件",
+  "source": "honestTai/motion-lib (MIT): reorder",
+  "component": "RankReorder",
+  "triggers": [
+    "排名变了",
+    "反超",
+    "重新排序"
+  ],
+  "duration_frames": [
+    24,
+    42
+  ],
+  "asset": "none",
+  "custom": false
+}

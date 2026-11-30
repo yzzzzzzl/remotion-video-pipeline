@@ -1,0 +1,19 @@
+{
+  "slug": "ink-arrow",
+  "en": "Ink Arrow",
+  "cn": "手绘箭头",
+  "category": "K · 手绘批注",
+  "source": "honestTai/motion-lib (MIT): ink-arrow",
+  "component": "InkArrow",
+  "triggers": [
+    "指向",
+    "从这里到那里",
+    "导致"
+  ],
+  "duration_frames": [
+    20,
+    34
+  ],
+  "asset": "none",
+  "custom": false
+}

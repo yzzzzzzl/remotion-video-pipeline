@@ -1,0 +1,19 @@
+{
+  "slug": "iris-reveal",
+  "en": "Iris Reveal",
+  "cn": "圆形扩散",
+  "category": "I · 页间转场",
+  "source": "honestTai/motion-lib (MIT): iris",
+  "component": "IrisReveal",
+  "triggers": [
+    "聚焦",
+    "只看这一点",
+    "收进来"
+  ],
+  "duration_frames": [
+    16,
+    28
+  ],
+  "asset": "none",
+  "custom": false
+}

@@ -40,12 +40,12 @@ def main():
     cats = {c["id"]: c for c in data["categories"]}
     slugs = [s["slug"] for s in styles]
 
-    ok(len(styles) == 60, f"画风数量应为 60，实际 {len(styles)}")
+    ok(len(styles) >= 60, f"画风数量应不少于 60，实际 {len(styles)}")
     ok(len(cats) == 12, f"分类数量应为 12，实际 {len(cats)}")
     ok(len(set(slugs)) == len(slugs), "slug 有重复")
     for c in cats:
         n = sum(1 for s in styles if s["cat"] == c)
-        ok(n == 5, f"分类 {c} 应有 5 个画风，实际 {n}")
+        ok(n >= 5, f"分类 {c} 应不少于 5 个画风，实际 {n}")
 
     required = ("slug", "cn", "en", "cat", "sig", "bg", "surface", "text",
                 "accent", "accent2", "tex", "feel", "cam", "good", "bad",
@@ -106,7 +106,7 @@ def main():
         ok(f"`{s['slug']}`" in index, f"INDEX.md 未收录 {s['slug']}")
     for c in cats.values():
         ok(f"## {c['cn']}" in index, f"INDEX.md 缺分类 {c['cn']}")
-    ok("**60**" in index, "INDEX.md 总数不是 60")
+    ok(f"**{len(styles)}**" in index, "INDEX.md 总数与实际不符")
     ok("PREVIEW.md" in index, "INDEX.md 未指向看图索引")
     ok("可读性" in index and "能量" in index, "INDEX.md 缺可读性/能量列")
     ok("QUALITY.md" in index, "INDEX.md 未指向质量总表")
@@ -155,7 +155,7 @@ def main():
         if len(errors) > 40:
             print(f"  ... and {len(errors) - 40} more")
         return 1
-    print("PASS: 60 styles / 180 generated files / 60 preview images / index current / no Math.random / 12 stage types")
+    print(f"PASS: {len(styles)} styles / {len(styles)*3} generated files / {len(styles)} preview images / index current / no Math.random / 12 stage types")
     return 0
 
 

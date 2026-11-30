@@ -25,10 +25,16 @@
 - **不无聊的画面**：开头 15 秒帧级快切，正片观点页 ↔ 解释页交替，每页只放关键词。
 - **外部素材规范**：代码画不出的真实物件/场景允许检索可商用素材，含版权判定、统一画风与落地引用规则。
 - **讲解型动效库**：21 个语义动作模式 + 可复用 Remotion 组件原语，做到「讲到什么就演什么」。
-- **Agent 通用动效库 `motion-lib/`**：31 个效果卡（中英文触发词可查）+ 一份自包含 `MotionKit.tsx`，Claude Code / Cursor / Gemini CLI / GitHub Copilot / WorkBuddy 都能直接用，也能脱离本流水线单独用。
-- **60 种整片画风 `style-lib/`**：12 类各 5 个，从深色科技发布到中国水墨、黑板粉笔、工程蓝图、像素 RPG；`StyleStage` 一个组件换皮，色板/字体/底板/材质全跟着变。与 31 个动效正交组合，一支片选 1 个画风 + 每章 1 个主动作。另附 A/B/C 可读性与色彩能量评级，防止「字看不清 / 整片偏灰」。
+- **Agent 通用动效库 `motion-lib/`**：49 个效果卡（中英文触发词可查）+ 一份自包含 `MotionKit.tsx`，Claude Code / Cursor / Gemini CLI / GitHub Copilot / WorkBuddy 都能直接用，也能脱离本流水线单独用。
+- **60 种整片画风 `style-lib/`**：12 类各 5 个，从深色科技发布到中国水墨、黑板粉笔、工程蓝图、像素 RPG；`StyleStage` 一个组件换皮，色板/字体/底板/材质全跟着变。与 49 个动效正交组合，一支片选 1 个画风 + 每章 1 个主动作。另附 A/B/C 可读性与色彩能量评级，防止「字看不清 / 整片偏灰」。
 - **成片量化对齐门禁**：`scripts/visual_parity.py` 量切点密度 / 运动量 / 明暗起伏 / 色彩能量 / 最长静止段，与参考片基线对照；FAIL 会直接指出该改 skill 的哪一层，而不是只调这一条片子。规则见 `references/15-parity-gate.md`。
 - **镜头层动作**：`ShotEngine` 的 `camera`（推 / 拉 / 摇 / 视差 / 手持）+ 默认硬切 + 首屏 `noFadeIn`，补上「元素在动但机位不动」这个老缺口。
+- **`LightKit` 质感与光照（v1.11）**：7 种明暗 preset、主光/补光/轮廓光、SVG 颗粒、三层软投影、辉光、景深散景、斜向窗光、暗角、调色——补上「CSS 平涂没有光照模型」这个洞。
+- **`DepthKit` 3D 效果（v1.11）**：漂浮 3D 屏幕卡片与斜向卡片墙、粒子柱状图、机械翻牌、3D 挤出立体字、碎片化炸开、透视网格，纯 CSS 3D、零新增依赖、确定性无随机数。
+- **`SceneKit` 十种构图（v1.11）**：满屏实拍 / 居中立体字 / 三卡横排 / 斜向卡片墙 / 黑底终端 / 纯黑碎片墙 / 数字冲击 / 透视网格 / 画中画 / 极简收束；`makeSceneShots()` 一行生成镜头表，`SceneChrome` 按场景卸掉固定框。**画风统一 ≠ 构图统一**。
+- **镜头级强运镜（v1.11）**：`dolly-in` / `crash-zoom` / `orbit` / `whip` / `shatter-out` + `zoom`，替掉肉眼看不见的 1.0→1.06 缓推。
+- **图像资产双通道（v1.11）**：AI 生成优先（含提示词模板）＋可商用检索兜底；`fullbleed` / 画中画允许铺满实拍背景板，不再被「元素关」否决。
+- **门禁覆盖新维度（v1.11）**：`visual_parity.py` 追加 `composition` / `texture` / `dark_ratio` / `lum_switches` / `asset_coverage`，全片平涂再也混不过 `--check`。
 - **质检与渲染**：先静帧检查排版，再抽帧验动效，渲染后过量化和可读性门禁，最后交付 MP4。
 
 ## Agent 从哪里开始
@@ -59,27 +65,33 @@ remotion-video-pipeline/
 ├── AGENTS.md                    唯一通用入口：Agent 先读这份
 ├── SKILL.md                     主流程：七阶段、两道门、四条铁律
 ├── README.md                    本说明
-├── references/                  各阶段详细规范（00~15；15 是量化对齐门禁）
-├── scripts/                     环境体检、配音、对轴、时间轴生成、抖音流截获、visual_parity.py 量化验收
-├── motion-lib/                  Agent 通用动效库（31 个效果，可单独使用）
+├── references/                  各阶段详细规范（00~17；15 量化门禁 / 16 场景构图 / 17 材质光照）
+├── scripts/                     环境体检、配音、对轴、时间轴生成、抖音流截获、visual_parity.py（10 项指标）
+├── motion-lib/                  Agent 通用动效库（49 个效果，可单独使用）
 │   ├── AGENTS.md                通用入口；INDEX.md 效果索引
 │   ├── MOTION-DIRECTOR.md / MOTION-TECHNIQUE.md / MY-MOTIONS.md
 │   ├── core/MotionKit.tsx       31 个自包含组件的唯一代码源
 │   ├── effects/<slug>/          MOTION.md + motion.json + demo.tsx
 │   └── plugin/ .cursor/ .github/ 各 Agent 的自动发现入口
-├── style-lib/                  Agent 通用画风库（60 个画风，可单独使用）
+├── style-lib/                  Agent 通用画风库（64 个画风，可单独使用）
 │   ├── AGENTS.md                通用入口；styles/INDEX.md 画风索引
 │   ├── STYLE-DIRECTOR.md / STYLE-TECHNIQUE.md / MY-STYLES.md
 │   ├── core/StyleKit.tsx       12 种底板族的唯一渲染代码源
 │   ├── core/style-tokens.ts    脚本生成的 60 份 token
 │   ├── styles/<slug>/          STYLE.md + style.json + demo.tsx + preview.jpg
-│   ├── styles/QUALITY.md       60 个画风的可读性 A/B/C 与色彩能量总表
+│   ├── styles/QUALITY.md       64 个画风的可读性 A/B/C 与色彩能量总表
 │   └── plugin/ .cursor/ .github/ 各 Agent 的自动发现入口
 └── assets/
-    ├── components/              可复用 Remotion 组件：Chrome / ShotEngine / Opening / Motion.primitives
-    └── templates/               Video / Root / scenes.json 模板
+    ├── components/              可复用 Remotion 组件：
+    │                            Chrome / ShotEngine / Opening / Motion.primitives
+    │                            + LightKit（光照质感）/ DepthKit（3D 效果）/ SceneKit（10 种构图）
+    └── templates/               Video / Root / scenes.json 模板（Video 已按 v1.11 重写）
 ```
 
 ## 版本
 
-当前版本：**v1.10.0**（在 v1.9 的动效库 + 60 画风库之上，新增成片量化对齐门禁、镜头层动作、画风可读性/色彩能量评级；差距映射回 skill 而不是改单片）。完整变更记录见 `SKILL.md` 末尾「参考」章节。
+当前版本：**v1.11.0**。
+
+v1.11 修的是「平、静、白」：v1.10 把规则写进了文档，但真正渲染的 `Chrome.tsx` / `StyleKit.tsx` 仍是纯 CSS 平涂 + 全局固定框，且 `12` 的「元素关」把满屏实拍也否决了，于是成片全程只有文字和细线。本次新增 `LightKit` / `DepthKit` / `SceneKit` 三个**代码资产**、`ShotEngine` 强运镜、重写 `Video.example.tsx` 解绑固定框、拆掉互相矛盾的规则，并把构图多样性 / 高频质感 / 明暗段落 / 素材覆盖率写进量化门禁。G1 / G2、只打断两次、默认横屏、四条铁律均不变，**不新增确认门**。
+
+完整变更记录见 `SKILL.md` 末尾「参考」章节，设计规范见 `references/16-scene-composition.md` 与 `17-material-light.md`。

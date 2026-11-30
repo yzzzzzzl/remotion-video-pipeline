@@ -1,5 +1,17 @@
 # 阶段 1 / 4 / 6 通用规范 · 画面量化对齐门禁
 
+> **v1.11 修正（门禁指标本身有洞）**
+>
+> v1.10 的 6 个指标只量亮度 / 色度 / 切点 / 静止，**量不出「构图是否多样」「有没有纹理和光影厚度」「有没有明暗段落」**。于是一支全片平涂的片子，只要切点够、亮度抖两下也能 PASS。v1.11 新增 3 项：
+>
+> | 新指标 | 量什么 | 对应反馈 | FAIL 改哪层 |
+> |---|---|---|---|
+> | `composition` | 帧间结构差异 / 构图多样性 | 「每屏构图都不同」 | `16-scene-composition.md` + `SceneKit` |
+> | `texture` | 高频细节能量（颗粒 / 边缘 / 光影层次） | 「零纹理、零投影、零景深」 | `17-material-light.md` + `LightKit` |
+> | `dark_ratio` | 深场帧占比 | 「全片无明暗段落切换」 | `LIGHT_PRESETS` 配比 + `05` 光照层 |
+>
+> 另加 `asset_coverage`（素材清单覆盖的镜头页比例，从配方卡读入，非纯视频指标）。四项口径见 §2，判定见 §4，修复映射见 §5。**任一 FAIL 不得交付**。
+
 > **这份文件的立场**：用户指出「参考片和我方成片差得远」时，答案不是「把这条片子重调一版」，而是**把差距映射到 skill 的哪一层、把那一层补上**，让以后所有片子不再犯同一个错。
 > 一次性改工程里的 `Chrome.tsx` / `Scenes.tsx` 属于**反模式**——bug 会原样复发在下一支片上。
 
@@ -50,6 +62,12 @@ v1.9 之前，本 skill 对「画面好不好」只有两类判据：**主观目
 | `chroma` | `SATAVG / 180` 归一（0~1） | 色彩能量 | 偏灰、强调色覆盖不足 |
 | `edge_ratio` | `edgedetect` 后 `YAVG / 255` | 画面结构密度 | **不能单独判断素材多少**，只兜底「纯色平铺」 |
 | `max_static_run` | 连续 `motion < 3` 的最长秒数 | 静止段 | 违反铁律四 |
+| `composition`（v1.11） | 1fps 缩略图分块灰度直方图的**相邻帧距离均值 + 全片帧型聚类数** | 构图 / 场景多样性 | 全片一套版式、留白率极高；`16` §2 配额没落地 |
+| `texture`（v1.11） | `edgedetect` 与高频差分能量 / 帧内局部对比，量颗粒、投影层次、光影厚度 | 高频细节与材质 | 纯 CSS 平涂、零噪点零投影；`17` §1 没落地 |
+| `dark_ratio`（v1.11） | `YAVG < 70` 的深场帧占比 + 亮/暗段切换次数 | 明暗段落切换 | 从头到尾一张暖白纸；`LIGHT_PRESETS` 配比不对 |
+| `asset_coverage`（v1.11） | 配方卡素材清单覆盖的镜头页 / 总镜头页（非纯视频指标，从 `--assets` 读入） | 图像资产用量 | 全程文字 + 细线，退回纯代码；`12` §0 覆盖率没落地 |
+
+> v1.11 四项都用同一套 `fps=1, scale=192:108` 采样，与旧指标同口径、可跨机器复现；`asset_coverage` 例外，它读配方卡的素材清单 JSON，没传 `--assets` 时只报告不判定。
 
 ```bash
 # 阶段 1：拆完参考片立刻建基线，写进工程
@@ -87,6 +105,10 @@ python scripts/visual_parity.py --reference source/reference.mp4 \
 | **清晰度** | `risograph` 套印重影让大字发虚；480×270 预览图放大当画中画 | `STYLE-TECHNIQUE` 只有「字幕条可读」一句软要求；校验脚本无对比度/重影断言；预览图无使用尺寸下限 | `style-lib` 新增 `legibility` 评级（A/B/C）+ 最小标题字号 + 硬过滤；`validate_styles.py` 加断言；画中画示例图必须 ≥960×540 |
 | **风格** | 画风本身合规（整片 1 slug），但选它时没考虑「大字信息型」 | `STYLE-DIRECTOR` 的冲突裁决只有「不适合 > 适合 > 好看」 | 增加**可读性优先**与**色彩能量**两条前置裁决 |
 | **整体质感** | 每项单看都合格，合起来和参考片不像 | **阶段 6 没有「成片 vs 参考片」的量化门禁**，只能等人肉眼反馈再返工 | `06` 新增成片级验收步骤；`SKILL.md` 铁律第 9 条 + 交付清单勾选项 |
+| **构图（v1.11）** | 七章共用一套固定框，留白率极高 | 「整片 1 个画风 slug」被误读成「整片一套版式」；`Video.example.tsx` 把 Chrome 五件套全局常驻 | `16-scene-composition.md` + `SceneKit`（10 场景 / `SceneChrome` 显隐 / `makeSceneShots`）；`composition` 指标 |
+| **厚度（v1.11）** | 零投影、零发光、零景深、零纹理 | `StyleKit` 只有 CSS 平涂，没有光照模型；门禁 6 指标量不出高频细节 | `17-material-light.md` + `LightKit` / `DepthKit`；`texture` 指标 |
+| **画面内容（v1.11）** | 全程文字 + 标签 + 细线，无任何图像资产 | `12` 元素关否决满屏实拍、只写检索没写生成、覆盖率是软目标 | `12` §0 两类素材 + §3.0 生成通道；`asset_coverage` 指标 |
+| **明暗段落（v1.11）** | 从头到尾一块暖白纸，无明暗切换 | `lum_std` 只量亮度方差，不量「深场帧占比」 | `LIGHT_PRESETS` 配比；`dark_ratio` 指标 |
 
 ---
 
@@ -123,10 +145,12 @@ python scripts/visual_parity.py --reference source/reference.mp4 \
 
 ### 阶段 6 · 成片验收（硬门禁）
 
-1. 静帧目检、`08` 六道自检卡、开头 15 秒专项 —— 照旧。
-2. **新增**：跑 `visual_parity.py --check`，把输出贴进 `analysis/qc/`；**任一 FAIL 不得交付**。
-3. FAIL 时按脚本输出的 `→ skill 文件` 回到对应层改，再重走阶段 4~6。
-4. **可读性单独验**（不在这 6 个指标里）：`style-lib/styles/QUALITY.md` 的 `legibility` 评级、主标题字号下限、画中画示例图分辨率，见 `14` §6。
+1. 静帧目检、`08` 自检卡（含 v1.11 质感 / 构图 / 运镜三条）、开头 15 秒专项 —— 照旧。
+2. **跑 `visual_parity.py --check`**（v1.11 起 10 项指标），把输出贴进 `analysis/qc/`；**任一 FAIL 不得交付**。
+3. **场景序列单独验**：把镜头表的 `scene[]` 喂给 `validateSceneSequence(seq, 8)`，必须返回空数组；有参考片时同时传 `--assets analysis/素材清单.json` 让 `asset_coverage` 参与判定。
+4. FAIL 时按脚本输出的 `→ skill 文件` 回到对应层改，再重走阶段 4~6。
+5. **可读性单独验**：`style-lib/styles/QUALITY.md` 的 `legibility` 评级、主标题字号下限、画中画示例图分辨率，见 `14` §6。
+6. **抽帧放大 200%** 复核质感四件套（`17` §7）——量化指标过了也可能只是「噪点够多但没投影」，主观目检不能省。
 
 > 这道门是**自动检查**，不是用户确认。G1 / G2 仍是整条流水线仅有的两道阻塞门，**不新增第三道门**。
 
@@ -149,6 +173,16 @@ chroma 低
 清晰度被吐槽
   → style-lib 的 legibility 评级 + validate_styles.py 断言；
     把「可读性不合格的画风禁止用于大字信息片」写进 STYLE-DIRECTOR
+composition 低 / 每屏构图雷同
+  → 改 16 的场景配额；镜头表用 makeSceneShots() 而非手写 Scenes.tsx；
+    确认 Video.tsx 没有把 Chrome 五件套全局常驻
+texture 低 / 「平、白、没厚度」
+  → 改 17 的质感四件套；页面套 LightStage / SoftShadow / Specular / Grain，
+    不要只用 StyleStage 的 CSS 平涂
+dark_ratio 低 / 全片一个亮度平台
+  → 改 LIGHT_PRESETS 配比（≥3 种、dark/black 占 25~40%、相邻页不同）
+asset_coverage 低 / 全程无图像资产
+  → 改 12：按 §0 两类素材放行背景板，走 §3.0 生成通道，别退回代码
 某类差距反复出现
   → 说明缺的是一条规则或一个组件，先补到 skill，再回到工程应用
 ```

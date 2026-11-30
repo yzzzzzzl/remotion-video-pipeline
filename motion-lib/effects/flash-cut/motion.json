@@ -1,0 +1,19 @@
+{
+  "slug": "flash-cut",
+  "en": "Flash Cut",
+  "cn": "闪白切换",
+  "category": "I · 页间转场",
+  "source": "honestTai/motion-lib (MIT): flash / dip",
+  "component": "FlashCut",
+  "triggers": [
+    "重点",
+    "注意",
+    "结论是"
+  ],
+  "duration_frames": [
+    10,
+    18
+  ],
+  "asset": "none",
+  "custom": false
+}

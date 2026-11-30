@@ -1,6 +1,6 @@
 # StyleKit API 速查
 
-`core/StyleKit.tsx` 是 60 个画风的**唯一渲染代码源**，`core/style-tokens.ts` 是脚本生成的 token 常量（勿手改）。两个文件一起拷进 Remotion 工程的 `src/components/`，**不需要 `npm install` 任何新包**。
+`core/StyleKit.tsx` 是 64 个画风的**唯一渲染代码源**，`core/style-tokens.ts` 是脚本生成的 token 常量（勿手改）。两个文件一起拷进 Remotion 工程的 `src/components/`，**不需要 `npm install` 任何新包**。
 
 ## 最小用法
 
@@ -103,6 +103,6 @@ export const Shot = ({ local, at }) => (
 ## 自检
 
 ```bash
-python scripts/validate_styles.py   # 60/60、字段、索引、tsx 语法、无随机
+python scripts/validate_styles.py   # 64/64、字段、索引、tsx 语法、无随机
 ```
 抽三帧：起点前 1 帧（底板已就位、主体未出现）／起点后 2 帧（色板字体材质生效、无溢出）／结果停稳帧（强调色只落最重要元素、暗角不压字幕）。

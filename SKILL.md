@@ -1,7 +1,7 @@
 ---
 name: remotion-video-pipeline
-description: 用 Remotion 做「口播讲解型」动画短视频的完整流水线：参考视频拆解（或只给主题直接推导）→ 原创口播稿 → 配音与逐字对轴 → 观点页/解释页交替的分镜动画 → 渲染成片。支持无参考视频、只给主题开工。含开头 15 秒黄金窗口强制规范（帧级快切 + 确定性特效 + 60 种整片画风）、成片与参考片的量化对齐门禁（切点密度/运动量/明暗起伏/色彩能量）、镜头层动作与画风可读性评级、两道必须停顿的用户确认门（选配音方式、审听音频后才做成片）。当用户要做横屏（默认）/竖屏（按需覆盖）讲解视频、知识动画、参考某条视频复刻同款风格、把一篇文章或口播稿变成带字幕和动画的 MP4、或要修改已做好的 Remotion 口播视频（删句、换录音、调节奏、重做开场）时使用。支持 60 种画风与 31 个动效组件正交组合。
-version: 1.10.0
+description: 用 Remotion 做「口播讲解型」动画短视频的完整流水线：参考视频拆解（或只给主题直接推导）→ 原创口播稿 → 配音与逐字对轴 → 观点页/解释页交替的分镜动画 → 渲染成片。支持无参考视频、只给主题开工。含开头 15 秒黄金窗口强制规范（帧级快切 + 确定性特效 + 64 种整片画风）、成片与参考片的量化对齐门禁（切点密度/运动量/明暗起伏/色彩能量）、镜头层动作与画风可读性评级、两道必须停顿的用户确认门（选配音方式、审听音频后才做成片）。当用户要做横屏（默认）/竖屏（按需覆盖）讲解视频、知识动画、参考某条视频复刻同款风格、把一篇文章或口播稿变成带字幕和动画的 MP4、或要修改已做好的 Remotion 口播视频（删句、换录音、调节奏、重做开场）时使用。支持 64 种画风与 49 个动效组件正交组合。v1.11 起补齐「实拍质感 + 3D 渲染 + 平面排版」混合能力：LightKit 光照/噪点/投影/景深、DepthKit 漂浮 3D 卡片/粒子柱图/机械翻牌/挤出立体字/碎片炸开、SceneKit 10 种逐页轮换构图、ShotEngine 镜头级强运镜，并把构图多样性与高频质感纳入成片量化门禁。
+version: 1.11.0
 ---
 
 # Remotion 口播讲解视频流水线
@@ -30,23 +30,24 @@ python scripts/check_env.py --mode whisper # G1 选了真人录音后复检
 - ✅ 知识讲解、工具教程、观点输出、口播包装（真人录音或 AI 配音都行）
 - ✅ **只给主题 / 文章 / 要点，没有参考视频**（走 `11-topic-only.md` 的推导模式）
 - ✅ 已有成片要改一句台词、换配音、调节奏、重做开场（改数据重跑，不重做工程）
-- ❌ 真人实拍剪辑、三维大片、影视级运镜——这套只能做「图文/图表/界面 mockup 级别」的动画
+- ✅ **实拍质感 + 3D 渲染 + 平面排版的混合片**（v1.11）：生成/检索的实拍背景板 + `LightKit` 光照与质感 + `DepthKit` CSS 3D 效果 + `SceneKit` 10 种构图 + `ShotEngine` 镜头级强运镜
+- ❌ 真人出镜剪辑、影视级长镜头调度、完整三维场景建模（WebGL / 三维工程）——这套仍是「图文 / 生成图 / CSS 3D / 界面 mockup 级别」的动画，不做真人表演与复杂三维物理
 - ❌ 纯搬运：参考视频只拆结构与风格，文案必须原创重写
 
 ## 流水线：七阶段 + 两道确认门
 
 | # | 阶段 | 关键产物 | 详情 |
 |---|---|---|---|
-| 0 | 定规格 | 时长 / 画幅（默认 **1920×1080 横屏**）/ **1 个整片画风**（先查 `style-lib/styles/QUALITY.md` 的可读性等级，再从 `INDEX.md` 选，未指定按主题自动定，**不追问**）（**配音方式不在此定**） | 本文件 + `style-lib/STYLE-DIRECTOR.md` |
+| 0 | 定规格 | 时长 / 画幅（默认 **1920×1080 横屏**）/ **1 个整片画风**（先查 `style-lib/styles/QUALITY.md` 的可读性等级，再从 `INDEX.md` 选，未指定按主题自动定，**不追问**）（**配音方式不在此定**） | 本文件 + `style-lib/STYLE-DIRECTOR.md` + `17-material-light.md` |
 | 1 | 配方卡（**双模式**） | 原片、抽帧、转写 + **配方卡**（风格+结构+节奏）+ **量化基线 `parity-baseline.json`** | A 拆解 `01` + `15` / **B 只给主题 `11`** |
 | 2 | 写口播稿 + 拆句 | `analysis/口播稿-V1.md`、`口播稿-纯文本.md`、`data/scenes.json` | `references/02-script-and-lines.md` |
 | 🚪 **G1** | **交付口播稿 + 选配音方式** | **用户的一次选择：自己录 / AI 生成** | `references/09-interaction-gates.md` |
 | 3 | 配音与时间轴 | `public/voiceover.mp3`、`data/timeline.json` | `references/03-audio-timeline.md` |
 | 🚪 **G2** | **交付音轨试听 + 确认** | **用户明确确认（AI 配音强制）** | `references/09-interaction-gates.md` |
-| 4 | 分镜设计（最关键） | 每章 `XXX_SHOTS` 镜头表（**每页标 `camera` / `transition`**）+ **开场帧级快切表** + **素材清单** + **画风 slug + 可读性等级** | `references/04-shot-design.md` + `10-first-15s.md` + `15-parity-gate.md` §4 + `motion-lib/MOTION-DIRECTOR.md` + `style-lib/STYLE-DIRECTOR.md` |
-| 4↔5 | 外部素材检索下载（按需） | 素材清单 → 检索/筛选/下载 → 统一画风 → 落 `public/assets/` | `references/12-asset-sourcing.md` |
-| 5 | 视觉体系搭建 | `Chrome.tsx` + 场景组件 + **画风底板 `StyleStage` / 开场特效 / 讲解型动效** + 素材引用 | `references/05-visual-system.md` + `10-first-15s.md` + `13-motion-library.md` + `references/14-style-library.md` + `motion-lib/AGENTS.md` + `style-lib/AGENTS.md` |
-| 6 | 抽帧质检 + **量化对齐门禁** + 渲染 | 质检截图、**`visual_parity.py --check` 报告**、成片 MP4 | `references/06-qc-render.md` + `15-parity-gate.md` §4 |
+| 4 | 分镜设计（最关键） | `makeSceneShots()` 镜头表（每页标 **`scene` / `camera` / `zoom` / `light` / `chrome` / `asset`**）+ **开场 6~7 种场景快切表** + **素材清单** + 画风 slug | `04` + `10` + **`16-scene-composition.md`** + `15` §4 + `motion-lib/MOTION-DIRECTOR.md` |
+| 4↔5 | 素材获取（**生成优先**） | 素材清单 → **AI 生成 / 检索** → 统一画风 → 落 `public/assets/`；背景板型允许铺满 | `12` §0 两类素材 + **§3.0 生成通道** |
+| 5 | 视觉体系搭建 | **`LightStage` 光照 + `DepthKit` 3D + `SceneFrame` 构图** + `StyleStage` 画风底板 + 动效 + 素材引用；**Chrome 五件套改为按场景显隐** | `05` + **`17-material-light.md`** + `16` + `10` + `13` + `14` |
+| 6 | 抽帧质检 + **量化对齐门禁** + 渲染 | 质检截图、**`visual_parity.py --check`（10 项指标）报告**、`validateSceneSequence()`、成片 MP4 | `06` + `15` §4 + `16` §7 + `17` §7 |
 | 7 | 改稿 | 删句/换录音/调节奏后的新成片 | `references/06-qc-render.md` §改稿 |
 
 > **阶段 1 先判断输入**：给了视频链接 / 本地原片 → **模式 A** 拆解（`01`）；**只给主题、文章、要点或素材名 → 模式 B 推导**（`11-topic-only.md`，跳过下载/抽帧/转写，用默认值直接生成同一张配方卡）。两条路汇合到配方卡后，阶段 2~7 **完全一致**。
@@ -94,11 +95,23 @@ python scripts/check_env.py --mode whisper # G1 选了真人录音后复检
 
 ### 开头 15 秒（第 8 条 · 独立于正片节奏）
 
-8. **黄金 15 秒必须抢人**（最容易被当场打回的地方）。前 15s **≥6 个镜头页**、单页 ≤2.5s、首屏页 ≤1.5s、frame 0 就在动、任何元素连续静止 ≤1.5s；前 3 秒必须有数字冲击 / 反常识断言 / 悬念之一。**首屏页镜头表必须写 `noFadeIn: true` 且 frame 0 就有静态可见元素**，否则 `ShotSequence` 的整页淡入会让首帧空白（实测返工过一次）。开场是**唯一**允许 `from` 用帧号做帧级快切的地方（正片一律行索引）。画风必须**贴合主题**且与正片共用同一套色板、字体、背景色——按 `references/10-first-15s.md` §5 的主题→类别映射，先过 `style-lib/styles/QUALITY.md` 的可读性硬过滤，再从 `style-lib/styles/INDEX.md` 的 60 个画风里选 **1 个 slug**，用 `StyleStage` 包住所有场景页，一整支片不换皮，禁止一套科技模板通吃；特效全部确定性（禁 `Math.random()`），HUD 只在开场出现、章末必须完全消失。**这一条不新增确认门**：画风与特效按阶段 1 配方卡自行决定。
+8. **黄金 15 秒必须抢人**（最容易被当场打回的地方）。前 15s **≥6 个镜头页**、单页 ≤2.5s、首屏页 ≤1.5s、frame 0 就在动、任何元素连续静止 ≤1.5s；前 3 秒必须有数字冲击 / 反常识断言 / 悬念之一。**首屏页镜头表必须写 `noFadeIn: true` 且 frame 0 就有静态可见元素**，否则 `ShotSequence` 的整页淡入会让首帧空白（实测返工过一次）。开场是**唯一**允许 `from` 用帧号做帧级快切的地方（正片一律行索引）。画风必须**贴合主题**且与正片共用同一套色板、字体、背景色——按 `references/10-first-15s.md` §5 的主题→类别映射，先过 `style-lib/styles/QUALITY.md` 的可读性硬过滤，再从 `style-lib/styles/INDEX.md` 的 64 个画风里选 **1 个 slug**，用 `StyleStage` 包住所有场景页，一整支片不换皮，禁止一套科技模板通吃；特效全部确定性（禁 `Math.random()`），HUD 只在开场出现、章末必须完全消失。**这一条不新增确认门**：画风与特效按阶段 1 配方卡自行决定。
 
 ### 成片对齐（第 9 条 · 阶段 6 硬门禁）
 
 9. **成片必须过量化对齐门禁**。静帧全部合格 ≠ 整片好看：实测有一支片子逐句对轴、39 张静帧无溢出，却因为「每页整页淡入淡出 + 全片一个亮度平台 + 没有镜头层运动」，切点密度只有参考片的 7%、运动量 13%、明暗起伏 16%（见 `references/15-parity-gate.md` §1）。因此：阶段 1 用 `visual_parity.py` 从参考片建基线 → 阶段 4 把切点/运动/明暗/色彩目标翻译成镜头表配额（`camera`、`transition: "cut"`、≥2 种明暗场景、素材覆盖率）→ 阶段 6 全片渲染后跑 `--check`，**FAIL 不得交付**。没有参考片的模式 B 用内置保守下限。差距反复出现时说明缺的是一条规则或一个组件，**先补 skill 再回工程应用**，禁止只在 `<workdir>` 里手调单片。
+
+### 质感与构图（第 10 条 · v1.11）
+
+10. **画面必须有厚度，构图必须逐页变**。一次真实复发：全程「文字 + 标签 + 细线」、从头到尾一块平涂暖白纸、七章共用「左上章标 + 右上圆章 + 中间文字框 + 底部黑字幕条 + 右下帧号」、镜头完全静止。根因不是缺规则，是**规则写了但代码资产没有**：`StyleKit` 只有 CSS 渐变，`Video.example.tsx` 把 Chrome 五件套全局常驻并套了整页淡入，`12` 的「元素关」还把满屏实拍否决了。因此：
+   - **画风 1 个 + 场景 N 个**：整片 1 个 slug，但 `SceneKit` 的 10 种构图逐页轮换，每 20 格 ≥8 种、相邻不同、主体占比 ≥60% 的页 ≥75%（`16` §2）。**画风统一 ≠ 构图统一**。
+   - **单页 2~4 秒（≤6s）**；前 15 秒 6~7 页 = **6~7 种场景**，抄 `SceneKit.OPENING_SEQUENCE`（`04` / `10`）。
+   - **每屏质感四件套 ≥3 项**：颗粒 / 投影 / 3D 高光 / 光照暗角，用 `LightStage` + `SoftShadow` + `Specular` + `Grain`（`17` §1）。
+   - **每页一个明暗 preset**：全片 ≥3 种，`dark` / `black` 类占 25~40%，相邻页不重复（`17` §3）。
+   - **每页强运镜**：`dolly-in` / `crash-zoom` / `orbit` / `whip` / `shatter-out` + `zoom ≥1.25`；只写 `push` 视为没写。
+   - **背景板型实拍允许铺满**：`12` §0 按两类素材判，AI 生成优先（§3.0），**找不到就生成，不许退回纯代码**。
+   - **常驻框解绑**：`Chrome` 五件套作为 slots 交给 `SceneChrome` 按 `full`/`minimal`/`none` 显隐，`Background` 由 `LightStage` 接管；不再套 `sceneOpacity` 整页淡入。
+   - 阶段 6 用 `visual_parity.py` 的 `composition` / `texture` / `dark_ratio` / `lum_switches` / `asset_coverage` 验收，FAIL 按 `15` §5 回到对应 skill 层。
 
 ## 工程结构（沿用即可）
 
@@ -134,18 +147,24 @@ cd <已有remotion工程> && cp -al node_modules <新工程路径>/node_modules
 | `references/11-topic-only.md` | **无参考视频 / 只给主题模式**：最小输入集与默认值、推导式配方卡、主题→章节骨架模板、与拆解模式的差异清单 |
 | `references/12-asset-sourcing.md` | **外部素材检索下载规范**：何时该找素材、素材清单、渠道优先级、版权判定、统一画风预处理、`public/assets/` + `staticFile()` 落地、素材覆盖率目标、四条铁律验收与反模式 |
 | `references/15-parity-gate.md` | **画面量化对齐门禁**：差距→skill 缺陷映射表、指标口径与校准样本、阶段 1/4/6 三处落点、FAIL 后改 skill 哪一层（不是改单片） |
-| `scripts/visual_parity.py` | **成片量化验收脚本**：ffmpeg 标准库实现，量切点密度 / 运动量 / 明暗起伏 / 色彩能量 / 边缘 / 最长静止段；支持建基线、两片对比、`--check` 硬门禁（FAIL 退出码 1） |
 | `style-lib/styles/QUALITY.md` | **60 画风可读性与色彩能量总表**：A/B/C 评级、对比度、最小标题字号、画中画示例图 ≥960×540、大字信息型片只允许 A/B |
+| `COMMUNITY-ADDITIONS.md` | 社区动效 / 画风移植说明：来源与 MIT 许可、18 动效 + 4 画风清单、未移植原因、维护方式 |
 | `scripts/check_env.py` | 环境体检：Node/ffmpeg/Chrome/Remotion/Python 包逐项检查，输出缺失项安装命令 |
 | `scripts/capture_douyin.js` | 无头 Chrome + CDP 截获抖音视频/音频流地址（yt-dlp 需要 cookie，通常拿不到） |
 | `scripts/make_audio.py` | edge-tts 逐句配音 → 测时长 → 拼接 → 生成时间轴 |
 | `scripts/align_real_voice.py` | 真人录音 → faster-whisper 逐字时间戳 → 与台词字级对齐 |
 | `scripts/build_timeline.py` | 合成音轨 + 生成 `timeline.json`（含分段录音拼接） |
 | `assets/components/Chrome.tsx` | 深蓝科技风视觉底座：背景/章节标签/声波头像/字幕条/帧计数器/进度条（已验证；画幅自适应，默认横屏 1920×1080，竖屏切坐标） |
-| `assets/components/ShotEngine.tsx` | 镜头页引擎 `ShotSequence`（v1.10）：台词索引 → 当前镜头页；**默认硬切**、每页 `camera` 镜头动作（推/拉/摇/视差/手持）、首屏 `noFadeIn`、`at(i)` 台词锚点。要柔和转场才显式写 `transition: "fade"` |
+| `assets/components/ShotEngine.tsx` | 镜头页引擎 `ShotSequence`（v1.11）：台词索引 → 当前镜头页；**默认硬切**、`camera` 强运镜（dolly-in / crash-zoom / orbit / whip / shatter-out）+ `zoom`、首屏 `noFadeIn`、`at(i)` 台词锚点、透传 `scene/light/chrome/asset`。要柔和转场才显式写 `transition: "fade"` |
+| `assets/components/LightKit.tsx` | **质感与光照层（v1.11）**：7 种明暗 preset、`LightStage`、`Grain`、`KeyLight`、`WindowLight`、`Glow`、`Bokeh`、`DepthBlur`、`Vignette`、`Specular`、`SoftShadow`、`ColorGrade`；纯 CSS/SVG 确定性、零依赖 |
+| `assets/components/DepthKit.tsx` | **3D 与体积层（v1.11）**：`PerspectiveStage`、`Grid3D`、`ScreenCard3D`、`CardWall3D`、`ParticleBars`、`FlipBoard`、`ExtrudeText`、`Shatter`、`FloatField`、`NumberImpact`；不用 three.js |
+| `assets/components/SceneKit.tsx` | **构图与场景层（v1.11）**：10 种 `SCENE_RECIPES`、`SceneFrame`、`SceneChrome` + `SceneSlotsProvider`（拆掉固定框）、`makeSceneShots()` 镜头表工厂、`pickSceneSequence()` 确定性轮换、`validateSceneSequence()` 质检、`OPENING_SEQUENCE` |
+| `references/16-scene-composition.md` | **场景与构图规范（v1.11）**：画风统一 ≠ 构图统一、10 种场景配额、前 15s 6~7 种、每 20 格 ≥8 种、主体占比、常驻框解绑、落地代码与自检卡 |
+| `references/17-material-light.md` | **材质 / 光照 / 3D 规范（v1.11）**：每屏质感四件套 4 选 3、光照模型、7 种明暗 preset、3D 三件套契约、色彩能量、生成素材通道、抽帧验收 |
+| `scripts/visual_parity.py` | **成片量化验收脚本（v1.11，10 项指标）**：原有切点 / 运动 / 明暗 / 色彩 / 边缘 / 静止段，新增 `composition` / `texture` / `dark_ratio` / `lum_switches` / `asset_coverage`；支持 `--assets` 素材清单，FAIL 退出码 1 并指出该改 skill 哪一层 |
 | `assets/components/Opening.tech.tsx` | **已验证横屏科技风开场**：7 页帧级快切 + 常驻 HUD；换主题改文件头色板与页表即可，见 `10-first-15s.md` §10 |
-| `motion-lib/` | **Agent 通用动效库（31 个效果）**：`AGENTS.md` 通用入口、`INDEX.md` 按触发词检索、每个效果一张 `MOTION.md` + `motion.json` + `demo.tsx`，`core/MotionKit.tsx` 是唯一代码源；`MOTION-DIRECTOR.md` 选效果、`MOTION-TECHNIQUE.md` 实现与质检、`MY-MOTIONS.md` 自定义效果。脱离本流水线也能单独用 |
-| `style-lib/` | **Agent 通用画风库（60 个画风 / 12 类）**：`AGENTS.md` 通用入口、`styles/INDEX.md` 按主题与触发词选、每个画风一张 `STYLE.md` + `style.json` + `demo.tsx`，`core/StyleKit.tsx` 是唯一渲染代码源（12 种底板族，纯 CSS 确定性）；`STYLE-DIRECTOR.md` 选画风、`STYLE-TECHNIQUE.md` 实现与质检、`MY-STYLES.md` 自定义画风。与动效库正交，也能脱离流水线单独用 |
+| `motion-lib/` | **Agent 通用动效库（49 个效果）**：`AGENTS.md` 通用入口、`INDEX.md` 按触发词检索、每个效果一张 `MOTION.md` + `motion.json` + `demo.tsx`，`core/MotionKit.tsx` 是唯一代码源；`MOTION-DIRECTOR.md` 选效果、`MOTION-TECHNIQUE.md` 实现与质检、`MY-MOTIONS.md` 自定义效果。脱离本流水线也能单独用 |
+| `style-lib/` | **Agent 通用画风库（64 个画风 / 12 类）**：`AGENTS.md` 通用入口、`styles/INDEX.md` 按主题与触发词选、每个画风一张 `STYLE.md` + `style.json` + `demo.tsx`，`core/StyleKit.tsx` 是唯一渲染代码源（12 种底板族，纯 CSS 确定性）；`STYLE-DIRECTOR.md` 选画风、`STYLE-TECHNIQUE.md` 实现与质检、`MY-STYLES.md` 自定义画风。与动效库正交，也能脱离流水线单独用 |
 | `assets/components/Motion.primitives.tsx` | **旧版讲解型动效原语库**（v1.6 起）：逐项进场/扫描线/走线/数据流/打字机/数字滚动/划掉/扫入高亮/翻页/结果停稳；新工程优先用 `motion-lib/core/MotionKit.tsx`，此处保留兼容旧稿 |
 | `assets/templates/` | `Video.example.tsx`（编排层）、`Root.example.tsx`、`scenes.example.json` |
 
@@ -158,10 +177,16 @@ cd <已有remotion工程> && cp -al node_modules <新工程路径>/node_modules
 - [ ] **整片只用 1 个画风 slug**（`style-lib/styles/INDEX.md`），`StyleStage` 覆盖所有场景页；色板/字体/底板统一，开场与正片不混搭（`14-style-library.md` §6）
 - [ ] **画风可读性等级符合内容类型**（`style-lib/styles/QUALITY.md`：教程/清单/数字只允许 A/B）；主标题是实字、字号 ≥ `minTitlePx`；画中画示例图 ≥960×540
 - [ ] **量化基线已产出**：模式 A 有 `analysis/parity-baseline.json` 且配方卡「量化基线」节无「待定」；模式 B 已注明采用内置下限（`15-parity-gate.md` §4）
-- [ ] **镜头表每页标 `camera`**、正片默认硬切（无整页淡入淡出）、首屏页 `noFadeIn: true` 且 frame 0 有内容（`04` / `10`）
+- [ ] **镜头表每页标 `camera` + `zoom`**（强运镜之一、`zoom ≥1.25`）、正片默认硬切（无整页淡入淡出）、首屏页 `noFadeIn: true` 且 frame 0 有内容（`04` / `10`）
+- [ ] **（v1.11 构图）** 镜头表由 `makeSceneShots()` 生成；`validateSceneSequence(seq, 8)` 返回空数组；每 20 格 ≥8 种场景、相邻两页 `scene` 与 `light` 都不同、主体占比 ≥60% 的页 ≥75%、单页 2~4s（`16` §2）
+- [ ] **（v1.11 质感）** 每屏质感四件套 ≥3 项；抽帧放大 200% 数得出颗粒 / 投影 / 高光 / 暗角至少 3 层（`17` §7）
+- [ ] **（v1.11 明暗）** 全片 ≥3 种 `LIGHT_PRESETS`，`dark`/`black` 类占 25~40%，色板仍是整片 1 个 slug（`17` §3）
+- [ ] **（v1.11 资产）** 参考片素材驱动时 ≥50% 页有非代码元素、开场至少 1 页实拍/生成图；满屏实拍按 `12` §0「背景板型」放行；素材清单已导出 `analysis/素材清单.json` 供 `--assets` 使用
+- [ ] **（v1.11 固定框）** `<Video>` 顶层没有全局渲染 `Background` / 章标 / 圆章 / 帧号 / 进度条，也没有 `sceneOpacity` 整页淡入；五件套走 `SceneSlotsProvider` 按 `chrome` 等级显隐
+- [ ] **`python scripts/visual_parity.py --render <成片> --baseline analysis/parity-baseline.json --check --assets analysis/素材清单.json` 10 项全 PASS**（含 `composition` / `texture` / `dark_ratio` / `lum_switches` / `asset_coverage`），报告落在 `analysis/qc/`
 - [ ] **用了讲解型动效的页**：动作绑台词锚点（`at(i)`，非拍秒数）、一页一个主动作、抽帧过「发声前 5 帧未出现 / 后 2 帧正进场 / 结果停稳」三帧（`13-motion-library.md` §6 / `motion-lib/MOTION-TECHNIQUE.md` §6）
 - [ ] **若用了外部素材**：素材清单来源/授权/落地文件无空字段、授权可追溯；素材已统一画风、用 `staticFile()` 从 `public/assets/` 引用；逐页过 `12` §7 四条铁律（非整页/有运动/卡字幕帧/不叠大段文字），音效未盖过口播
-- [ ] **`python scripts/visual_parity.py --render <成片> --baseline analysis/parity-baseline.json --check` 全项 PASS**，报告落在 `analysis/qc/`；任一 FAIL 已按 `15` §5 回到对应 skill 层修复并重走阶段 4~6
+- [ ] 任一门禁 FAIL 已按 `15` §5 **回到对应 skill 层修复并重走阶段 4~6**，不是只在 `<workdir>` 里手调单片
 - [ ] `ffprobe` 时长 = `timeline.durationInFrames / fps`，音轨长度对齐（差 < 0.1s）
 - [ ] 抽检 ≥6 个切换点（每章起始 + 观点页点亮 + 解释页），字幕与语音逐句对得上
 - [ ] 无文字溢出/重叠（默认横屏底部字幕区、顶部章节标签安全区；竖屏另按 `10` §10 换算后复核）
@@ -181,4 +206,7 @@ cd <已有remotion工程> && cp -al node_modules <新工程路径>/node_modules
 - v1.8.0：新增 **`motion-lib/` Agent 通用动效库**——参照 `lemomo-ai/lemo-opuscar` 的组织方式（通用入口 + 逐效果卡 + 索引 + 技术/导演指南 + 自定义目录 + 各 Agent 适配），把 `13-motion-library.md` 的 21 个语义模式与 `10` §4 的 10 个装饰特效落成 **31 张效果卡**（`MOTION.md` + `motion.json` + `demo.tsx`）与一份自包含 `core/MotionKit.tsx`（31 个组件，纯 Remotion API、确定性、delay 走 `at(i)`）。新增 `MOTION-DIRECTOR.md`（选效果/时序/密度）、`MOTION-TECHNIQUE.md`（实现契约与三帧质检）、`MY-MOTIONS.md`（自定义效果存 `~/remotion-my-motions/`）；支持 Claude Code / Cursor / Gemini CLI / GitHub Copilot / WorkBuddy 入口。G1/G2、只打断两次、画面四条铁律、默认横屏均不变。
 - v1.9.0：新增 **`style-lib/` Agent 通用画风库**——60 个原创画风按 12 类组织，每个含 `STYLE.md`（色板/字体/材质/镜头/不变量/坑）+ `style.json` + `demo.tsx`，由 `scripts/styles.json` 数据驱动生成；`core/StyleKit.tsx` 用 12 种纯 CSS 底板族把画风真正渲染出来（`<StyleStage slug>`），零新增依赖、确定性、无 `Math.random()`。画风层与 `motion-lib/` 动作层**正交**：一支片选 1 个画风 + 每章 1 个主动作，取色走 `getStyle(slug).palette.accent`，不改 MotionKit 源码。新增 `references/14-style-library.md`（选画风 / 组合 / 质检 / 自定义）、`STYLE-DIRECTOR.md`、`STYLE-TECHNIQUE.md`、`MY-STYLES.md`，并补齐 Claude Code / Cursor / Gemini CLI / GitHub Copilot / WorkBuddy 入口。**G1/G2、只打断两次、画面四条铁律、默认横屏全部不变**；画风仍由 Agent 按主题自行决定，不新增确认门。
 - v1.10.0：**把「成片与参考片的差距」映射回 skill**（一次真实返工：V3 对比抖音参考片，切点 21.6→1.49 次/分、运动 35.86→4.51、明暗起伏 59.88→9.84）。新增 `references/15-parity-gate.md`（差距→缺陷→落点映射表 + 三阶段门禁）与 `scripts/visual_parity.py`（ffmpeg 量化验收、FAIL 直接指出该改 skill 哪一层）；`assets/components/ShotEngine.tsx` 补上**镜头层 `camera`**、把默认整页淡入淡出改为**硬切**、回灌首屏 `noFadeIn`；`style-lib/` 新增由色板派生的 **A/B/C 可读性评级 + 色彩能量**（`QUALITY.md`、每张 `STYLE.md` §12、`INDEX.md` 两列、`validate_styles.py` 断言），并给 `render_previews.py` 加 `--scale/--suffix` 以产出 ≥960×540 画中画示例图；`STYLE-DIRECTOR.md` 加可读性/能量硬过滤（大字信息型片禁止 C 级画风）。**G1/G2、只打断两次、默认横屏、四条铁律全部不变，不新增确认门**；新门禁是自动检查。
+- v1.11.0：**修「平、静、白」——补能力型资产，而不是再写一层规则**。触发它的是一次完整复盘：用户列出画面内容（无图像资产）、风格（只有一块平涂暖白纸）、镜头（完全静止）、节奏（一屏一句 4.3 秒 × 37 句、7 章同版式）、色彩（收敛成三色、饱和度仅参考片 31%）、光影（零投影/零发光/零景深）、构图（固定框 + 极高留白）、高频细节（缺纹理/噪点/渐变/投影/3D 高光）八项差距。诊断结论：v1.10 的规范该写的都写了，但**规则互相打架 + 缺代码资产**——`StyleKit` 只有 CSS 渐变、`Chrome` 五件套在 `Video.example.tsx` 全局常驻且套整页 `sceneOpacity` 淡入、`ShotEngine.camera` 只有 1.0→1.06、`12` 的「元素关」把满屏实拍也否决了、门禁 6 指标量不出构图与质感。
+  本次落地：新增 **`LightKit.tsx`**（7 明暗 preset / 主补轮廓光 / SVG 颗粒 / 三层投影 / 辉光 / 景深散景 / 窗光 / 暗角 / 调色）、**`DepthKit.tsx`**（透视舞台 / 漂浮 3D 屏幕卡片 / 斜向卡片墙 / 粒子柱图 / 机械翻牌 / 挤出立体字 / 碎片炸开 / 透视网格）、**`SceneKit.tsx`**（10 场景配方 / `SceneFrame` / `SceneChrome` + `SceneSlotsProvider` / `makeSceneShots()` / `pickSceneSequence()` / `validateSceneSequence()` / `OPENING_SEQUENCE`）；`ShotEngine.tsx` 加 5 种强运镜与 `zoom`、透传 `scene/light/chrome/asset`；**重写 `Video.example.tsx`** 解绑固定框、去掉整页淡入。
+  规则层：`16-scene-composition.md`（画风统一 ≠ 构图统一、场景配额、常驻框解绑）与 `17-material-light.md`（质感四件套、光照模型、3D 三件套、色彩能量）；修正 `04`/`05`/`08`/`10`/`12`/`14`/`15` 的冲突条款——**满屏实拍背景板合法**、AI 生成列为第一通道、覆盖率 ≥50%、单页 2~4s、开场 6~7 种场景。`visual_parity.py` 升到 10 项指标（新增 `composition`/`texture`/`dark_ratio`/`lum_switches`/`asset_coverage` + `--assets`）。新增铁律第 10 条。**G1/G2、只打断两次、默认横屏、四条铁律、不新增确认门全部不变。**
 - 官方 Remotion skill（项目脚手架与 API 速查）：`<skill 根目录同级>/remotion-skills/skills/remotion-create`

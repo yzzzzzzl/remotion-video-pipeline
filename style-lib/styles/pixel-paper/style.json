@@ -1,0 +1,87 @@
+{
+  "slug": "pixel-paper",
+  "cn": "米色像素纸",
+  "en": "Pixel Paper",
+  "cat": "cartoon",
+  "catCn": "卡通与动画",
+  "catEn": "Cartoons",
+  "signature": "米色网点纸 + 硬边像素窗口 + 偏移硬阴影，复古但不糊。",
+  "palette": {
+    "bg": "#FBF6EA",
+    "surface": "#FFFDF5",
+    "surface2": "#E8E6DF",
+    "text": "#1D1B19",
+    "dim": "#817E77",
+    "accent": "#E0463A",
+    "accent2": "#3FD16B",
+    "line": "#383532",
+    "problem": "#FF5C5C"
+  },
+  "fonts": {
+    "display": "'Arial Black', 'Microsoft YaHei', sans-serif",
+    "body": "Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif",
+    "mono": "Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif",
+    "weight": 700,
+    "tracking": "0em"
+  },
+  "stage": {
+    "type": "flat",
+    "typeCn": "纯色平涂 + 硬边几何",
+    "texture": "细点阵平铺与 4px 硬边描线，直角硬阴影",
+    "grid": 0,
+    "glow": "#E0463A",
+    "vignette": 0.16
+  },
+  "motion": {
+    "feel": "分档跳变入场（每 4 帧一档），无平滑缓动",
+    "easing": "back(1.6)",
+    "spawn": "弹跳 + 挤压拉伸",
+    "density": "高",
+    "fps": 30
+  },
+  "camera": "完全锁死，只有窗口内容在逐格切换",
+  "goodFor": [
+    "游戏化教学",
+    "复古工具科普",
+    "关卡清单"
+  ],
+  "badFor": [
+    "严肃财报",
+    "医疗健康",
+    "高端品牌"
+  ],
+  "triggers": [
+    "关卡",
+    "升级",
+    "像素",
+    "复古"
+  ],
+  "invariants": [
+    "所有圆角一律为 0，边框与硬阴影固定 4~8px",
+    "主标题用等宽/像素风系统字体栈，保持实字"
+  ],
+  "pitfalls": [
+    "引入外部像素字体文件，违反零新增依赖",
+    "给标题加柔光或渐变描边，像素感全失"
+  ],
+  "recommendedMotions": [
+    "pulse-cells",
+    "drag-relink",
+    "geometric-wipe"
+  ],
+  "quality": {
+    "grade": "A",
+    "contrast": 15.92,
+    "energy": "high",
+    "energyScore": 0.767,
+    "minTitlePx": 44,
+    "riskyTex": [],
+    "riskyStage": false,
+    "previewMinWidth": 960,
+    "rules": [
+      "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+      "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+      "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+    ]
+  }
+}

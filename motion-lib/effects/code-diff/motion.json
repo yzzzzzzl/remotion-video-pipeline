@@ -1,0 +1,19 @@
+{
+  "slug": "code-diff",
+  "en": "Code Diff",
+  "cn": "代码增删",
+  "category": "J · 讲解零件",
+  "source": "honestTai/motion-lib (MIT): diff",
+  "component": "CodeDiff",
+  "triggers": [
+    "改掉",
+    "不要这样写",
+    "换成"
+  ],
+  "duration_frames": [
+    24,
+    42
+  ],
+  "asset": "none",
+  "custom": false
+}

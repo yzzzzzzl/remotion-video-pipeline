@@ -32,7 +32,7 @@
 
 > 本库**不新增用户确认门**。完整口播流水线的 G1（选配音方式）与 G2（试听确认）由上一级 `../SKILL.md` 管理；选画风自行决定，不追问。
 
-## 60 个画风（12 类 × 5）
+## 64 个画风（12 类 / 64 个）
 
 完整索引见 [`styles/INDEX.md`](styles/INDEX.md)（含**可读性 A/B/C** 与**色彩能量**两列）；选型前的硬过滤总表见 [`styles/QUALITY.md`](styles/QUALITY.md)——大字信息型内容只允许 A/B 级，主标题按 `minTitlePx` 取字号且必须是实字。每类 5 个：
 
@@ -55,11 +55,11 @@
 
 每个画风目录下都有 `preview.jpg`——不是示意图，而是用该画风自己的 `demo.tsx` 经 Remotion `renderStill` 渲出的静帧（1920×1080 @30fps，取 frame 45 动效停稳，缩至 480×270）。三个入口：
 
-- **一图看全**：[`styles/PREVIEW-grid.jpg`](styles/PREVIEW-grid.jpg)（12 类 × 5，5 列 × 12 行）
+- **一图看全**：[`styles/PREVIEW-grid.jpg`](styles/PREVIEW-grid.jpg)（12 类 / 64 个，5 列 × 12 行）
 - **按类翻**：[`styles/PREVIEW.md`](styles/PREVIEW.md)（每类一行，5 张并排 + 中文名 + slug）
 - **看单张**：`styles/<slug>/preview.jpg`，同时内嵌在该画风 `STYLE.md` 顶部
 
-`validate_styles.py` 已把「60 张 preview 必须存在且非空」与「60 个 `quality` 契约、每张卡 §12、C 级大字禁令」列为硬校验项，缺一项即失败。改了色板要刷新示例，见下方命令。
+`validate_styles.py` 已把「64 张 preview 必须存在且非空」与「64 个 `quality` 契约、每张卡 §12、C 级大字禁令」列为硬校验项，缺一项即失败。改了色板要刷新示例，见下方命令。
 
 `preview.jpg` 是 **480×270 的索引缩略图**，只用于 `PREVIEW.md` / `STYLE.md` 内嵌；要在成片里当画中画展示某个画风，必须用 `--scale 0.5 --suffix -hd` 重渲 ≥960×540 的 `preview-hd.jpg`，放大缩略图会糊（实测被用户指出过）。
 
@@ -70,9 +70,9 @@ style-lib/
 ├── AGENTS.md              通用入口（所有 Agent 从这里开始）
 ├── SKILL.md / CLAUDE.md / GEMINI.md / .cursor/ / .github/
 │                          各 Agent 的自动发现入口
-├── styles/INDEX.md        60 个画风索引（脚本生成，勿手改）
+├── styles/INDEX.md        64 个画风索引（脚本生成，勿手改）
 ├── styles/QUALITY.md      可读性 A/B/C + 色彩能量总表与硬规则（脚本生成，勿手改）
-├── styles/PREVIEW.md      看图索引：60 张静帧按 12 类排（脚本生成，勿手改）
+├── styles/PREVIEW.md      看图索引：64 张静帧按 12 类排（脚本生成，勿手改）
 ├── styles/PREVIEW-grid.jpg 60 格总览拼图
 ├── styles/<slug>/         STYLE.md + style.json + demo.tsx + preview.jpg（60 份）
 ├── STYLE-DIRECTOR.md      选画风、主题→类别、密度判定
@@ -89,17 +89,17 @@ style-lib/
 
 ```bash
 python scripts/build_styles.py     # 改了 styles.json 后重建 180 份卡片 + INDEX/QUALITY + tokens
-python scripts/validate_styles.py  # 2366 项断言：60/60、字段、索引、无随机、示例、quality 契约
+python scripts/validate_styles.py  # 2366 项断言：64/64、字段、索引、无随机、示例、quality 契约
 python scripts/render_previews.py \
     --remotion-project <已 npm install 的 Remotion 工程> \
-    --ffmpeg <ffmpeg 路径>             # 改色板/底板后重渲 60 张 preview + 总览图
+    --ffmpeg <ffmpeg 路径>             # 改色板/底板后重渲全部 preview + 总览图
 python scripts/render_previews.py --remotion-project <工程> --ffmpeg <ffmpeg> \
     --scale 0.5 --suffix -hd          # 画中画用的 960x540 高清示例图（不覆盖缩略图）
 ```
 
 ## 与 remotion-video-pipeline / motion-lib 的关系
 
-- 与 **`motion-lib/`（31 个动效）正交**：画风管「整片长什么样」，动效管「元素怎么动」。一支片 = 1 个画风 + 每章 1 个主动作。取色用 `getStyle(slug).palette.accent` 传给动效组件，**不改 MotionKit 源码**。
+- 与 **`motion-lib/`（49 个动效）正交**：画风管「整片长什么样」，动效管「元素怎么动」。一支片 = 1 个画风 + 每章 1 个主动作。取色用 `getStyle(slug).palette.accent` 传给动效组件，**不改 MotionKit 源码**。
 - 与 **`10-first-15s.md` §5** 衔接：主题→类别映射在那里，具体 slug 在本库 `styles/INDEX.md`；开场与正片必须同一画风。
 - 是主流水线**阶段 0/4/5/6** 的画风来源；也可以脱离流水线单独用——任何 Remotion 工程拷走 `StyleKit.tsx` + `style-tokens.ts` 就能换皮。
 - 完整组合规范见 [`../references/14-style-library.md`](../references/14-style-library.md)。

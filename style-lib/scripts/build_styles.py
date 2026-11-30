@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""从 scripts/styles.json 生成 60 份画风三件套 + INDEX.md + core/style-tokens.ts。
+"""从 scripts/styles.json 生成全部画风三件套 + INDEX.md + core/style-tokens.ts。
 
 改画风请改 styles.json，然后重跑本脚本；不要手改 styles/ 下生成的文件。
 """
 import json
+import math
 import re
 from pathlib import Path
 
@@ -220,7 +221,7 @@ def render_style_md(f):
 
 - 大字信息型内容（教程 / 清单 / 数字 / 逐条演示）只允许 **A / B 级**画风；C 级只能用于氛围页或情绪片。
 - 主流水线 `references/15-parity-gate.md` 的 `chroma` 指标偏高时，优先选 `energy=high` 的画风。
-- 全库 60 个画风的评级总表见 `styles/QUALITY.md`。
+- 全库画风的评级总表见 `styles/QUALITY.md`。
 """
     rows = "\n".join(f"| {k} | `{v}` |" for k, v in [
         ("背景 bg", p["bg"]), ("面板 surface", p["surface"]), ("面板提亮 surface2", p["surface2"]),
@@ -240,12 +241,12 @@ def render_style_md(f):
 
 {HEADER_MD}
 
-**看图示例**：![{f['cn']}](preview.jpg) — 本画风 `demo.tsx` 真实渲染的静帧（1920×1080 缩至 480×270，frame 45 动效停稳）。60 张总览见 [PREVIEW.md](../PREVIEW.md)。
+**看图示例**：![{f['cn']}](preview.jpg) — 本画风 `demo.tsx` 真实渲染的静帧（1920×1080 缩至 480×270，frame 45 动效停稳）。全库总览见 [PREVIEW.md](../PREVIEW.md)。
 
 ## 1. 它是什么，不是什么
 
 {f['signature']}
-一套画风 = 一整支片统一的视觉语言；它**不规定具体动作**，动作由 `motion-lib/` 的 31 个效果提供，两者正交组合。
+一套画风 = 一整支片统一的视觉语言；它**不规定具体动作**，动作由 `motion-lib/` 的 49 个效果提供，两者正交组合。
 
 **不是**：不是可复用的单个动效组件，不是模板换字，不是把别的风格提示词复制过来。
 
@@ -374,7 +375,7 @@ def render_index(data, fulls):
         "",
         f"共 **{len(fulls)}** 个画风 / **{len(cats)}** 类。选中一个 → 读 `styles/<slug>/STYLE.md` → 用 `core/StyleKit.tsx` 的 `<StyleStage>` 落地。",
         "",
-        "**看图选更直观**：[PREVIEW.md](PREVIEW.md) 收录 60/60 张真实渲染静帧；每个画风目录下也有 `preview.jpg`，`STYLE.md` 顶部内嵌同一张。",
+        f"**看图选更直观**：[PREVIEW.md](PREVIEW.md) 收录 {len(fulls)}/{len(fulls)} 张真实渲染静帧；每个画风目录下也有 `preview.jpg`，`STYLE.md` 顶部内嵌同一张。",
         "",
         "**选之前先看可读性**：`可读性` 列 A/B/C 由色板对比度与底板材质派生，大字信息型片子只允许 A/B；"
         "`能量` 列用于对齐参考片的色彩强度。总表与硬规则见 [QUALITY.md](QUALITY.md)。",
@@ -410,7 +411,7 @@ def render_index(data, fulls):
 
 
 def render_preview_md(data, fulls):
-    """看图索引：60 张真实渲染静帧，按 12 类 × 5 排列。图片由 scripts/render_previews.py 产出。"""
+    """看图索引：全部画风的真实渲染静帧，按类别分组。图片由 scripts/render_previews.py 产出。"""
     cats = data["categories"]
     by_cat = {}
     for f in fulls:
@@ -418,14 +419,14 @@ def render_preview_md(data, fulls):
     lines = [
         "# 画风看图索引 · Style Preview",
         "",
-        "**60 / 60 全覆盖**：每个画风一张真实渲染的静帧，直接由该画风自己的 `demo.tsx` 渲出",
+        f"**{len(fulls)} / {len(fulls)} 全覆盖**：每个画风一张真实渲染的静帧，直接由该画风自己的 `demo.tsx` 渲出",
         "（1920×1080 @30fps，取 frame 45 动效停稳，按 0.25 缩至 480×270）。不是示意图，也不是提示词描述。",
         "",
         "一整支片只选一个 slug；动作另从 `motion-lib/INDEX.md` 挑，两层正交。",
         "",
         HEADER_MD,
         "",
-        "总览拼图：[PREVIEW-grid.jpg](PREVIEW-grid.jpg)（12 类 × 5，5 列 × 12 行）。",
+        f"总览拼图：[PREVIEW-grid.jpg](PREVIEW-grid.jpg)（{len(fulls)} 张，8 列 × {math.ceil(len(fulls) / 8)} 行）。",
         "单张示例在每个画风目录下的 `preview.jpg`，每张 `STYLE.md` 顶部也内嵌了同一张。",
         "",
     ]
@@ -444,7 +445,7 @@ def render_preview_md(data, fulls):
 
 
 def render_quality_md(data, fulls):
-    """60 个画风的可读性 / 色彩能量总表：选画风之前的硬过滤依据。"""
+    """全部画风的可读性 / 色彩能量总表：选画风之前的硬过滤依据。"""
     cats = {c["id"]: c["cn"] for c in data["categories"]}
     grades = {g: sum(1 for f in fulls if f["quality"]["grade"] == g) for g in "ABC"}
     energies = {e: sum(1 for f in fulls if f["quality"]["energy"] == e)
@@ -470,7 +471,7 @@ def render_quality_md(data, fulls):
         "选了 low 就要在主体区提高强调色覆盖，不能加第二个同等权重的强调色。",
         "5. `风险材质` 非空的画风，材质只走底板层，不压文字层；套印/重影类效果禁止作用在主标题上。",
         "",
-        "## 60 个画风",
+        f"## {len(fulls)} 个画风",
         "",
         "| 画风 | slug | 类别 | 可读性 | 对比度 | 能量 | 最小标题字号 | 风险材质 |",
         "|---|---|---|---|---|---|---|---|",

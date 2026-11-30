@@ -1,0 +1,19 @@
+{
+  "slug": "ink-underline",
+  "en": "Ink Underline",
+  "cn": "手绘下划线",
+  "category": "K · 手绘批注",
+  "source": "honestTai/motion-lib (MIT): ink-underline",
+  "component": "InkUnderline",
+  "triggers": [
+    "划一下",
+    "重点是",
+    "划掉"
+  ],
+  "duration_frames": [
+    18,
+    30
+  ],
+  "asset": "none",
+  "custom": false
+}

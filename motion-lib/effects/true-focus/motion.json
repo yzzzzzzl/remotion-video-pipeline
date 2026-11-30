@@ -1,0 +1,19 @@
+{
+  "slug": "true-focus",
+  "en": "True Focus",
+  "cn": "逐词聚焦",
+  "category": "J · 讲解零件",
+  "source": "honestTai/motion-lib (MIT): true-focus",
+  "component": "TrueFocus",
+  "triggers": [
+    "第一步",
+    "拆开看",
+    "按顺序"
+  ],
+  "duration_frames": [
+    22,
+    66
+  ],
+  "asset": "none",
+  "custom": false
+}

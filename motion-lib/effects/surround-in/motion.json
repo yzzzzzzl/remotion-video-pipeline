@@ -1,0 +1,19 @@
+{
+  "slug": "surround-in",
+  "en": "Surround In",
+  "cn": "中心包围图",
+  "category": "J · 讲解零件",
+  "source": "honestTai/motion-lib (MIT): surround-in",
+  "component": "SurroundIn",
+  "triggers": [
+    "由哪些组成",
+    "围绕",
+    "几个方面"
+  ],
+  "duration_frames": [
+    30,
+    54
+  ],
+  "asset": "none",
+  "custom": false
+}

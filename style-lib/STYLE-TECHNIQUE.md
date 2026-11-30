@@ -80,7 +80,7 @@ const t = getStyle(SLUG);
 - 字幕条在所有画风下可读（对比度 ≥4.5）；没有第二个同等权重的强调色。
 - **主标题是实字**：没有位移重影 / 发光 / 模糊 / 低透明度描边；字号 ≥ `styles/QUALITY.md` 的 `minTitlePx`。
 - **画中画示例图 ≥960×540**：用 `render_previews.py --scale 0.5 --suffix -hd` 重渲，不放大 `preview.jpg`。
-- `python scripts/validate_styles.py` 通过（含 60 个画风的 quality 契约断言）。
+- `python scripts/validate_styles.py` 通过（含 64 个画风的 quality 契约断言）。
 
 ## 6. 常见错误
 
@@ -102,7 +102,7 @@ const t = getStyle(SLUG);
 
 ```bash
 python scripts/build_styles.py     # 重建 180 份三件套 + INDEX/PREVIEW/QUALITY + style-tokens.ts
-python scripts/validate_styles.py  # 2366 项断言：含 60 个画风的 quality 契约与可读性规则
+python scripts/validate_styles.py  # 2366 项断言：含 64 个画风的 quality 契约与可读性规则
 python scripts/render_previews.py --remotion-project <工程> --ffmpeg <ffmpeg> \
     --scale 0.5 --suffix -hd       # 画中画用的 960x540 高清示例图
 ```

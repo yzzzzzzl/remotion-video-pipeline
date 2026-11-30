@@ -1,4 +1,14 @@
-# 阶段 5 补充规范 · 画风库 style-lib（60 个画风）
+# 阶段 5 补充规范 · 画风库 style-lib（64 个画风）
+
+> **v1.11 修正（务必先读，旧版把「画风统一」误当成「构图统一」）**
+>
+> 本文 §4 第 5 条与 §8 误区表旧写法，把「整片 1 个 slug」推广成了「整片一套版式」，实测结果是七章共用同一个框、留白率极高。修正：
+>
+> - **画风（style-lib）= 整片 1 个 slug**：只约束色板、字体、材质语言、调色。
+> - **场景（SceneKit）= 每页 1 个 scene**：构图、主体占比、明暗段落、常驻框显隐，**逐页轮换**，每 20 格 ≥8 种。
+> - **光照（LightKit）= 每页 1 个 preset**：同一 slug 下可切 `light` / `dark` / `black` / `window` / `gold` / `terminal`，这**不是换皮**，色板仍由 `palette` 注入。
+> - 因此 §6 的「全片只出现 1 个 slug」检查保留，但**追加** `validateSceneSequence()` 的场景轮换检查；见 `16-scene-composition.md`。
+> - `StyleStage` 仍是纯 CSS 底板，**不负责质感**：噪点/投影/辉光/景深/3D 高光一律由 `LightKit` + `DepthKit` 提供，见 `17-material-light.md`。
 
 > 本文件是 `05-visual-system.md` 与 `10-first-15s.md` §5 的**画风落地层**。
 > 一句话：**画风管「整片长什么样」，动效管「元素怎么动」，两层正交，不互相改源码。**
@@ -26,26 +36,26 @@ v1.8 之前，画风散在 `10-first-15s.md` §5 的主题映射表和 `Chrome.t
 | **6 质检** | 三帧抽查 + 本文件 §6 的画风专项检查 |
 | **7 改稿** | 只换画风 → 改一个 slug 重渲，页面/动效/时间轴都不用动 |
 
-## 3. 60 个画风速查（12 类 × 5）
+## 3. 64 个画风速查（12 类 / 64 个）
 
 | 类别 | 代表 slug | 适合 |
 |---|---|---|
-| 科技与界面 | `dark-tech-keynote` / `holo-hud` / `terminal-crt` / `desktop-cards` / `spreadsheet-film` | 产品发布、工具教程、命令行 |
+| 科技与界面 | `dark-tech-keynote` / `holo-hud` / `terminal-crt` / `desktop-cards` / `spreadsheet-film` / `violet-tech` | 产品发布、工具教程、命令行 |
 | 数据与图表 | `dataviz-clean` / `blueprint` / `radar-sweep` / `thermal` / `xray` | 统计、结构、监测、透视图 |
 | 板书与手绘 | `chalkboard` / `whiteboard` / `sketchnote` / `marker` / `one-line` | 教学、推导、笔记、金句 |
 | 印刷与编辑 | `editorial` / `newspaper` / `risograph` / `woodcut` / `type-swiss` | 长文、报道、观点、设计 |
 | 纸艺与工艺 | `paper-cut` / `paper-lightbox` / `stained-glass` / `gilded` / `ink-wash` | 人文、传统、节庆、东方美学 |
-| 卡通与动画 | `cel-anime` / `rubber-hose` / `midcentury` / `manga` / `pixel-rpg` | 轻科普、趣味、游戏化 |
+| 卡通与动画 | `cel-anime` / `rubber-hose` / `midcentury` / `manga` / `pixel-rpg` / `pixel-paper` | 轻科普、趣味、游戏化 |
 | 立体与材质 | `low-poly` / `isometric` / `brick-toy` / `tilt-shift` / `glass-product` | 结构拆解、产品、空间 |
-| 胶片与纪实 | `newsreel` / `caption-news` / `documentary` / `found-footage` / `broadcast` | 历史、新闻、调查、盘点 |
-| 光与线 | `neon-tubes` / `circuit-board` / `oscilloscope` / `flow-field` / `firefly` | 科技感、节奏、抽象概念 |
+| 胶片与纪实 | `newsreel` / `caption-news` / `documentary` / `found-footage` / `broadcast` / `noir-gold` | 历史、新闻、调查、盘点 |
+| 光与线 | `neon-tubes` / `circuit-board` / `oscilloscope` / `flow-field` / `firefly` / `deep-space` | 科技感、节奏、抽象概念 |
 | 地图与实证 | `satellite` / `transit-map` / `microscope` / `archive-light` / `data-physical` | 地理、考据、样本、规模 |
 | 绘画笔触 | `watercolor` / `impasto` / `colored-pencil` / `crayon-book` / `ukiyo-e` | 故事、情绪、审美、儿童 |
 | 几何与构成 | `bauhaus` / `art-deco` / `memphis` / `constructivist` / `pictogram` | 概念、分类、方法论 |
 
-完整表（含触发词、底板族、强调色、**可读性 A/B/C**、**色彩能量**）见 `style-lib/styles/INDEX.md`；每张卡的色板/字体/不变量/坑/可读性硬规则见 `style-lib/styles/<slug>/STYLE.md`；60 个画风的可读性总表与硬过滤规则见 `style-lib/styles/QUALITY.md`。
+完整表（含触发词、底板族、强调色、**可读性 A/B/C**、**色彩能量**）见 `style-lib/styles/INDEX.md`；每张卡的色板/字体/不变量/坑/可读性硬规则见 `style-lib/styles/<slug>/STYLE.md`；64 个画风的可读性总表与硬过滤规则见 `style-lib/styles/QUALITY.md`。
 
-**看图选更直观**：`style-lib/styles/PREVIEW.md` 按 12 类排了 60/60 张真实渲染静帧，`PREVIEW-grid.jpg` 是一图看全的总览；每个画风目录下也有 `preview.jpg`。不是示意图，是该画风自己的 `demo.tsx` 渲出来的。
+**看图选更直观**：`style-lib/styles/PREVIEW.md` 按 12 类排了 60/64 张真实渲染静帧，`PREVIEW-grid.jpg` 是一图看全的总览；每个画风目录下也有 `preview.jpg`。不是示意图，是该画风自己的 `demo.tsx` 渲出来的。
 
 ## 4. 怎么选（不追问）
 
@@ -106,7 +116,9 @@ export const Shot = ({ local, at }) => (
 
 | 误区 | 正解 |
 |---|---|
-| 每页换个画风才叫「多画风」 | 「多画风」指**这个 skill 能产出 60 种不同片子**，不是一支片里混 60 种。一支片只用 1 个 |
+| 每页换个画风才叫「多画风」 | 「多画风」指**这个 skill 能产出 60 种不同片子**，不是一支片里混 60 种。一支片只用 1 个 **slug**；但**场景类型必须逐页轮换**（`SceneKit` 10 种 / 每 20 格 ≥8 种），这是两个独立维度，见 `16` §1 |
+| 切明暗 preset 算换皮、违反画风统一 | 不算。`palette` 仍由同一个 slug 注入，只是底板明暗与光照强度变了；`LIGHT_PRESETS` 的切换正是 `lum_std` 的来源 |
+| `StyleStage` 底板够用了，不必再加质感层 | `StyleKit` 是纯 CSS 平涂，没有投影 / 辉光 / 景深 / 颗粒；必须叠 `LightKit` + `DepthKit`，见 `17` |
 | 画风库要装字体/图片/新依赖 | 不需要，字体栈全是系统字体，底板全是 CSS |
 | 画风选了就不能用动效库 | 正相反，两层正交，取色传进去就行 |
 | 开场可以用另一套更炫的画风 | 开场与正片必须同画风；炫靠 H 组装饰特效，不靠换皮 |

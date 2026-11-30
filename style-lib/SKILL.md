@@ -15,4 +15,4 @@ version: 1.2.0
 5. 抽三帧验「起点前 1 帧底板已就位 / 起点后 2 帧色板字体生效 / 结果停稳帧不压字幕」。
 6. 要改画风或新建自己的，走 `MY-STYLES.md`；成品存 `~/remotion-my-styles/<slug>/`。
 
-画风与 `motion-lib/` 的 31 个动效**正交组合**，不要修改 `MotionKit.tsx` 源码。完整口播流水线见上一级 `../SKILL.md` 与 `../references/14-style-library.md`。本库不新增用户确认门。
+画风与 `motion-lib/` 的 49 个动效**正交组合**，不要修改 `MotionKit.tsx` 源码。完整口播流水线见上一级 `../SKILL.md` 与 `../references/14-style-library.md`。本库不新增用户确认门。

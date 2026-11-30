@@ -1,0 +1,19 @@
+{
+  "slug": "wipe-push",
+  "en": "Wipe Push",
+  "cn": "擦除推移",
+  "category": "I · 页间转场",
+  "source": "honestTai/motion-lib (MIT): wipe / push",
+  "component": "WipePush",
+  "triggers": [
+    "另一方面",
+    "接下来",
+    "换一页"
+  ],
+  "duration_frames": [
+    12,
+    22
+  ],
+  "asset": "none",
+  "custom": false
+}

@@ -1,6 +1,16 @@
 # 阶段 5：视觉体系（1920×1080 横屏，默认）
 
-底座组件在 `assets/components/Chrome.tsx`（已验证），新工程直接拷进 `src/components/`。设计规范如下，改风格时保持布局骨架不动、只换 token。
+> **v1.11 修正（优先级高于本文其余条款）**
+>
+> 用户反馈：「从头到尾一块平涂暖白纸」「七章共用左上章标 + 右上圆章 + 中间文字框 + 底部黑字幕条 + 右下帧号的固定框」「零投影、零发光、零景深」。根因有两处，本文旧条款要改：
+>
+> 1. **`Chrome.tsx` 不再是「保持布局骨架不动」的常驻底座**。`Background / ChapterTag / WaveAvatar / FrameCounter / ProgressBar` 从 `<Video>` 顶层撤下，改成 slots 交给 `SceneKit.SceneChrome` 按 `chrome` 等级显隐（`full` / `minimal` / `none`）。**字幕永远保留**，但样式随明暗换（亮场黑条、暗场/满屏浮动胶囊 + 描边）。`Video.example.tsx` 已按此重写；不要再套 `sceneOpacity` 整页淡入，它会把硬切磨没。
+> 2. **底色由 `LightKit.LightStage` 每页决定**（7 种明暗 preset），不是 `Chrome.Background` 全局一张渐变。换 preset = 一次明暗段落切换，是 `lum_std` 的直接来源。
+> 3. **每屏必挂质感四件套 4 选 3**：纹理/噪点、渐变/投影、3D 高光、光照/暗角。用 `SceneFrame` 的页天然满足；手写 `AbsoluteFill` 的页要逐项核对。规范见 **`references/17-material-light.md`**。
+> 4. **构图由 `SceneKit` 的 10 种场景逐页轮换**，画风仍是整片 1 个 slug——画风统一 ≠ 构图统一。见 **`references/16-scene-composition.md`**。
+> 5. 阶段 5 需拷贝的组件改为：`Chrome.tsx`（仅取章标/头像/字幕/帧号/进度条）+ `ShotEngine.tsx` + `LightKit.tsx` + `DepthKit.tsx` + `SceneKit.tsx` + `StyleKit.tsx` / `style-tokens.ts` + `MotionKit.tsx`。
+
+底座组件在 `assets/components/Chrome.tsx`（已验证），新工程直接拷进 `src/components/`。下面的安全区与色板语义仍然有效；**布局骨架不再固定**，按场景配方变化。
 
 ## 画布与安全区（1920×1080）
 

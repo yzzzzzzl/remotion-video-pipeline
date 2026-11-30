@@ -1,6 +1,6 @@
 # Motion Library — 给 Agent 的通用入口
 
-本目录是 **Remotion 讲解视频动效库**：31 个可复用效果，每个有 `effects/<slug>/MOTION.md`（规则）、`effects/<slug>/motion.json`（元数据）、`effects/<slug>/demo.tsx`（最小可运行示例）；`core/MotionKit.tsx` 是**唯一代码源**。
+本目录是 **Remotion 讲解视频动效库**：49 个可复用效果，每个有 `effects/<slug>/MOTION.md`（规则）、`effects/<slug>/motion.json`（元数据）、`effects/<slug>/demo.tsx`（最小可运行示例）；`core/MotionKit.tsx` 是**唯一代码源**。
 
 任何能读写文件、执行命令的 Agent 都能用：把本仓库地址交给它，让它先读本文件与 `INDEX.md`，再按需求挑效果、拷组件、绑台词锚点、抽帧质检。**不依赖任何特定 Agent 的专有工具。**
 
@@ -18,6 +18,7 @@
 
 1. **先看用户自己的效果**：若 `~/remotion-my-motions/README.md` 存在，先读它；用户点名的效果先在自己的目录里找，再找库里的。
 2. **按触发词挑效果**：读 `INDEX.md`，按这一页台词里的触发词挑 **1 个主动作/章**。开场装饰（H 组）只补运动密度，不替代语义动作。
+   - **I 组（页间转场）**是换页时的一次性页级动作，不算主动作；**J 组（讲解零件）**用于 AI 对话 / 代码 diff / 包围图 / 聚光；**K（手绘批注）/ L（纸艺拼贴）**要跟当前画风气质匹配再选。详见 `MOTION-DIRECTOR.md` §1.5 与 `../COMMUNITY-ADDITIONS.md`。
 3. **读那张效果卡**：`effects/<slug>/MOTION.md`，记下 `component`、触发词、时序、坑。
 4. **拷代码**：把 `core/MotionKit.tsx` 拷进项目的 `src/components/`；不需要 `npm install` 任何新包。
 5. **绑锚点**：`delay` 传 `at(i)`（本章台词行索引换算到本页帧偏移），禁止拍秒数。
@@ -37,7 +38,7 @@
 
 ## 与画风库的关系（正交）
 
-平级的 `../style-lib/` 是**画风库（60 个画风）**：管一整支片的色板、字体、底板、材质与镜头气质。本库管「元素怎么动」。两者**不互相改源码**：
+平级的 `../style-lib/` 是**画风库（64 个画风）**：管一整支片的色板、字体、底板、材质与镜头气质。本库管「元素怎么动」。两者**不互相改源码**：
 
 - 一支片 = **1 个画风 slug** + 每章 **1 个主动作**。
 - 用 `<StyleStage slug="...">` 包住整片，取色 `getStyle(slug).palette.accent` 传给本库的组件（`color` / `style` prop 或 `var(--style-accent)`）。
@@ -63,11 +64,11 @@ motion-lib/
 ├── .cursor/rules/         Cursor 规则
 ├── .github/               GitHub Copilot 指令
 ├── plugin/                Claude Code plugin 安装路径
-├── INDEX.md               31 个效果的索引（脚本生成，勿手改）
+├── INDEX.md               49 个效果的索引（脚本生成，勿手改）
 ├── MOTION-DIRECTOR.md     选效果、时序、密度的判定
 ├── MOTION-TECHNIQUE.md    实现契约、质检、反模式
 ├── MY-MOTIONS.md          自定义效果流程
-├── core/MotionKit.tsx     31 个组件的唯一代码源
+├── core/MotionKit.tsx     49 个组件的唯一代码源
 ├── core/README.md         API 速查
 ├── effects/<slug>/        MOTION.md + motion.json + demo.tsx
 ├── _template/             新建效果的三件套模板

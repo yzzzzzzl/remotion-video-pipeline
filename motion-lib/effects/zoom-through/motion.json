@@ -1,0 +1,19 @@
+{
+  "slug": "zoom-through",
+  "en": "Zoom Through",
+  "cn": "缩放穿越",
+  "category": "I · 页间转场",
+  "source": "honestTai/motion-lib (MIT): zoom-through",
+  "component": "ZoomThrough",
+  "triggers": [
+    "换页",
+    "接着看",
+    "进入下一部分"
+  ],
+  "duration_frames": [
+    14,
+    24
+  ],
+  "asset": "none",
+  "custom": false
+}

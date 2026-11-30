@@ -1,0 +1,87 @@
+{
+  "slug": "deep-space",
+  "cn": "深空蓝",
+  "en": "Deep Space",
+  "cat": "light",
+  "catCn": "光与线",
+  "catEn": "Light & Lines",
+  "signature": "近黑深蓝径向底 + 少量冷色光点，讲系统规模与抽象概念。",
+  "palette": {
+    "bg": "#02060F",
+    "surface": "#0D2A55",
+    "surface2": "#243E66",
+    "text": "#EEF6FF",
+    "dim": "#848A93",
+    "accent": "#6FD3FF",
+    "accent2": "#B980FF",
+    "line": "#D2D9E2",
+    "problem": "#FF5C5C"
+  },
+  "fonts": {
+    "display": "Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif",
+    "body": "Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif",
+    "mono": "Consolas, 'JetBrains Mono', 'Courier New', monospace",
+    "weight": 500,
+    "tracking": "0.02em"
+  },
+  "stage": {
+    "type": "glow",
+    "typeCn": "光晕描边 + 呼吸辉光",
+    "texture": "双层柔和径向渐变与确定性星点，冷色细边",
+    "grid": 0,
+    "glow": "#6FD3FF",
+    "vignette": 0.5
+  },
+  "motion": {
+    "feel": "匀速扫描、逐点点亮，动作不带弹性",
+    "easing": "ease-out",
+    "spawn": "光线扫过 / 逐点点亮",
+    "density": "中",
+    "fps": 30
+  },
+  "camera": "缓慢漂移的锁定机位，层与层轻微错开",
+  "goodFor": [
+    "系统架构",
+    "AI 规模",
+    "抽象概念"
+  ],
+  "badFor": [
+    "纸艺人文",
+    "儿童绘本",
+    "节庆"
+  ],
+  "triggers": [
+    "规模",
+    "系统",
+    "深空",
+    "连接"
+  ],
+  "invariants": [
+    "冷色只用一个主强调色，紫色仅作次强调",
+    "标题是实字，textShadow 只允许无位移的极低透明度"
+  ],
+  "pitfalls": [
+    "给主标题叠发光，违反可读性硬规则",
+    "加大量星点盖住正文区"
+  ],
+  "recommendedMotions": [
+    "flow-dots",
+    "equalizer-bars",
+    "node-connect"
+  ],
+  "quality": {
+    "grade": "B",
+    "contrast": 13.02,
+    "energy": "high",
+    "energyScore": 0.584,
+    "minTitlePx": 56,
+    "riskyTex": [],
+    "riskyStage": true,
+    "previewMinWidth": 960,
+    "rules": [
+      "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+      "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+      "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+    ]
+  }
+}

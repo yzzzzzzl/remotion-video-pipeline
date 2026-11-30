@@ -49,6 +49,25 @@ DEMO_ARGS: dict[str, str] = {
     "strike-stamp": 'local={local} delay={at(0)} stamp="FALSE" style={{fontSize:64}}',
     "node-connect": "nodes={[{x:120,y:200,label:'A'},{x:420,y:120,label:'B'},{x:720,y:200,label:'C'}]} edges={[[0,1],[1,2]]} local={local} delay={at(0)}",
     "slow-push": 'mode="gild" local={local} delay={at(0)}',
+    # 来自 honestTai/motion-lib (MIT) 的概念转译（I/J/K/L 组）
+    "zoom-through": "label=\"新一页\" local={local} delay={at(0)}",
+    "wipe-push": "dir=\"right\" label=\"新一页\" local={local} delay={at(0)}",
+    "iris-reveal": "label=\"核心概念\" local={local} delay={at(0)}",
+    "flash-cut": "label=\"重点句\" local={local} delay={at(0)}",
+    "blinds-reveal": "bands={8} label=\"新一页\" local={local} delay={at(0)}",
+    "spotlight": "label=\"关键结论\" local={local} delay={at(0)}",
+    "callout": "text=\"看这里\" local={local} delay={at(0)}",
+    "word-rotate": "words={['高效','可控','可复用']} local={local} delay={at(0)}",
+    "true-focus": "words={['先定版','再上动效','最后渲染']} local={local} delay={at(0)}",
+    "rank-reorder": "items={['方案 A','方案 B','方案 C']} order={[2,0,1]} local={local} delay={at(0)}",
+    "surround-in": "center=\"核心\" chips={['速度','成本','稳定','复用']} local={local} delay={at(0)}",
+    "chat-stream": "question=\"怎么让画面一直动？\" answer=\"挂永动小元素\" local={local} delay={at(0)}",
+    "code-diff": "removed=\"Math.random()\" added=\"sin(local/k + i*phase)\" local={local} delay={at(0)}",
+    "ink-circle": "label=\"重点\" local={local} delay={at(0)}",
+    "ink-arrow": "label=\"指向这里\" local={local} delay={at(0)}",
+    "ink-underline": "text=\"关键结论\" kind=\"squiggle\" local={local} delay={at(0)}",
+    "paper-unfold": "label=\"新的一页\" local={local} delay={at(0)}",
+    "cut-in": "label=\"剪出来\" teeth={14} local={local} delay={at(0)}",
 }
 
 DEMO_CHILDREN: dict[str, str] = {

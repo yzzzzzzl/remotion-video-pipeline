@@ -1,0 +1,87 @@
+{
+  "slug": "violet-tech",
+  "cn": "白紫亮色科技",
+  "en": "Violet Tech",
+  "cat": "tech",
+  "catCn": "科技与界面",
+  "catEn": "Tech & Interfaces",
+  "signature": "近白底 + 一点紫，亮色科技口播不靠发光也能显出品牌色。",
+  "palette": {
+    "bg": "#FDFDFD",
+    "surface": "#F3F0FF",
+    "surface2": "#DDDAE9",
+    "text": "#16131F",
+    "dim": "#7E7C83",
+    "accent": "#8453E8",
+    "accent2": "#D5BEFE",
+    "line": "#322F3A",
+    "problem": "#FF5C5C"
+  },
+  "fonts": {
+    "display": "Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif",
+    "body": "Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif",
+    "mono": "Consolas, 'JetBrains Mono', 'Courier New', monospace",
+    "weight": 600,
+    "tracking": "-0.03em"
+  },
+  "stage": {
+    "type": "grid",
+    "typeCn": "细网格 + 暗角",
+    "texture": "极淡细网格与柔和紫色径向光，1px 细线，48px 模块",
+    "grid": 48,
+    "glow": "#8453E8",
+    "vignette": 0.5
+  },
+  "motion": {
+    "feel": "精准落格、短促弹入后立刻停稳，动作不拖尾",
+    "easing": "back(1.3)",
+    "spawn": "短促弹入 0.2~0.3s",
+    "density": "低",
+    "fps": 30
+  },
+  "camera": "锁死中景，遇到关键数字才推近一档",
+  "goodFor": [
+    "AI 工具教程",
+    "产品功能清单",
+    "亮色发布会"
+  ],
+  "badFor": [
+    "暗色悬疑",
+    "人文历史",
+    "儿童绘本"
+  ],
+  "triggers": [
+    "AI",
+    "上线",
+    "新功能",
+    "白底"
+  ],
+  "invariants": [
+    "整片只用一个紫色强调色，出现第二个同等权重色即错",
+    "标题是实字，不加发光/重影/模糊"
+  ],
+  "pitfalls": [
+    "把亮底做成纯白无层次，画面发平",
+    "加金色或青色当第二强调色，破坏画风不变量"
+  ],
+  "recommendedMotions": [
+    "number-accent",
+    "ui-flow",
+    "typewriter-copy"
+  ],
+  "quality": {
+    "grade": "A",
+    "contrast": 16.32,
+    "energy": "high",
+    "energyScore": 0.645,
+    "minTitlePx": 44,
+    "riskyTex": [],
+    "riskyStage": false,
+    "previewMinWidth": 960,
+    "rules": [
+      "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+      "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+      "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+    ]
+  }
+}

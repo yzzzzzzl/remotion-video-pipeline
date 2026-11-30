@@ -1,0 +1,19 @@
+{
+  "slug": "callout",
+  "en": "Callout",
+  "cn": "折线引线批注",
+  "category": "J · 讲解零件",
+  "source": "honestTai/motion-lib (MIT): callout",
+  "component": "Callout",
+  "triggers": [
+    "这里",
+    "看这个数",
+    "标注一下"
+  ],
+  "duration_frames": [
+    16,
+    28
+  ],
+  "asset": "none",
+  "custom": false
+}

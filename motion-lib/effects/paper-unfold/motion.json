@@ -1,0 +1,19 @@
+{
+  "slug": "paper-unfold",
+  "en": "Paper Unfold",
+  "cn": "纸张展开",
+  "category": "L · 纸艺拼贴",
+  "source": "honestTai/motion-lib (MIT): paper-unfold",
+  "component": "PaperUnfold",
+  "triggers": [
+    "翻开",
+    "新的一页",
+    "展开看"
+  ],
+  "duration_frames": [
+    22,
+    36
+  ],
+  "asset": "none",
+  "custom": false
+}

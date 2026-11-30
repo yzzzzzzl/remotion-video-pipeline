@@ -5,8 +5,9 @@ import { interpolate, Easing } from "remotion";
    MotionKit.tsx — remotion-video-pipeline 动效库核心代码
 
    自包含：只依赖 react + remotion，不需要 Chrome.tsx 或其他本地文件。
-   31 个效果组件与 references/13-motion-library.md 的 M01~M21、
-   10-first-15s.md §4 的开场装饰特效一一对应。
+   前 31 个效果组件与 references/13-motion-library.md 的 M01~M21、
+   10-first-15s.md §4 的开场装饰特效一一对应；I~L 组（18 个）来自
+   honestTai/motion-lib (MIT) 的语义转译，见 ../../COMMUNITY-ADDITIONS.md。
 
    【统一契约】
    - local : 本页内帧号（ShotSequence / OpeningCuts 传给场景的 local）
@@ -1128,6 +1129,364 @@ export const SlowPush: React.FC<{
 };
 
 /* ============================================================
+   I · 页间转场 / J · 讲解零件 / K · 手绘批注 / L · 纸艺拼贴
+   来源：honestTai/motion-lib（MIT）的动效语义，按本库契约重新实现。
+   不是代码搬运：原库是 HyperFrames + GSAP + DOM 声明式；这里只用
+   React + Remotion interpolate/Easing + 原生 CSS/SVG，确定性、零新增依赖。
+   统一契约：local 为本页帧号、delay 必须来自 at(i)、t=local-delay<0 保持未触发态。
+   ============================================================ */
+
+const COMMUNITY_BG = "#0B1016";
+const COMMUNITY_FG = "#EAF2F2";
+
+/** 缩放穿越：前一镜放大冲出，新一镜从模糊收回到位 */
+export const ZoomThrough: React.FC<{
+  local: number; delay: number; duration?: number; label?: string; color?: string;
+}> = ({ local, delay, duration = 18, label = "新一页", color = "#6FE3D2" }) => {
+  if (local < delay) return null;
+  const p = prog(local, delay, duration);
+  return (
+    <div style={{ position: "relative", width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div style={{
+        transform: `scale(${1.14 - 0.14 * p})`, filter: `blur(${(1 - p) * 9}px)`,
+        opacity: 0.3 + 0.7 * p, width: "78%", padding: "44px 56px", textAlign: "center",
+        border: `1px solid ${color}77`, borderRadius: 18, background: COMMUNITY_BG,
+        color: COMMUNITY_FG, fontSize: 68, fontWeight: 700,
+      }}>{label}</div>
+      <div style={{ position: "absolute", inset: 0, pointerEvents: "none", background: color, opacity: (1 - p) * (1 - p) * 0.16 }} />
+    </div>
+  );
+};
+
+/** 擦除推移：新页沿一个方向盖上来，硬切之外最稳的转场 */
+export const WipePush: React.FC<{
+  local: number; delay: number; duration?: number; dir?: "left" | "right" | "up" | "down";
+  label?: string; color?: string;
+}> = ({ local, delay, duration = 16, dir = "right", label = "新一页", color = "#6FE3D2" }) => {
+  if (local < delay) return null;
+  const p = prog(local, delay, duration);
+  const k = (1 - p) * 100;
+  const inset = dir === "right" ? `0 0 0 ${k}%`
+    : dir === "left" ? `0 ${k}% 0 0`
+    : dir === "down" ? `${k}% 0 0 0` : `0 0 ${k}% 0`;
+  return (
+    <div style={{ width: "100%", height: "100%", clipPath: `inset(${inset})`, background: COMMUNITY_BG, borderLeft: `6px solid ${color}`, display: "flex", alignItems: "center", justifyContent: "center", color: COMMUNITY_FG, fontSize: 68, fontWeight: 700 }}>
+      {label}
+    </div>
+  );
+};
+
+/** 圆形扩散：新页从一个点扩成满屏，适合「把注意力收进来」 */
+export const IrisReveal: React.FC<{
+  local: number; delay: number; duration?: number; x?: number; y?: number; label?: string; color?: string;
+}> = ({ local, delay, duration = 20, x = 50, y = 48, label = "新一页", color = "#6FE3D2" }) => {
+  if (local < delay) return null;
+  const p = prog(local, delay, duration);
+  return (
+    <div style={{ width: "100%", height: "100%", clipPath: `circle(${p * 82}% at ${x}% ${y}%)`, background: COMMUNITY_BG, display: "flex", alignItems: "center", justifyContent: "center", color: COMMUNITY_FG, fontSize: 68, fontWeight: 700 }}>
+      <span style={{ borderBottom: `4px solid ${color}`, paddingBottom: 12 }}>{label}</span>
+    </div>
+  );
+};
+
+/** 闪白切换：重点句、章节开头，闪完立即回到实字 */
+export const FlashCut: React.FC<{
+  local: number; delay: number; duration?: number; color?: string; label?: string;
+}> = ({ local, delay, duration = 14, color = "#FFFFFF", label = "重点句" }) => {
+  if (local < delay) return null;
+  const p = prog(local, delay, duration);
+  return (
+    <div style={{ position: "relative", width: "100%", height: "100%", background: COMMUNITY_BG, display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div style={{ color: COMMUNITY_FG, fontSize: 76, fontWeight: 800, opacity: prog(local, delay + 3, 10) }}>{label}</div>
+      <div style={{ position: "absolute", inset: 0, pointerEvents: "none", background: color, opacity: 0.96 * (1 - p) * (1 - p) }} />
+    </div>
+  );
+};
+
+/** 百叶窗翻转：n 根条带按固定错峰逐条收起，露出新页 */
+export const BlindsReveal: React.FC<{
+  local: number; delay: number; bands?: number; duration?: number; label?: string; color?: string;
+}> = ({ local, delay, bands = 8, duration = 22, label = "新一页", color = "#6FE3D2" }) => {
+  if (local < delay) return null;
+  const gap = Math.max(1, Math.floor((duration - 10) / Math.max(1, bands)));
+  return (
+    <div style={{ position: "relative", width: "100%", height: "100%", background: COMMUNITY_BG, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
+      <div style={{ color: COMMUNITY_FG, fontSize: 68, fontWeight: 700 }}>{label}</div>
+      {Array.from({ length: bands }, (_, i) => {
+        const bp = prog(local, delay + i * gap, 10);
+        return (
+          <div key={i} style={{
+            position: "absolute", left: 0, right: 0, top: `${(i / bands) * 100}%`, height: `${100 / bands + 0.2}%`,
+            background: i % 2 ? "#101820" : "#18222C", borderBottom: `1px solid ${color}44`,
+            transform: `scaleY(${1 - bp})`, transformOrigin: "top", pointerEvents: "none",
+          }} />
+        );
+      })}
+    </div>
+  );
+};
+
+/** 聚光强调：四周压暗，只留一个圆形亮区罩住目标 */
+export const Spotlight: React.FC<{
+  local: number; delay: number; duration?: number; x?: number; y?: number; r?: number;
+  label?: string; color?: string;
+}> = ({ local, delay, duration = 24, x = 50, y = 46, r = 30, label = "关键结论", color = "#FFD166" }) => {
+  if (local < delay) return null;
+  const p = prog(local, delay, duration);
+  return (
+    <div style={{ position: "relative", width: "100%", height: "100%", background: COMMUNITY_BG, display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div style={{ color: COMMUNITY_FG, fontSize: 64, fontWeight: 700, opacity: 0.85 }}>{label}</div>
+      <div style={{ position: "absolute", inset: 0, pointerEvents: "none", background: `radial-gradient(circle ${r}% at ${x}% ${y}%, transparent 0%, transparent 42%, rgba(0,0,0,${0.78 * p}) 100%)` }} />
+      <div style={{ position: "absolute", left: `${x}%`, top: `${y}%`, width: 12, height: 12, borderRadius: "50%", background: color, opacity: p, transform: "translate(-50%, -50%)", pointerEvents: "none" }} />
+    </div>
+  );
+};
+
+/** 折线引线批注：从重点拉出折线，末端弹出一句短标签 */
+export const Callout: React.FC<{
+  local: number; delay: number; text?: string; x?: number; y?: number;
+  dx?: number; dy?: number; duration?: number; color?: string;
+}> = ({ local, delay, text = "看这里", x = 260, y = 320, dx = 220, dy = -120, duration = 20, color = "#FFD166" }) => {
+  if (local < delay) return null;
+  const p = prog(local, delay, duration);
+  const tp = prog(local, delay + 8, 10);
+  const d = `M ${x} ${y} L ${x + dx * 0.55} ${y} L ${x + dx} ${y + dy}`;
+  return (
+    <svg width="100%" height="100%" viewBox="0 0 960 540" style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+      <circle cx={x} cy={y} r={7} fill={color} opacity={p} />
+      <path d={d} fill="none" stroke={color} strokeWidth={3} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - p} />
+      <g opacity={tp}>
+        <rect x={x + dx - 8} y={y + dy - 46} width={Math.max(120, text.length * 26 + 32)} height={46} rx={8} fill={COMMUNITY_BG} stroke={color} strokeWidth={2} />
+        <text x={x + dx + 8} y={y + dy - 15} fill={color} fontSize={26} fontWeight={600}>{text}</text>
+      </g>
+    </svg>
+  );
+};
+
+/** 词语轮换：同一位置每 every 帧换一个词，旧词上翻走、新词翻上来 */
+export const WordRotate: React.FC<{
+  local: number; delay: number; words?: string[]; every?: number; color?: string;
+}> = ({ local, delay, words = ["高效", "可控", "可复用"], every = 24, color = "#6FE3D2" }) => {
+  if (local < delay) return null;
+  const t = local - delay;
+  const i = Math.floor(t / every) % words.length;
+  const enter = prog(t % every, 0, 8);
+  return (
+    <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
+      <div style={{ color, fontSize: 84, fontWeight: 800, transform: `translateY(${(1 - enter) * 42}px)`, opacity: enter }}>{words[i]}</div>
+    </div>
+  );
+};
+
+/** 逐词聚焦：一次只让一个词清晰，其余压暗变虚，取景框跳到当前词 */
+export const TrueFocus: React.FC<{
+  local: number; delay: number; words?: string[]; every?: number; blur?: number; color?: string;
+}> = ({ local, delay, words = ["先定版", "再上动效", "最后渲染"], every = 22, blur = 5, color = "#6FE3D2" }) => {
+  if (local < delay) return null;
+  const i = Math.floor((local - delay) / every) % words.length;
+  return (
+    <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 36 }}>
+      {words.map((w, k) => (
+        <div key={k} style={{
+          color: k === i ? color : COMMUNITY_FG, fontSize: k === i ? 76 : 60, fontWeight: 700,
+          opacity: k === i ? 1 : 0.32, filter: k === i ? "none" : `blur(${blur}px)`,
+          borderBottom: k === i ? `5px solid ${color}` : "5px solid transparent", paddingBottom: 10,
+        }}>{w}</div>
+      ))}
+    </div>
+  );
+};
+
+/** 榜单换名次：一列条目按新顺序滑到新位置，上升的那个带高亮 */
+export const RankReorder: React.FC<{
+  local: number; delay: number; items?: string[]; order?: number[]; duration?: number; color?: string;
+}> = ({ local, delay, items = ["方案 A", "方案 B", "方案 C"], order = [2, 0, 1], duration = 30, color = "#FFD166" }) => {
+  if (local < delay) return null;
+  const p = prog(local, delay, duration);
+  return (
+    <div style={{ position: "relative", width: "100%", height: "100%" }}>
+      {items.map((label, i) => {
+        const to = order.indexOf(i);
+        const move = (to < 0 ? i : to) - i;
+        const up = move < 0;
+        return (
+          <div key={i} style={{
+            position: "absolute", left: "22%", top: `${18 + i * 20}%`, width: "56%", padding: "14px 26px",
+            transform: `translateY(${move * 20 * p}%) scale(${up ? 1 + 0.05 * p : 1})`,
+            background: "#131C24", border: `2px solid ${up && p > 0.5 ? color : "#2A3945"}`,
+            borderRadius: 12, color: COMMUNITY_FG, fontSize: 40, fontWeight: 600,
+            boxShadow: up && p > 0.5 ? `0 0 28px ${color}55` : "none",
+          }}>{label}</div>
+        );
+      })}
+    </div>
+  );
+};
+
+/** 中心包围图：中心先落定，周围标签按固定错峰一个个围上来 */
+export const SurroundIn: React.FC<{
+  local: number; delay: number; center?: string; chips?: string[]; duration?: number; color?: string;
+}> = ({ local, delay, center = "核心", chips = ["速度", "成本", "稳定", "复用"], duration = 36, color = "#6FE3D2" }) => {
+  if (local < delay) return null;
+  const gap = Math.max(2, Math.floor(duration / (chips.length + 1)));
+  return (
+    <div style={{ position: "relative", width: "100%", height: "100%" }}>
+      <div style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%,-50%)", width: 220, height: 220, borderRadius: "50%", background: "#17242C", border: `3px solid ${color}`, display: "flex", alignItems: "center", justifyContent: "center", color: COMMUNITY_FG, fontSize: 52, fontWeight: 700 }}>{center}</div>
+      {chips.map((c, i) => {
+        const a = (i / chips.length) * Math.PI * 2 - Math.PI / 2;
+        const p = prog(local, delay + (i + 1) * gap, 12);
+        const rx = 330 * Math.cos(a), ry = 210 * Math.sin(a);
+        return (
+          <div key={i} style={{
+            position: "absolute", left: "50%", top: "50%",
+            transform: `translate(calc(-50% + ${rx * p}px), calc(-50% + ${ry * p}px)) scale(${0.8 + 0.2 * p})`,
+            opacity: p, padding: "10px 22px", borderRadius: 30, whiteSpace: "nowrap",
+            background: "#101B22", border: `2px solid ${color}88`, color: COMMUNITY_FG, fontSize: 30, fontWeight: 600,
+          }}>{c}</div>
+        );
+      })}
+    </div>
+  );
+};
+
+/** AI 对话吐字：提问气泡先弹，回答按吐字节奏逐字冒出来并转实色 */
+export const ChatStream: React.FC<{
+  local: number; delay: number; question?: string; answer?: string; duration?: number; color?: string;
+}> = ({ local, delay, question = "怎么让画面一直动？", answer = "挂永动小元素", duration = 40, color = "#6FE3D2" }) => {
+  if (local < delay) return null;
+  const q = prog(local, delay, 10);
+  const a = prog(local, delay + 12, duration, (t) => t);
+  const n = Math.floor(a * (answer.length + 1));
+  return (
+    <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "center", gap: 28, padding: "0 12%" }}>
+      <div style={{ alignSelf: "flex-end", opacity: q, transform: `translateY(${(1 - q) * 14}px)`, padding: "16px 28px", borderRadius: "20px 20px 4px 20px", background: "#1C2A34", color: COMMUNITY_FG, fontSize: 38 }}>{question}</div>
+      <div style={{ alignSelf: "flex-start", minHeight: 84, padding: "16px 28px", borderRadius: "20px 20px 20px 4px", background: "#101B22", border: `2px solid ${color}77`, fontSize: 38 }}>
+        <span style={{ color: COMMUNITY_FG }}>{answer.slice(0, Math.max(0, n - 2))}</span>
+        <span style={{ color: color, opacity: 0.6 }}>{answer.slice(Math.max(0, n - 2), n)}</span>
+      </div>
+    </div>
+  );
+};
+
+/** 代码 diff：旧写法变红收起，新写法变绿展开，讲「改掉什么」最直观 */
+export const CodeDiff: React.FC<{
+  local: number; delay: number; removed?: string; added?: string; duration?: number;
+}> = ({ local, delay, removed = "random()", added = "sin(local/k + i*phase)", duration = 30 }) => {
+  if (local < delay) return null;
+  const p = prog(local, delay, duration);
+  return (
+    <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "center", gap: 14, padding: "0 10%", fontFamily: "Consolas, monospace", fontSize: 36 }}>
+      <div style={{ padding: "10px 20px", borderRadius: 8, background: "#3A1A1E", color: "#FF8A80", borderLeft: "6px solid #FF5C5C", transform: `scaleY(${1 - 0.82 * p})`, opacity: 1 - 0.72 * p }}>- {removed}</div>
+      <div style={{ padding: "10px 20px", borderRadius: 8, background: "#12301F", color: "#8CE8A8", borderLeft: "6px solid #4ADE80", opacity: prog(local, delay + 10, 12), transform: `translateX(${(1 - prog(local, delay + 10, 12)) * 26}px)` }}>+ {added}</div>
+    </div>
+  );
+};
+
+/** 手绘圈注：SVG 闭合路径带确定性轻微抖动，按笔顺描出来 */
+export const InkCircle: React.FC<{
+  local: number; delay: number; label?: string; duration?: number; color?: string;
+}> = ({ local, delay, label = "重点", duration = 28, color = "#FF6B4A" }) => {
+  if (local < delay) return null;
+  const p = prog(local, delay, duration, (t) => t);
+  const pts = Array.from({ length: 44 }, (_, i) => {
+    const a = (i / 44) * Math.PI * 2;
+    const j = Math.sin(i * 1.7) * 4 + Math.sin(i * 0.53) * 3;
+    return `${480 + (225 + j) * Math.cos(a)},${270 + (128 + j * 0.5) * Math.sin(a)}`;
+  });
+  const d = `M ${pts[0]} ` + pts.slice(1).map((q) => `L ${q}`).join(" ") + " Z";
+  return (
+    <svg width="100%" height="100%" viewBox="0 0 960 540" style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+      <path d={d} fill="none" stroke={color} strokeWidth={6} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - p} />
+      {p > 0.75 ? <text x={716} y={132} fill={color} fontSize={32} fontWeight={700} opacity={prog(local, delay + 20, 8)}>{label}</text> : null}
+    </svg>
+  );
+};
+
+/** 手绘箭头：带一点弧度的箭头指向目标，末端箭头随描线一起出现 */
+export const InkArrow: React.FC<{
+  local: number; delay: number; label?: string; duration?: number; color?: string;
+}> = ({ local, delay, label = "指向这里", duration = 26, color = "#FF6B4A" }) => {
+  if (local < delay) return null;
+  const p = prog(local, delay, duration, (t) => t);
+  const d = "M 210 400 C 330 330, 430 250, 690 180";
+  return (
+    <svg width="100%" height="100%" viewBox="0 0 960 540" style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+      <path d={d} fill="none" stroke={color} strokeWidth={6} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - p} />
+      {p > 0.86 ? <path d="M 690 180 L 654 168 M 690 180 L 668 214" fill="none" stroke={color} strokeWidth={6} strokeLinecap="round" /> : null}
+      <text x={210} y={442} fill={color} fontSize={30} fontWeight={700} opacity={prog(local, delay + 16, 8)}>{label}</text>
+    </svg>
+  );
+};
+
+/** 手绘下划线：波浪线 / 划掉 / 双线 / 括号，确定性正弦派生 */
+export const InkUnderline: React.FC<{
+  local: number; delay: number; text?: string; kind?: "squiggle" | "strike" | "double" | "bracket";
+  duration?: number; color?: string;
+}> = ({ local, delay, text = "关键结论", kind = "squiggle", duration = 24, color = "#FF6B4A" }) => {
+  if (local < delay) return null;
+  const p = prog(local, delay, duration, (t) => t);
+  const wave = Array.from({ length: 40 }, (_, i) => {
+    const x = 250 + i * 12;
+    const y = 320 + Math.sin(i * 0.8) * 8;
+    return `${x},${y}`;
+  });
+  const paths: Record<string, string> = {
+    squiggle: `M ${wave.join(" L ")}`,
+    strike: "M 250 282 L 720 282",
+    double: "M 250 306 L 720 306 M 250 326 L 720 326",
+    bracket: "M 250 220 L 220 220 L 220 360 L 250 360",
+  };
+  return (
+    <div style={{ position: "relative", width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div style={{ color: COMMUNITY_FG, fontSize: 72, fontWeight: 700 }}>{text}</div>
+      <svg width="100%" height="100%" viewBox="0 0 960 540" style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+        <path d={paths[kind]} fill="none" stroke={color} strokeWidth={5} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - p} />
+      </svg>
+    </div>
+  );
+};
+
+/** 纸张展开：沿折痕翻开摊平，带一次确定性小过冲 */
+export const PaperUnfold: React.FC<{
+  local: number; delay: number; label?: string; duration?: number; color?: string;
+}> = ({ local, delay, label = "新的一页", duration = 28, color = "#F2C14E" }) => {
+  if (local < delay) return null;
+  const r = prog(local, delay, duration);
+  const p = Math.min(1, r + Math.sin(r * Math.PI) * 0.06);
+  return (
+    <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", perspective: 1200 }}>
+      <div style={{
+        transform: `rotateX(${(1 - p) * -86}deg)`, transformOrigin: "top center",
+        width: "72%", padding: "52px 40px", textAlign: "center", background: "#F7F1E1", color: "#20242A",
+        fontSize: 64, fontWeight: 700, borderBottom: `5px solid ${color}`, boxShadow: "0 24px 60px rgba(0,0,0,.55)",
+      }}>{label}</div>
+      <div style={{ position: "absolute", left: "14%", right: "14%", top: "22%", height: 2, background: `${color}55`, opacity: 1 - p, pointerEvents: "none" }} />
+    </div>
+  );
+};
+
+/** 剪刀剪开：锯齿边逐格推进把元素「剪」出来，配纸艺画风 */
+export const CutIn: React.FC<{
+  local: number; delay: number; label?: string; teeth?: number; duration?: number; color?: string;
+}> = ({ local, delay, label = "剪出来", teeth = 14, duration = 28, color = "#F2C14E" }) => {
+  if (local < delay) return null;
+  const p = prog(local, delay, duration, (t) => t);
+  const edge = Array.from({ length: teeth }, (_, i) => {
+    const x = p * 100;
+    const y = (i / teeth) * 100;
+    const jag = (i % 2 ? 3.2 : -3.2) + Math.sin(i * 2.3) * 1.2;
+    return `${x + jag}% ${y}%`;
+  });
+  const clip = `polygon(0 0, ${edge.join(", ")}, 0 100%)`;
+  return (
+    <div style={{ position: "relative", width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div style={{ width: "78%", height: "58%", clipPath: clip, background: "#F7F1E1", display: "flex", alignItems: "center", justifyContent: "center", color: "#20242A", fontSize: 64, fontWeight: 700, boxShadow: "0 18px 48px rgba(0,0,0,.5)" }}>{label}</div>
+      <div style={{ position: "absolute", left: `${11 + p * 78}%`, top: "21%", height: "58%", width: 3, background: color, opacity: 1 - p, pointerEvents: "none" }} />
+    </div>
+  );
+};
+
+/* ============================================================
    导出清单（供脚本校验与 agent 检索）
    export const MOTION_KIT_EXPORTS = [...]
    ============================================================ */
@@ -1141,4 +1500,5 @@ export const MOTION_KIT_EXPORTS = [
   "ResultHold",
   "CounterRoll", "RGBGlitch", "EqualizerBars", "CodeRain", "TerminalType",
   "HUDLayer", "HoloReveal", "StrikeStamp", "NodeConnect", "SlowPush",
+  "ZoomThrough", "WipePush", "IrisReveal", "FlashCut", "BlindsReveal", "Spotlight", "Callout", "WordRotate", "TrueFocus", "RankReorder", "SurroundIn", "ChatStream", "CodeDiff", "InkCircle", "InkArrow", "InkUnderline", "PaperUnfold", "CutIn",
 ] as const;

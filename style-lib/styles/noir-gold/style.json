@@ -1,0 +1,87 @@
+{
+  "slug": "noir-gold",
+  "cn": "黑金电影",
+  "en": "Noir Gold",
+  "cat": "film",
+  "catCn": "胶片与纪实",
+  "catEn": "Film & Documentary",
+  "signature": "深蓝黑底 + 金色大字 + 玻璃卡片，正片像一场发布会预告。",
+  "palette": {
+    "bg": "#080A0F",
+    "surface": "#121826",
+    "surface2": "#282E39",
+    "text": "#F3EFE6",
+    "dim": "#898885",
+    "accent": "#F2C46D",
+    "accent2": "#FF4D3D",
+    "line": "#D7D4CC",
+    "problem": "#FF5C5C"
+  },
+  "fonts": {
+    "display": "Georgia, 'Songti SC', 'SimSun', serif",
+    "body": "Georgia, 'Songti SC', 'SimSun', serif",
+    "mono": "Consolas, 'JetBrains Mono', 'Courier New', monospace",
+    "weight": 500,
+    "tracking": "0.03em"
+  },
+  "stage": {
+    "type": "film",
+    "typeCn": "胶片颗粒 + 划痕 + 抖动",
+    "texture": "顶部柔和径向光与细边框，深蓝黑底",
+    "grid": 0,
+    "glow": "#F2C46D",
+    "vignette": 0.5
+  },
+  "motion": {
+    "feel": "慢速硬切、整块切入，数字与结论独占一屏",
+    "easing": "linear",
+    "spawn": "硬切 / 闪白",
+    "density": "低",
+    "fps": 30
+  },
+  "camera": "锁死近景 → 一拍拉出 → 结论页回到近景",
+  "goodFor": [
+    "年度盘点",
+    "观点宣言",
+    "重大结论"
+  ],
+  "badFor": [
+    "儿童内容",
+    "轻快科普",
+    "手作质感"
+  ],
+  "triggers": [
+    "年度",
+    "重磅",
+    "结论",
+    "榜单"
+  ],
+  "invariants": [
+    "金色只落在最重要的字与边框上",
+    "标题保持实字，禁用斜体位移重影压字"
+  ],
+  "pitfalls": [
+    "加红色大面积铺底，变成警示片",
+    "把胶片颗粒叠到标题层，大字发虚"
+  ],
+  "recommendedMotions": [
+    "result-first-frame",
+    "counter-roll",
+    "geometric-wipe"
+  ],
+  "quality": {
+    "grade": "B",
+    "contrast": 15.45,
+    "energy": "high",
+    "energyScore": 0.65,
+    "minTitlePx": 56,
+    "riskyTex": [],
+    "riskyStage": true,
+    "previewMinWidth": 960,
+    "rules": [
+      "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+      "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+      "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+    ]
+  }
+}

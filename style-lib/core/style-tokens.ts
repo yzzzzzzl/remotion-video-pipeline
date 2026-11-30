@@ -5461,6 +5461,354 @@ export const STYLE_TOKENS: Record<string, StyleToken> = {
         "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
       ]
     }
+  },
+  "violet-tech": {
+    "slug": "violet-tech",
+    "cn": "白紫亮色科技",
+    "en": "Violet Tech",
+    "cat": "tech",
+    "catCn": "科技与界面",
+    "catEn": "Tech & Interfaces",
+    "signature": "近白底 + 一点紫，亮色科技口播不靠发光也能显出品牌色。",
+    "palette": {
+      "bg": "#FDFDFD",
+      "surface": "#F3F0FF",
+      "surface2": "#DDDAE9",
+      "text": "#16131F",
+      "dim": "#7E7C83",
+      "accent": "#8453E8",
+      "accent2": "#D5BEFE",
+      "line": "#322F3A",
+      "problem": "#FF5C5C"
+    },
+    "fonts": {
+      "display": "Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif",
+      "body": "Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif",
+      "mono": "Consolas, 'JetBrains Mono', 'Courier New', monospace",
+      "weight": 600,
+      "tracking": "-0.03em"
+    },
+    "stage": {
+      "type": "grid",
+      "typeCn": "细网格 + 暗角",
+      "texture": "极淡细网格与柔和紫色径向光，1px 细线，48px 模块",
+      "grid": 48,
+      "glow": "#8453E8",
+      "vignette": 0.5
+    },
+    "motion": {
+      "feel": "精准落格、短促弹入后立刻停稳，动作不拖尾",
+      "easing": "back(1.3)",
+      "spawn": "短促弹入 0.2~0.3s",
+      "density": "低",
+      "fps": 30
+    },
+    "camera": "锁死中景，遇到关键数字才推近一档",
+    "goodFor": [
+      "AI 工具教程",
+      "产品功能清单",
+      "亮色发布会"
+    ],
+    "badFor": [
+      "暗色悬疑",
+      "人文历史",
+      "儿童绘本"
+    ],
+    "triggers": [
+      "AI",
+      "上线",
+      "新功能",
+      "白底"
+    ],
+    "invariants": [
+      "整片只用一个紫色强调色，出现第二个同等权重色即错",
+      "标题是实字，不加发光/重影/模糊"
+    ],
+    "pitfalls": [
+      "把亮底做成纯白无层次，画面发平",
+      "加金色或青色当第二强调色，破坏画风不变量"
+    ],
+    "recommendedMotions": [
+      "number-accent",
+      "ui-flow",
+      "typewriter-copy"
+    ],
+    "quality": {
+      "grade": "A",
+      "contrast": 16.32,
+      "energy": "high",
+      "energyScore": 0.645,
+      "minTitlePx": 44,
+      "riskyTex": [],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
+  },
+  "noir-gold": {
+    "slug": "noir-gold",
+    "cn": "黑金电影",
+    "en": "Noir Gold",
+    "cat": "film",
+    "catCn": "胶片与纪实",
+    "catEn": "Film & Documentary",
+    "signature": "深蓝黑底 + 金色大字 + 玻璃卡片，正片像一场发布会预告。",
+    "palette": {
+      "bg": "#080A0F",
+      "surface": "#121826",
+      "surface2": "#282E39",
+      "text": "#F3EFE6",
+      "dim": "#898885",
+      "accent": "#F2C46D",
+      "accent2": "#FF4D3D",
+      "line": "#D7D4CC",
+      "problem": "#FF5C5C"
+    },
+    "fonts": {
+      "display": "Georgia, 'Songti SC', 'SimSun', serif",
+      "body": "Georgia, 'Songti SC', 'SimSun', serif",
+      "mono": "Consolas, 'JetBrains Mono', 'Courier New', monospace",
+      "weight": 500,
+      "tracking": "0.03em"
+    },
+    "stage": {
+      "type": "film",
+      "typeCn": "胶片颗粒 + 划痕 + 抖动",
+      "texture": "顶部柔和径向光与细边框，深蓝黑底",
+      "grid": 0,
+      "glow": "#F2C46D",
+      "vignette": 0.5
+    },
+    "motion": {
+      "feel": "慢速硬切、整块切入，数字与结论独占一屏",
+      "easing": "linear",
+      "spawn": "硬切 / 闪白",
+      "density": "低",
+      "fps": 30
+    },
+    "camera": "锁死近景 → 一拍拉出 → 结论页回到近景",
+    "goodFor": [
+      "年度盘点",
+      "观点宣言",
+      "重大结论"
+    ],
+    "badFor": [
+      "儿童内容",
+      "轻快科普",
+      "手作质感"
+    ],
+    "triggers": [
+      "年度",
+      "重磅",
+      "结论",
+      "榜单"
+    ],
+    "invariants": [
+      "金色只落在最重要的字与边框上",
+      "标题保持实字，禁用斜体位移重影压字"
+    ],
+    "pitfalls": [
+      "加红色大面积铺底，变成警示片",
+      "把胶片颗粒叠到标题层，大字发虚"
+    ],
+    "recommendedMotions": [
+      "result-first-frame",
+      "counter-roll",
+      "geometric-wipe"
+    ],
+    "quality": {
+      "grade": "B",
+      "contrast": 15.45,
+      "energy": "high",
+      "energyScore": 0.65,
+      "minTitlePx": 56,
+      "riskyTex": [],
+      "riskyStage": true,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
+  },
+  "pixel-paper": {
+    "slug": "pixel-paper",
+    "cn": "米色像素纸",
+    "en": "Pixel Paper",
+    "cat": "cartoon",
+    "catCn": "卡通与动画",
+    "catEn": "Cartoons",
+    "signature": "米色网点纸 + 硬边像素窗口 + 偏移硬阴影，复古但不糊。",
+    "palette": {
+      "bg": "#FBF6EA",
+      "surface": "#FFFDF5",
+      "surface2": "#E8E6DF",
+      "text": "#1D1B19",
+      "dim": "#817E77",
+      "accent": "#E0463A",
+      "accent2": "#3FD16B",
+      "line": "#383532",
+      "problem": "#FF5C5C"
+    },
+    "fonts": {
+      "display": "'Arial Black', 'Microsoft YaHei', sans-serif",
+      "body": "Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif",
+      "mono": "Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif",
+      "weight": 700,
+      "tracking": "0em"
+    },
+    "stage": {
+      "type": "flat",
+      "typeCn": "纯色平涂 + 硬边几何",
+      "texture": "细点阵平铺与 4px 硬边描线，直角硬阴影",
+      "grid": 0,
+      "glow": "#E0463A",
+      "vignette": 0.16
+    },
+    "motion": {
+      "feel": "分档跳变入场（每 4 帧一档），无平滑缓动",
+      "easing": "back(1.6)",
+      "spawn": "弹跳 + 挤压拉伸",
+      "density": "高",
+      "fps": 30
+    },
+    "camera": "完全锁死，只有窗口内容在逐格切换",
+    "goodFor": [
+      "游戏化教学",
+      "复古工具科普",
+      "关卡清单"
+    ],
+    "badFor": [
+      "严肃财报",
+      "医疗健康",
+      "高端品牌"
+    ],
+    "triggers": [
+      "关卡",
+      "升级",
+      "像素",
+      "复古"
+    ],
+    "invariants": [
+      "所有圆角一律为 0，边框与硬阴影固定 4~8px",
+      "主标题用等宽/像素风系统字体栈，保持实字"
+    ],
+    "pitfalls": [
+      "引入外部像素字体文件，违反零新增依赖",
+      "给标题加柔光或渐变描边，像素感全失"
+    ],
+    "recommendedMotions": [
+      "pulse-cells",
+      "drag-relink",
+      "geometric-wipe"
+    ],
+    "quality": {
+      "grade": "A",
+      "contrast": 15.92,
+      "energy": "high",
+      "energyScore": 0.767,
+      "minTitlePx": 44,
+      "riskyTex": [],
+      "riskyStage": false,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
+  },
+  "deep-space": {
+    "slug": "deep-space",
+    "cn": "深空蓝",
+    "en": "Deep Space",
+    "cat": "light",
+    "catCn": "光与线",
+    "catEn": "Light & Lines",
+    "signature": "近黑深蓝径向底 + 少量冷色光点，讲系统规模与抽象概念。",
+    "palette": {
+      "bg": "#02060F",
+      "surface": "#0D2A55",
+      "surface2": "#243E66",
+      "text": "#EEF6FF",
+      "dim": "#848A93",
+      "accent": "#6FD3FF",
+      "accent2": "#B980FF",
+      "line": "#D2D9E2",
+      "problem": "#FF5C5C"
+    },
+    "fonts": {
+      "display": "Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif",
+      "body": "Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif",
+      "mono": "Consolas, 'JetBrains Mono', 'Courier New', monospace",
+      "weight": 500,
+      "tracking": "0.02em"
+    },
+    "stage": {
+      "type": "glow",
+      "typeCn": "光晕描边 + 呼吸辉光",
+      "texture": "双层柔和径向渐变与确定性星点，冷色细边",
+      "grid": 0,
+      "glow": "#6FD3FF",
+      "vignette": 0.5
+    },
+    "motion": {
+      "feel": "匀速扫描、逐点点亮，动作不带弹性",
+      "easing": "ease-out",
+      "spawn": "光线扫过 / 逐点点亮",
+      "density": "中",
+      "fps": 30
+    },
+    "camera": "缓慢漂移的锁定机位，层与层轻微错开",
+    "goodFor": [
+      "系统架构",
+      "AI 规模",
+      "抽象概念"
+    ],
+    "badFor": [
+      "纸艺人文",
+      "儿童绘本",
+      "节庆"
+    ],
+    "triggers": [
+      "规模",
+      "系统",
+      "深空",
+      "连接"
+    ],
+    "invariants": [
+      "冷色只用一个主强调色，紫色仅作次强调",
+      "标题是实字，textShadow 只允许无位移的极低透明度"
+    ],
+    "pitfalls": [
+      "给主标题叠发光，违反可读性硬规则",
+      "加大量星点盖住正文区"
+    ],
+    "recommendedMotions": [
+      "flow-dots",
+      "equalizer-bars",
+      "node-connect"
+    ],
+    "quality": {
+      "grade": "B",
+      "contrast": 13.02,
+      "energy": "high",
+      "energyScore": 0.584,
+      "minTitlePx": 56,
+      "riskyTex": [],
+      "riskyStage": true,
+      "previewMinWidth": 960,
+      "rules": [
+        "主标题必须是实字：禁止叠位移重影 / 发光 / 模糊 / 低透明度描边",
+        "画中画展示画风示例时必须用 >=960x540 的真实渲染图，禁止放大 480x270 的 preview.jpg",
+        "字幕条文字与面板的对比度 >= 4.5，任何画风下都可读"
+      ]
+    }
   }
 };
 

@@ -1,6 +1,6 @@
 # MY-STYLES · 改成自己的画风 / 从空白做一个
 
-> 库里的 60 个画风都可以改；也可以从空白做一个。成品存到 `~/remotion-my-styles/<slug>/`，**更新 skill 不会删掉它**。
+> 库里的 64 个画风都可以改；也可以从空白做一个。成品存到 `~/remotion-my-styles/<slug>/`，**更新 skill 不会删掉它**。
 > 与 `../motion-lib/MY-MOTIONS.md` 是同一套思路，只是对象从「动作」换成「画风」。
 
 ## 三条路

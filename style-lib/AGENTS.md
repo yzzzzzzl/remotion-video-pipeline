@@ -19,7 +19,7 @@
 ## 开工顺序
 
 1. **先看用户自己的画风**：若 `~/remotion-my-styles/README.md` 存在，先读它；用户点名的画风先在自己的目录里找，再找库里的。
-2. **按主题选 1 个画风**：先查 `styles/QUALITY.md`——教程 / 清单 / 数字 / 逐条演示只允许 **A/B 级**，参考片色彩强时优先 `energy=high`；再读 `styles/INDEX.md` 按主题落到 12 类之一，按 `STYLE.md` §7 / §12 定 1 个 slug。拿不准时看 `styles/PREVIEW.md` 的 60 张真实渲染静帧（或 `PREVIEW-grid.jpg` 总览）比读文字快。**一整支片只用这一个**。
+2. **按主题选 1 个画风**：先查 `styles/QUALITY.md`——教程 / 清单 / 数字 / 逐条演示只允许 **A/B 级**，参考片色彩强时优先 `energy=high`；再读 `styles/INDEX.md` 按主题落到 12 类之一，按 `STYLE.md` §7 / §12 定 1 个 slug。拿不准时看 `styles/PREVIEW.md` 的 64 张真实渲染静帧（或 `PREVIEW-grid.jpg` 总览）比读文字快。**一整支片只用这一个**。
 3. **读那张画风卡**：`styles/<slug>/STYLE.md`，记下色板、字体、底板族、不变量、坑。
 4. **拷代码**：把 `core/StyleKit.tsx` + `core/style-tokens.ts` 拷进项目的 `src/components/`；不需要 `npm install` 任何新包。
 5. **包住整片**：`<StyleStage slug="...">` 放在 `Video.tsx` 最外层（或每个场景页最外层但值相同），开场、正片、结尾全用同一 slug。
@@ -60,9 +60,9 @@ style-lib/
 ├── .cursor/rules/         Cursor 规则
 ├── .github/               GitHub Copilot 指令
 ├── plugin/                Claude Code plugin 安装路径
-├── styles/INDEX.md        60 个画风的索引（脚本生成，勿手改）
+├── styles/INDEX.md        64 个画风的索引（脚本生成，勿手改）
 ├── styles/QUALITY.md      可读性 A/B/C + 色彩能量总表（脚本生成，勿手改）
-├── styles/PREVIEW.md      看图索引：60 张真实渲染静帧（脚本生成，勿手改）
+├── styles/PREVIEW.md      看图索引：64 张真实渲染静帧（脚本生成，勿手改）
 ├── styles/PREVIEW-grid.jpg 60 格总览拼图
 ├── styles/<slug>/         STYLE.md + style.json + demo.tsx + preview.jpg（60 份）
 ├── STYLE-DIRECTOR.md      选画风、主题→类别、密度判定
@@ -79,7 +79,7 @@ style-lib/
 
 ```bash
 python scripts/build_styles.py     # 从 styles.json 重建画风卡 + INDEX/QUALITY + tokens
-python scripts/validate_styles.py  # 校验 60/60、字段、索引、无随机、60 张示例、quality 契约
+python scripts/validate_styles.py  # 校验 64/64、字段、索引、无随机、64 张示例、quality 契约
 python scripts/render_previews.py --remotion-project <工程> --ffmpeg <ffmpeg> \
     --scale 0.5 --suffix -hd       # 画中画用的 960x540 高清示例图（不覆盖缩略图）
 ```

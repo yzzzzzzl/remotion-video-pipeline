@@ -1,0 +1,19 @@
+{
+  "slug": "chat-stream",
+  "en": "Chat Stream",
+  "cn": "AI 对话吐字",
+  "category": "J · 讲解零件",
+  "source": "honestTai/motion-lib (MIT): msg / stream-in",
+  "component": "ChatStream",
+  "triggers": [
+    "提问",
+    "AI 回答",
+    "它怎么说"
+  ],
+  "duration_frames": [
+    40,
+    90
+  ],
+  "asset": "none",
+  "custom": false
+}

@@ -1,6 +1,6 @@
 # MotionKit API 速查
 
-`MotionKit.tsx` 是动效库**唯一代码源**：31 个效果组件 + 6 个时间工具函数。拷进 `remotion-project/src/components/` 即可；只依赖 `react` 与 `remotion`，不新增 npm 包。
+`MotionKit.tsx` 是动效库**唯一代码源**：49 个效果组件 + 6 个时间工具函数。拷进 `remotion-project/src/components/` 即可；只依赖 `react` 与 `remotion`，不新增 npm 包。
 
 ## 统一契约
 

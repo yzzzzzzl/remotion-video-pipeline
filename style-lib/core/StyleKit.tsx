@@ -3,7 +3,7 @@ import { AbsoluteFill } from "remotion";
 import { STYLE_TOKENS, STYLE_SLUGS, StyleToken } from "./style-tokens";
 
 /**
- * StyleKit — 60 个画风的唯一渲染代码源。
+ * StyleKit — 全部画风的唯一渲染代码源。
  *
  * 只用 React + Remotion + 原生 CSS，零新增 npm 依赖。
  * 画风层（本文件）与动作层（motion-lib/core/MotionKit.tsx）正交：

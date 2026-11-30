@@ -1,0 +1,19 @@
+{
+  "slug": "blinds-reveal",
+  "en": "Blinds Reveal",
+  "cn": "百叶窗翻转",
+  "category": "I · 页间转场",
+  "source": "honestTai/motion-lib (MIT): blinds",
+  "component": "BlindsReveal",
+  "triggers": [
+    "逐条",
+    "一栏一栏",
+    "换个角度看"
+  ],
+  "duration_frames": [
+    18,
+    30
+  ],
+  "asset": "none",
+  "custom": false
+}

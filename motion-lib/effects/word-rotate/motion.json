@@ -1,0 +1,19 @@
+{
+  "slug": "word-rotate",
+  "en": "Word Rotate",
+  "cn": "词语轮换",
+  "category": "J · 讲解零件",
+  "source": "honestTai/motion-lib (MIT): rotate-words",
+  "component": "WordRotate",
+  "triggers": [
+    "不只是",
+    "既可以也能",
+    "三个词"
+  ],
+  "duration_frames": [
+    24,
+    72
+  ],
+  "asset": "none",
+  "custom": false
+}
