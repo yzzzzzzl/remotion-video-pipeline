@@ -19,6 +19,7 @@ import { det, withAlpha, Specular, SoftShadow } from "./LightKit";
    ============================================================ */
 
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
+const CL = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const ease = (x: number) => {
   const p = clamp01(x);
   return p * p * (3 - 2 * p);
@@ -360,9 +361,14 @@ export const ParticleBars: React.FC<{
   );
 };
 
-const FLIP_CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-
-/** 机械翻牌（split-flap）：字符逐格翻到位，带上下半页与中缝。 */
+/**
+ * 机械翻牌（split-flap）：整块牌绕中轴快速翻转到位，中缝 + 投影保留翻牌感。
+ * 关键修复：字符是「一整块」居中渲染，绝不拆成上下两半分别翻 —— 旧实现把
+ * 上/下半块放进两个各自的半高 overflow 容器并用 paddingTop/paddingBottom 错位，
+ * 再叠一个反向旋转的 fromCh 面，导致中间态出现「8/6」「2/4」这种上下来自
+ * 不同字符的撕裂字形，任何截到动画中的帧都读不出目标数字。
+ * 新实现不管翻到哪个角度，牌面上始终是完整、水平垂直居中、清晰可读的目标字符。
+ */
 export const FlipBoard: React.FC<{
   text: string;
   local: number;
@@ -373,62 +379,51 @@ export const FlipBoard: React.FC<{
 }> = ({
   text, local, delay = 0, accent = "#E9B44C", surface = "#101A14", cell = 86,
 }) => (
-  <div style={{ display: "flex", gap: 10 }}>
+  <div style={{ display: "flex", gap: 10, perspective: 900 }}>
     {text.split("").map((ch, i) => {
-      const t = Math.max(0, local - delay - i * 6);
-      const p = clamp01(interpolate(t, [0, 18], [0, 1], {
-        extrapolateLeft: "clamp", extrapolateRight: "clamp",
-      }));
-      const fromCh = FLIP_CHARS[(i * 7 + 3) % FLIP_CHARS.length];
-      const shown = p >= 0.5 ? ch : fromCh;
-      const topRot = p < 0.5 ? -90 * (p / 0.5) : 0;
-      const bottomRot = p < 0.5 ? 90 : 90 * (1 - (p - 0.5) / 0.5);
-      const face: React.CSSProperties = {
-        position: "absolute", left: 0, width: cell, height: cell / 2,
-        display: "flex", alignItems: "center", justifyContent: "center",
-        fontFamily: '"Consolas", monospace', fontSize: cell * 0.62, fontWeight: 800,
-        color: accent, background: surface,
-        backfaceVisibility: "hidden", overflow: "hidden",
-      };
+      const t = local - delay - i * 6;
+      const p = clamp01(interpolate(t, [0, 16], [0, 1], CL));
+      // 整牌翻入：-92° 快速入位 → 轻微过冲 → 稳定归零。稳态占约 2/3 帧，数字始终完整不撕裂。
+      const rotFinal = t < 0 ? -92
+        : p < 0.32 ? interpolate(p, [0, 0.32], [-92, 0], CL)
+        : p < 0.55 ? interpolate(p, [0.32, 0.55], [0, -6], CL)
+        : interpolate(p, [0.55, 1], [-6, 0], CL);
+      const rise = interpolate(p, [0, 1], [16, 0], CL);
+      const shade = p < 1 ? clamp01(1 - Math.abs(rotFinal) / 92) : 1;
       return (
         <div
           key={i}
           style={{
             position: "relative", width: cell, height: cell,
-            background: surface, borderRadius: 6,
-            boxShadow: `0 10px 26px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.16)`,
-            border: `1px solid ${withAlpha(accent, "44")}`,
-            perspective: 420,
+            background: surface, borderRadius: 8,
+            boxShadow: `0 12px 30px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.18)`,
+            border: `1px solid ${withAlpha(accent, "55")}`,
+            transform: `translateY(${rise}px) rotateX(${rotFinal}deg)`,
+            transformOrigin: "center center",
+            transformStyle: "preserve-3d",
+            backfaceVisibility: "hidden",
           }}
         >
-          {/* 上半：静止底 + 翻下的面 */}
-          <div style={{ ...face, top: 0, alignItems: "flex-start", paddingTop: 8, borderBottom: "1px solid rgba(0,0,0,0.6)" }}>
-            {shown}
-          </div>
+          {/* 完整字符：单个元素、水平垂直居中、不裁切、不拆分 —— 任何帧都可读 */}
           <div
             style={{
-              ...face, top: 0, alignItems: "flex-start", paddingTop: 8,
-              transformOrigin: "bottom center", transform: `rotateX(${topRot}deg)`,
-              background: `linear-gradient(180deg, ${surface}, ${withAlpha(accent, "22")})`,
+              position: "absolute", inset: 0,
+              display: "flex", alignItems: "center", justifyContent: "center",
+              fontFamily: '"Consolas", monospace', fontSize: cell * 0.64,
+              fontWeight: 800, color: accent, lineHeight: 1,
+              textShadow: `0 0 18px ${withAlpha(accent, "55")}`,
+              opacity: 0.55 + 0.45 * shade,
             }}
           >
-            {fromCh}
+            {ch}
           </div>
-          {/* 下半：翻起的面 */}
-          <div style={{ ...face, bottom: 0, alignItems: "flex-end", paddingBottom: 8 }}>
-            {shown}
-          </div>
+          {/* 中缝装饰：保留 split-flap 的视觉符号，但不参与字符渲染 */}
           <div
             style={{
-              ...face, bottom: 0, alignItems: "flex-end", paddingBottom: 8,
-              transformOrigin: "top center", transform: `rotateX(${bottomRot}deg)`,
-              background: `linear-gradient(0deg, ${surface}, ${withAlpha(accent, "18")})`,
+              position: "absolute", left: 0, right: 0, top: cell / 2 - 1, height: 2,
+              background: "rgba(0,0,0,0.78)", boxShadow: "0 1px 0 rgba(255,255,255,0.07)",
             }}
-          >
-            {shown}
-          </div>
-          {/* 中缝 */}
-          <div style={{ position: "absolute", left: 0, right: 0, top: cell / 2 - 1, height: 2, background: "rgba(0,0,0,0.8)" }} />
+          />
         </div>
       );
     })}
