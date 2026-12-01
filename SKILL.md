@@ -1,7 +1,7 @@
 ---
 name: remotion-video-pipeline
 description: 用 Remotion 做「口播讲解型」动画短视频的完整流水线：参考视频拆解（或只给主题直接推导）→ 原创口播稿 → 配音与逐字对轴 → 观点页/解释页交替的分镜动画 → 渲染成片。支持无参考视频、只给主题开工。含开头 15 秒黄金窗口强制规范（帧级快切 + 确定性特效 + 64 种整片画风）、成片与参考片的量化对齐门禁（切点密度/运动量/明暗起伏/色彩能量）、镜头层动作与画风可读性评级、两道必须停顿的用户确认门（选配音方式、审听音频后才做成片）。当用户要做横屏（默认）/竖屏（按需覆盖）讲解视频、知识动画、参考某条视频复刻同款风格、把一篇文章或口播稿变成带字幕和动画的 MP4、或要修改已做好的 Remotion 口播视频（删句、换录音、调节奏、重做开场）时使用。支持 64 种画风与 49 个动效组件正交组合。v1.11 起补齐「实拍质感 + 3D 渲染 + 平面排版」混合能力：LightKit 光照/噪点/投影/景深、DepthKit 漂浮 3D 卡片/粒子柱图/机械翻牌/挤出立体字/碎片炸开、SceneKit 10 种逐页轮换构图、ShotEngine 镜头级强运镜，并把构图多样性与高频质感纳入成片量化门禁。
-version: 1.11.1
+version: 1.11.2
 ---
 
 # Remotion 口播讲解视频流水线
@@ -211,4 +211,5 @@ cd <已有remotion工程> && cp -al node_modules <新工程路径>/node_modules
   本次落地：新增 **`LightKit.tsx`**（7 明暗 preset / 主补轮廓光 / SVG 颗粒 / 三层投影 / 辉光 / 景深散景 / 窗光 / 暗角 / 调色）、**`DepthKit.tsx`**（透视舞台 / 漂浮 3D 屏幕卡片 / 斜向卡片墙 / 粒子柱图 / 机械翻牌 / 挤出立体字 / 碎片炸开 / 透视网格）、**`SceneKit.tsx`**（10 场景配方 / `SceneFrame` / `SceneChrome` + `SceneSlotsProvider` / `makeSceneShots()` / `pickSceneSequence()` / `validateSceneSequence()` / `OPENING_SEQUENCE`）；`ShotEngine.tsx` 加 5 种强运镜与 `zoom`、透传 `scene/light/chrome/asset`；**重写 `Video.example.tsx`** 解绑固定框、去掉整页淡入。
   规则层：`16-scene-composition.md`（画风统一 ≠ 构图统一、场景配额、常驻框解绑）与 `17-material-light.md`（质感四件套、光照模型、3D 三件套、色彩能量）；修正 `04`/`05`/`08`/`10`/`12`/`14`/`15` 的冲突条款——**满屏实拍背景板合法**、AI 生成列为第一通道、覆盖率 ≥50%、单页 2~4s、开场 6~7 种场景。`visual_parity.py` 升到 10 项指标（新增 `composition`/`texture`/`dark_ratio`/`lum_switches`/`asset_coverage` + `--assets`）。新增铁律第 10 条。**G1/G2、只打断两次、默认横屏、四条铁律、不新增确认门全部不变。**
 - v1.11.1：**渲染性能修复**——`Grain` 从 SVG `feTurbulence`（1920×1080 全屏逐帧重算，实测约 1.2s/帧）改为预生成 512×512 灰度贴图平铺；贴图随 skill 交付在 `assets/media/noise.png`，落地到工程 `public/assets/noise.png`。确定性、视觉外观与门禁指标不变，渲染快一个数量级。`17` §2/§8、`SKILL` 资源表、README 同步更新。由一条 155.6s / 4668 帧成片的实测触发。
+- v1.11.2：**修「整句台词期间屏幕没东西 / 数字读不清」**——逐句抽帧实测发现三类缺陷：①外层把组件 `local` 写死成 0 导致进场 `opacity` 恒为 0（整页/半页空屏）；②终端页用裸 `TerminalType`（fontSize 20）在 1080p 上等于空屏；③`FlipBoard` 把字符拆上下半块各自翻转，中间态出现「8/6」「2/4」撕裂字。落地：`DepthKit.FlipBoard` 改为整牌 `rotateX` 翻转、字符单元素居中不拆分、中缝仅装饰（任何帧可读）；`08-screen-rules.md` 自检卡新增「按句抽 startFrame+8 与句中点两帧核验主体」与三类反面坑，终端内容必须做成占屏中心的大字窗口面板（≥40px + 标题栏 + 逐行打字 + 结果行变色）。由一条 40 句逐句对齐成片的返工触发。
 - 官方 Remotion skill（项目脚手架与 API 速查）：`<skill 根目录同级>/remotion-skills/skills/remotion-create`
