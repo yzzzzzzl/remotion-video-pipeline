@@ -37,7 +37,8 @@
 - **主光必须有方向**：`keyAt` 不要写 `50% 50%`，那会退化成平涂光晕。用 `28% 18%`、`72% 22%` 这类偏心位置。
 - **主光要动**：`KeyLight` / `WindowLight` / `Glow` 都按帧漂移，这是长页不静止的廉价解法（比给每个元素补动画稳）。
 - **景深是分层不是全屏模糊**：`DepthBlur` 只包背景层，主体保持锐利；`Bokeh` 放在主体下层。整页 `filter: blur()` 是错的。
-- 禁止 `Math.random()`：颗粒用 SVG `feTurbulence` 固定 seed，散景/碎片用 `det(i,k)` 的 sin hash。
+- 禁止 `Math.random()`：颗粒用预生成噪点贴图 + `seed` 决定的固定起始偏移（贴图随 skill 交付在 `assets/media/noise.png`，落地到工程 `public/assets/noise.png`），散景/碎片用 `det(i,k)` 的 sin hash。
+- **颗粒必须用贴图，不要用 `feTurbulence`**：SVG 分形噪声在 1920×1080 上逐帧全屏重算，实测约 1.2s/帧，长片无法交付；`Grain` 已改为贴图平铺（`staticFile` + `backgroundRepeat: repeat` + `backgroundPosition` 随帧漂移），视觉一致但快一个数量级。新工程落地时记得 `cp <skill>/assets/media/noise.png <project>/public/assets/noise.png`——漏拷会静默丢颗粒层（背景图加载失败不报错，但质感四件套少一项）。
 
 ## 3. 7 种明暗 preset = 全片明暗段落
 
@@ -115,7 +116,7 @@
 | 症状 | 病因 |
 |---|---|
 | 加了 Glow 还是像平涂 | 主光写成了 `50% 50%` 对称径向，没有方向 |
-| 颗粒看不见 | `Grain` opacity <0.05，或用了 `mixBlendMode: normal` 盖成灰层 |
+| 颗粒看不见 | ① `public/assets/noise.png` 没拷（贴图方案下静默失效，不报错）；② `Grain` opacity <0.05；③ 用了 `mixBlendMode: normal` 盖成灰层 |
 | 暗角压住字幕 | `Vignette` 强度 >0.8；`light` 场应 ≤0.2 |
 | 卡片像纸片 | 只写了 `rotateY`，没加 `SoftShadow` + `Specular` |
 | 立体字发虚 | `text-shadow` 层数 >20 + 又叠了 blur；层数 ≤16，辉光单独用 `Glow` |
@@ -123,3 +124,4 @@
 | 换了 preset 但 `lum_std` 不动 | 全片仍以 `light` 为主，`dark`/`black` 占比不足 25% |
 | 实拍和动画割裂 | 跳过 §6 的统一画风预处理，直接用了原图 |
 | 整页发糊 | 把 `DepthBlur` 包在 `children` 外层而不是背景层 |
+| 渲染慢到 1s/帧以上 | 若 `LightKit.tsx` 的 `Grain` 仍是 `feTurbulence`（旧版 skill），说明组件过期：用 `assets/media/noise.png` 平铺方案替换（v1.11.1 已内置）。注意 Remotion 无 GPU 加速，4 核机器 4668 帧 1080p 即使优化后仍需约 1 小时，属硬件下限 |

@@ -1,7 +1,7 @@
 ---
 name: remotion-video-pipeline
 description: 用 Remotion 做「口播讲解型」动画短视频的完整流水线：参考视频拆解（或只给主题直接推导）→ 原创口播稿 → 配音与逐字对轴 → 观点页/解释页交替的分镜动画 → 渲染成片。支持无参考视频、只给主题开工。含开头 15 秒黄金窗口强制规范（帧级快切 + 确定性特效 + 64 种整片画风）、成片与参考片的量化对齐门禁（切点密度/运动量/明暗起伏/色彩能量）、镜头层动作与画风可读性评级、两道必须停顿的用户确认门（选配音方式、审听音频后才做成片）。当用户要做横屏（默认）/竖屏（按需覆盖）讲解视频、知识动画、参考某条视频复刻同款风格、把一篇文章或口播稿变成带字幕和动画的 MP4、或要修改已做好的 Remotion 口播视频（删句、换录音、调节奏、重做开场）时使用。支持 64 种画风与 49 个动效组件正交组合。v1.11 起补齐「实拍质感 + 3D 渲染 + 平面排版」混合能力：LightKit 光照/噪点/投影/景深、DepthKit 漂浮 3D 卡片/粒子柱图/机械翻牌/挤出立体字/碎片炸开、SceneKit 10 种逐页轮换构图、ShotEngine 镜头级强运镜，并把构图多样性与高频质感纳入成片量化门禁。
-version: 1.11.0
+version: 1.11.1
 ---
 
 # Remotion 口播讲解视频流水线
@@ -156,7 +156,8 @@ cd <已有remotion工程> && cp -al node_modules <新工程路径>/node_modules
 | `scripts/build_timeline.py` | 合成音轨 + 生成 `timeline.json`（含分段录音拼接） |
 | `assets/components/Chrome.tsx` | 深蓝科技风视觉底座：背景/章节标签/声波头像/字幕条/帧计数器/进度条（已验证；画幅自适应，默认横屏 1920×1080，竖屏切坐标） |
 | `assets/components/ShotEngine.tsx` | 镜头页引擎 `ShotSequence`（v1.11）：台词索引 → 当前镜头页；**默认硬切**、`camera` 强运镜（dolly-in / crash-zoom / orbit / whip / shatter-out）+ `zoom`、首屏 `noFadeIn`、`at(i)` 台词锚点、透传 `scene/light/chrome/asset`。要柔和转场才显式写 `transition: "fade"` |
-| `assets/components/LightKit.tsx` | **质感与光照层（v1.11）**：7 种明暗 preset、`LightStage`、`Grain`、`KeyLight`、`WindowLight`、`Glow`、`Bokeh`、`DepthBlur`、`Vignette`、`Specular`、`SoftShadow`、`ColorGrade`；纯 CSS/SVG 确定性、零依赖 |
+| `assets/components/LightKit.tsx` | **质感与光照层（v1.11.1）**：7 种明暗 preset、`LightStage`、`Grain`（预生成贴图平铺，非 `feTurbulence`）、`KeyLight`、`WindowLight`、`Glow`、`Bokeh`、`DepthBlur`、`Vignette`、`Specular`、`SoftShadow`、`ColorGrade`；纯 CSS/SVG 确定性、零依赖 |
+| `assets/media/noise.png` | **颗粒贴图**：512×512 灰度 PNG，`Grain` 依赖；落地时拷到工程 `public/assets/noise.png`（漏拷会静默丢颗粒层）。见 `17` §2 / §8 |
 | `assets/components/DepthKit.tsx` | **3D 与体积层（v1.11）**：`PerspectiveStage`、`Grid3D`、`ScreenCard3D`、`CardWall3D`、`ParticleBars`、`FlipBoard`、`ExtrudeText`、`Shatter`、`FloatField`、`NumberImpact`；不用 three.js |
 | `assets/components/SceneKit.tsx` | **构图与场景层（v1.11）**：10 种 `SCENE_RECIPES`、`SceneFrame`、`SceneChrome` + `SceneSlotsProvider`（拆掉固定框）、`makeSceneShots()` 镜头表工厂、`pickSceneSequence()` 确定性轮换、`validateSceneSequence()` 质检、`OPENING_SEQUENCE` |
 | `references/16-scene-composition.md` | **场景与构图规范（v1.11）**：画风统一 ≠ 构图统一、10 种场景配额、前 15s 6~7 种、每 20 格 ≥8 种、主体占比、常驻框解绑、落地代码与自检卡 |
@@ -179,7 +180,7 @@ cd <已有remotion工程> && cp -al node_modules <新工程路径>/node_modules
 - [ ] **量化基线已产出**：模式 A 有 `analysis/parity-baseline.json` 且配方卡「量化基线」节无「待定」；模式 B 已注明采用内置下限（`15-parity-gate.md` §4）
 - [ ] **镜头表每页标 `camera` + `zoom`**（强运镜之一、`zoom ≥1.25`）、正片默认硬切（无整页淡入淡出）、首屏页 `noFadeIn: true` 且 frame 0 有内容（`04` / `10`）
 - [ ] **（v1.11 构图）** 镜头表由 `makeSceneShots()` 生成；`validateSceneSequence(seq, 8)` 返回空数组；每 20 格 ≥8 种场景、相邻两页 `scene` 与 `light` 都不同、主体占比 ≥60% 的页 ≥75%、单页 2~4s（`16` §2）
-- [ ] **（v1.11 质感）** 每屏质感四件套 ≥3 项；抽帧放大 200% 数得出颗粒 / 投影 / 高光 / 暗角至少 3 层（`17` §7）
+- [ ] **（v1.11 质感）** 每屏质感四件套 ≥3 项；抽帧放大 200% 数得出颗粒 / 投影 / 高光 / 暗角至少 3 层（`17` §7）；`assets/media/noise.png` 已拷到工程 `public/assets/`，`Grain` 用贴图平铺而非 `feTurbulence`（v1.11.1，`17` §2/§8）
 - [ ] **（v1.11 明暗）** 全片 ≥3 种 `LIGHT_PRESETS`，`dark`/`black` 类占 25~40%，色板仍是整片 1 个 slug（`17` §3）
 - [ ] **（v1.11 资产）** 参考片素材驱动时 ≥50% 页有非代码元素、开场至少 1 页实拍/生成图；满屏实拍按 `12` §0「背景板型」放行；素材清单已导出 `analysis/素材清单.json` 供 `--assets` 使用
 - [ ] **（v1.11 固定框）** `<Video>` 顶层没有全局渲染 `Background` / 章标 / 圆章 / 帧号 / 进度条，也没有 `sceneOpacity` 整页淡入；五件套走 `SceneSlotsProvider` 按 `chrome` 等级显隐
@@ -209,4 +210,5 @@ cd <已有remotion工程> && cp -al node_modules <新工程路径>/node_modules
 - v1.11.0：**修「平、静、白」——补能力型资产，而不是再写一层规则**。触发它的是一次完整复盘：用户列出画面内容（无图像资产）、风格（只有一块平涂暖白纸）、镜头（完全静止）、节奏（一屏一句 4.3 秒 × 37 句、7 章同版式）、色彩（收敛成三色、饱和度仅参考片 31%）、光影（零投影/零发光/零景深）、构图（固定框 + 极高留白）、高频细节（缺纹理/噪点/渐变/投影/3D 高光）八项差距。诊断结论：v1.10 的规范该写的都写了，但**规则互相打架 + 缺代码资产**——`StyleKit` 只有 CSS 渐变、`Chrome` 五件套在 `Video.example.tsx` 全局常驻且套整页 `sceneOpacity` 淡入、`ShotEngine.camera` 只有 1.0→1.06、`12` 的「元素关」把满屏实拍也否决了、门禁 6 指标量不出构图与质感。
   本次落地：新增 **`LightKit.tsx`**（7 明暗 preset / 主补轮廓光 / SVG 颗粒 / 三层投影 / 辉光 / 景深散景 / 窗光 / 暗角 / 调色）、**`DepthKit.tsx`**（透视舞台 / 漂浮 3D 屏幕卡片 / 斜向卡片墙 / 粒子柱图 / 机械翻牌 / 挤出立体字 / 碎片炸开 / 透视网格）、**`SceneKit.tsx`**（10 场景配方 / `SceneFrame` / `SceneChrome` + `SceneSlotsProvider` / `makeSceneShots()` / `pickSceneSequence()` / `validateSceneSequence()` / `OPENING_SEQUENCE`）；`ShotEngine.tsx` 加 5 种强运镜与 `zoom`、透传 `scene/light/chrome/asset`；**重写 `Video.example.tsx`** 解绑固定框、去掉整页淡入。
   规则层：`16-scene-composition.md`（画风统一 ≠ 构图统一、场景配额、常驻框解绑）与 `17-material-light.md`（质感四件套、光照模型、3D 三件套、色彩能量）；修正 `04`/`05`/`08`/`10`/`12`/`14`/`15` 的冲突条款——**满屏实拍背景板合法**、AI 生成列为第一通道、覆盖率 ≥50%、单页 2~4s、开场 6~7 种场景。`visual_parity.py` 升到 10 项指标（新增 `composition`/`texture`/`dark_ratio`/`lum_switches`/`asset_coverage` + `--assets`）。新增铁律第 10 条。**G1/G2、只打断两次、默认横屏、四条铁律、不新增确认门全部不变。**
+- v1.11.1：**渲染性能修复**——`Grain` 从 SVG `feTurbulence`（1920×1080 全屏逐帧重算，实测约 1.2s/帧）改为预生成 512×512 灰度贴图平铺；贴图随 skill 交付在 `assets/media/noise.png`，落地到工程 `public/assets/noise.png`。确定性、视觉外观与门禁指标不变，渲染快一个数量级。`17` §2/§8、`SKILL` 资源表、README 同步更新。由一条 155.6s / 4668 帧成片的实测触发。
 - 官方 Remotion skill（项目脚手架与 API 速查）：`<skill 根目录同级>/remotion-skills/skills/remotion-create`

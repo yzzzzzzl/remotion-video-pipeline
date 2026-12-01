@@ -510,7 +510,7 @@ export const SceneFrame: React.FC<SceneFrameProps> = ({
         />
       )}
 
-      {/* 颗粒已由 LightStage 提供（避免两层 feTurbulence 拖慢逐帧渲染）；
+      {/* 颗粒已由 LightStage 提供（贴图平铺，避免重复叠层）；
           这里补 3D 扫光高光，凑齐质感四件套的第 ③ 项 */}
       <Specular frame={frame ?? local} intensity={preset === "light" ? 0.1 : 0.2} period={210} />
 

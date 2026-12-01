@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, useCurrentFrame, interpolate } from "remotion";
+import { AbsoluteFill, useCurrentFrame, interpolate, staticFile } from "remotion";
 
 /* ============================================================
    LightKit — 质感 / 光照层（v1.11）
@@ -107,7 +107,17 @@ export const LIGHT_PRESETS: Record<LightPreset, LightPresetSpec> = {
   },
 };
 
-/** 图层：胶片颗粒 / 噪点。用 SVG feTurbulence，不加载外部图片。 */
+/**
+ * 图层：胶片颗粒 / 噪点。
+ *
+ * v1.11.1 性能修复：旧版用 SVG feTurbulence 每帧全屏重算分形噪声，
+ * 实测 1920×1080 渲染掉到约 1.2s/帧，长片无法交付。
+ * 现改为一张预生成的 512×512 灰度噪点贴图平铺，视觉一致、确定性不变、
+ * 渲染快一个数量级。贴图随组件一起交付：assets/media/noise.png，
+ * 落地时拷到工程 public/assets/noise.png（staticFile 读 public/ 根目录）。
+ *
+ * 外观：细颗粒 + 缓慢漂移；seed 决定起始偏移，frequency 决定平铺尺度。
+ */
 export const Grain: React.FC<{
   opacity?: number;
   seed?: number;
@@ -116,9 +126,11 @@ export const Grain: React.FC<{
 }> = ({ opacity = 0.1, seed = 7, frame, frequency = 0.82 }) => {
   const f = useCurrentFrame();
   const t = frame ?? f;
-  const id = `lk-grain-${seed}`;
   const dx = Math.sin(t / 37) * 3;
   const dy = Math.cos(t / 43) * 3;
+  const tile = Math.round(512 * (0.82 / frequency));
+  const ox = ((seed * 97) % tile + dx + tile) % tile;
+  const oy = ((seed * 53) % tile + dy + tile) % tile;
   return (
     <AbsoluteFill
       style={{
@@ -126,23 +138,12 @@ export const Grain: React.FC<{
         inset: -8,
         opacity,
         mixBlendMode: "overlay",
-        transform: `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px)`,
+        backgroundImage: `url(${staticFile("assets/noise.png")})`,
+        backgroundRepeat: "repeat",
+        backgroundSize: `${tile}px ${tile}px`,
+        backgroundPosition: `${ox.toFixed(1)}px ${oy.toFixed(1)}px`,
       }}
-    >
-      <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-        <filter id={id} x="0" y="0" width="100%" height="100%">
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency={frequency}
-            numOctaves={3}
-            seed={seed}
-            stitchTiles="stitch"
-          />
-          <feColorMatrix type="saturate" values="0" />
-        </filter>
-        <rect width="100%" height="100%" filter={`url(#${id})`} />
-      </svg>
-    </AbsoluteFill>
+    />
   );
 };
 
