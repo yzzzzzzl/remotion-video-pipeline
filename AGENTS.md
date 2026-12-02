@@ -11,7 +11,7 @@
 |---|---|
 | 拆参考视频（有链接/原片） | `01-reference-teardown.md` |
 | 只给主题/文章推导配方卡 | `11-topic-only.md` |
-| 写口播稿、拆句 | `02-script-and-lines.md` |
+| 写口播稿、拆句（**含去 AI 味门禁**） | `02-script-and-lines.md` + `02b-script-deai.md` |
 | 配音、真人录音逐字对轴 | `03-audio-timeline.md` |
 | 分镜设计 | `04-shot-design.md` |
 | 视觉体系与画幅安全区 | `05-visual-system.md` |
@@ -47,6 +47,7 @@
 - **只打断两次**：画风、特效、切几页、时长、配色等规格用默认值兜底，不额外追问。素材检索随配方卡软交付，**不是第三道门**。
 - **画面四条铁律**：进场单位是元素不是整页；主画面只放关键词，完整句子只进字幕条；动画锚点绑台词行索引 `at(i)`；静态元素停留 >3s 必须挂运动。
 - **开头 15 秒**：≥6 个镜头页、单页 ≤2.5s、首屏 ≤1.5s、frame 0 就在动；特效确定性，禁用 `Math.random()`；HUD 只在开场、450 帧后必须消失。
+- **写稿去 AI 味（自动门禁，v1.12）**：初稿写完按 `02b-script-deai.md` 逐句诊断、重写、双向核查，过完 §7 七条自检卡才许拆句落 `scenes.json`；有用户样稿/真人录音转写时先按 §1 提取声线，样稿优先于通用规则。**不打断用户，不新增确认门**。
 - **先定版再动画**：新页面先渲静帧看排版，不溢出再上动效，别直接全片渲染试错。
 - **成片对齐（铁律 9）**：镜头表每页标 `camera`、正片默认硬切、首屏 `noFadeIn`；渲染后跑 `visual_parity.py --check`，任一 FAIL 按 `15-parity-gate.md` §5 **回到 skill 对应层修**，禁止只在工程里手调单片。
 - **质感与构图（铁律 10，v1.11）**：整片 1 个画风 slug，但场景逐页轮换（每 20 格 ≥8 种、相邻不同）、单页 2~4s、每屏质感四件套 ≥3 项、每页一个明暗 preset、每页强运镜 + `zoom ≥1.25`；`Chrome` 五件套不得写在 `<Video>` 顶层，背景板型实拍允许铺满。规范见 `16` / `17`。
@@ -57,6 +58,7 @@
 ## 可直接用的工具与资产
 
 - `scripts/check_env.py`：环境体检（只读，输出缺失项安装命令）
+- `scripts/script_deai_scan.py`：**口播稿去 AI 味客观扫描**（v1.12）——`--script` 读纯文本稿 / `--scenes` 读 `scenes.json`，`--check` 时 10 项 HARD 任一命中退出码 1；另报数字锚点、英文专名、语气词密度。只查形式，语义层按 `02b` §3/§4 通读
 - `scripts/visual_parity.py`：**成片量化对齐门禁**——ffmpeg 标准库实现，建基线 / 两片对比 / `--check`（FAIL 退出码 1，并指出该改 skill 哪一层）
 - `scripts/make_audio.py` / `align_real_voice.py` / `build_timeline.py`：AI 配音、真人录音逐字对轴、时间轴生成
 - `scripts/capture_douyin.js`：无头 Chrome + CDP 截获抖音媒体流（模式 A 用）
