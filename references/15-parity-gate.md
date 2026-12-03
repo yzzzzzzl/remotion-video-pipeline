@@ -138,17 +138,32 @@ python scripts/visual_parity.py --reference source/reference.mp4 \
 
 | 基线指标 | 分镜动作 |
 |---|---|
-| `cuts_per_min` 高 | 拆页：一页只扛 1~2 句；总览页复用时**换景别或换 camera**，不能只改高亮位 |
+| `cuts_per_min` 高 | 拆页：一页只扛 1~2 句；总览页复用时**换景别或换 camera**，不能只改高亮位。**v1.13：这是下限不是「越碎越好」**，一个语义句默认 1 屏，合屏后靠页内 beat 与缓推轨补 `motion`（`04b` §1） |
 | `motion` 高 | 每页标 `camera`（至少 `push` / `pan` / `parallax` 之一），并给页内 ≥2 个 beat（元素错峰进场 / 数字滚动 / 遮罩揭示） |
 | `lum_std` 高 | 安排 ≥2 种明暗场景（如深底冲击页 ↔ 亮底解释页），不是整片一张底板；同一画风 slug 下切换 `StyleStage` 的明暗变体或叠一层可控光照 |
 | `max_static_run` 短 | 任取 3 秒抽 3 帧必须不同；静止元素 >3s 挂缓推 / 缓移 |
 | `chroma` 高 | 选 high-energy 画风，或提高强调色在主体区的覆盖，不是加第二个强调色 |
 | 参考片是素材驱动 | 按 `12` §0.1 定覆盖率，A/B 档页写进素材清单 |
 
+> **v1.13：阶段 4 加一道「镜头节奏」静态门禁**（`04b-shot-rhythm.md` §4）。
+> `cuts_per_min` 只有下限，量不出「一句话拆 4 屏、每次切页叠 15 帧帘幕」这种碎屏闪烁——
+> 实测一支把一句拆 3 页的成片 32.5 次/分照样全 PASS，用户却反馈「一直闪很影响观看」。
+> 所以镜头表一出来就跑，**不用等 20 分钟渲染**：
+>
+> ```bash
+> python scripts/shot_rhythm_scan.py --src src/scenes/Scenes.tsx \
+>     --scenes data/scenes.json --timeline data/timeline.json \
+>     --check --require-fx --json analysis/qc/shot-rhythm.json
+> ```
+>
+> `--require-fx` 只在配方卡选了 `RHYTHM_FX` 档（画面间不要硬切）时加；同时过
+> `validateShotRhythm(SHOTS)` 运行时自检。判定项、WARN 人工裁决与 FAIL 映射见 `04b` §4。
+> 阶段 6 的 `visual_parity.py` 仍照跑：一个查镜头表结构，一个查成片像素，互不替代。
+
 ### 阶段 6 · 成片验收（硬门禁）
 
 1. 静帧目检、`08` 自检卡（含 v1.11 质感 / 构图 / 运镜三条）、开头 15 秒专项 —— 照旧。
-2. **跑 `visual_parity.py --check`**（v1.11 起 10 项指标），把输出贴进 `analysis/qc/`；**任一 FAIL 不得交付**。
+2. **跑 `visual_parity.py --check`**（11 项指标），把输出贴进 `analysis/qc/`；**任一 FAIL 不得交付**。
 3. **场景序列单独验**：把镜头表的 `scene[]` 喂给 `validateSceneSequence(seq, 8)`，必须返回空数组；有参考片时同时传 `--assets analysis/素材清单.json` 让 `asset_coverage` 参与判定。
 4. FAIL 时按脚本输出的 `→ skill 文件` 回到对应层改，再重走阶段 4~6。
 5. **可读性单独验**：`style-lib/styles/QUALITY.md` 的 `legibility` 评级、主标题字号下限、画中画示例图分辨率，见 `14` §6。

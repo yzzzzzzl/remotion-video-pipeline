@@ -22,6 +22,7 @@
 
 - **两种起步方式**：给参考视频链接/本地原片做拆解；或只给主题、文章、要点直接推导配方卡。
 - **口播稿去 AI 味门禁（v1.12）**：阶段 2 写完初稿强制过 `references/02b-script-deai.md` 再拆句。声线基准（有用户样稿/真人录音转写时按样稿走）、信息守恒等三条硬约束、A/B/C 三组特征清单、诊断→重写→双向核查三步流、与本流水线六条冲突裁决（「第一/第二」并列结构是画面锚点，不许当 AI 味删掉）、反面清单、七条自检卡。另附标准库脚本 `scripts/script_deai_scan.py`（10 项 HARD / 5 类 WARN + 数字锚点守恒核对，`--check` 命中即退出码 1）。**只查文字，不新增用户确认门**，G1 / G2 仍是仅有的两次打断。
+- **镜头节奏门禁（v1.13）**：台词行只用于对轴，**分镜按语义句「一句一屏」**，禁止按行拆页、句内整页替换；用户要求「不要硬切」时走 `RHYTHM_FX` 档，转场必须多样化（相邻不重复、全片 ≥3 种、禁止全片单一）。`ShotEngine` 提供 7 种转场与 `pickTransition()` / `validateShotRhythm()`，阶段 4 跑 `scripts/shot_rhythm_scan.py --check` 不用等渲染。规范见 `references/04b-shot-rhythm.md`。
 - **音画对轴**：原创口播稿 → 拆句 → AI 配音或真人录音 → 逐字时间戳对齐 → `timeline.json`。
 - **不无聊的画面**：开头 15 秒帧级快切，正片观点页 ↔ 解释页交替，每页只放关键词。
 - **外部素材规范**：代码画不出的真实物件/场景允许检索可商用素材，含版权判定、统一画风与落地引用规则。
@@ -29,7 +30,7 @@
 - **Agent 通用动效库 `motion-lib/`**：49 个效果卡（中英文触发词可查）+ 一份自包含 `MotionKit.tsx`，Claude Code / Cursor / Gemini CLI / GitHub Copilot / WorkBuddy 都能直接用，也能脱离本流水线单独用。
 - **60 种整片画风 `style-lib/`**：12 类各 5 个，从深色科技发布到中国水墨、黑板粉笔、工程蓝图、像素 RPG；`StyleStage` 一个组件换皮，色板/字体/底板/材质全跟着变。与 49 个动效正交组合，一支片选 1 个画风 + 每章 1 个主动作。另附 A/B/C 可读性与色彩能量评级，防止「字看不清 / 整片偏灰」。
 - **成片量化对齐门禁**：`scripts/visual_parity.py` 量切点密度 / 运动量 / 明暗起伏 / 色彩能量 / 最长静止段，与参考片基线对照；FAIL 会直接指出该改 skill 的哪一层，而不是只调这一条片子。规则见 `references/15-parity-gate.md`。
-- **镜头层动作**：`ShotEngine` 的 `camera`（推 / 拉 / 摇 / 视差 / 手持）+ 默认硬切 + 首屏 `noFadeIn`，补上「元素在动但机位不动」这个老缺口。
+- **镜头层动作**：`ShotEngine` 的 `camera`（推 / 拉 / 摇 / 视差 / 手持）+ 两档转场（`RHYTHM_CUT` 默认硬切 / `RHYTHM_FX` 7 种特效揭示）+ 首屏 `noFadeIn`，补上「元素在动但机位不动」这个老缺口。
 - **`LightKit` 质感与光照（v1.11.1）**：7 种明暗 preset、主光/补光/轮廓光、预生成贴图颗粒（`assets/media/noise.png` 拷到工程 `public/assets/`，不用逐帧重算的 `feTurbulence`）、三层软投影、辉光、景深散景、斜向窗光、暗角、调色——补上「CSS 平涂没有光照模型」这个洞。
 - **`DepthKit` 3D 效果（v1.11）**：漂浮 3D 屏幕卡片与斜向卡片墙、粒子柱状图、机械翻牌、3D 挤出立体字、碎片化炸开、透视网格，纯 CSS 3D、零新增依赖、确定性无随机数。
 - **`SceneKit` 十种构图（v1.11）**：满屏实拍 / 居中立体字 / 三卡横排 / 斜向卡片墙 / 黑底终端 / 纯黑碎片墙 / 数字冲击 / 透视网格 / 画中画 / 极简收束；`makeSceneShots()` 一行生成镜头表，`SceneChrome` 按场景卸掉固定框。**画风统一 ≠ 构图统一**。
@@ -66,8 +67,8 @@ remotion-video-pipeline/
 ├── AGENTS.md                    唯一通用入口：Agent 先读这份
 ├── SKILL.md                     主流程：七阶段、两道门、四条铁律
 ├── README.md                    本说明
-├── references/                  各阶段详细规范（00~17 + 02b 口播稿去 AI 味门禁；15 量化门禁 / 16 场景构图 / 17 材质光照）
-├── scripts/                     环境体检、配音、对轴、时间轴生成、抖音流截获、visual_parity.py（10 项指标）、script_deai_scan.py（口播稿去 AI 味扫描）
+├── references/                  各阶段详细规范（00~17 + 02b 口播稿去 AI 味门禁 + 04b 镜头节奏；15 量化门禁 / 16 场景构图 / 17 材质光照）
+├── scripts/                     环境体检、配音、对轴、时间轴生成、抖音流截获、visual_parity.py（11 项指标）、script_deai_scan.py（口播稿去 AI 味扫描）、shot_rhythm_scan.py（镜头节奏门禁）
 ├── motion-lib/                  Agent 通用动效库（49 个效果，可单独使用）
 │   ├── AGENTS.md                通用入口；INDEX.md 效果索引
 │   ├── MOTION-DIRECTOR.md / MOTION-TECHNIQUE.md / MY-MOTIONS.md
@@ -91,7 +92,9 @@ remotion-video-pipeline/
 
 ## 版本
 
-当前版本：**v1.12.0**（v1.11 质感能力 + 渲染性能修复 + 空屏/翻牌可读性修复 + 口播稿去 AI 味门禁）。
+当前版本：**v1.13.0**（v1.11 质感能力 + 渲染性能修复 + 空屏/翻牌可读性修复 + 口播稿去 AI 味门禁 + 一句一屏 / 转场多样化的镜头节奏门禁）。
+
+v1.13 修的是「一直闪」和「转场全片一个样」：稿子按行拆是为了音画对轴，镜头表却照行数切页，每个切点再叠 15 帧帘幕；而 `cuts_per_min` 只有下限，这种碎屏一直混得过量化门禁。本次新增 `references/04b-shot-rhythm.md`（语义句判据、合并模式、两档转场裁决）与 `scripts/shot_rhythm_scan.py`（阶段 4 静态门禁），把 `ShotEngine` 的 7 种特效转场回灌进 skill 模板并补 `pickTransition()` / `validateShotRhythm()`。实测一支介绍片合并两处碎屏后切镜 26→23 次、量化门禁 11 项全 PASS、节奏门禁 PASS（5 种转场）。G1 / G2、只打断两次、默认横屏、四条铁律均不变，**不新增确认门**。
 
 v1.11 修的是「平、静、白」：v1.10 把规则写进了文档，但真正渲染的 `Chrome.tsx` / `StyleKit.tsx` 仍是纯 CSS 平涂 + 全局固定框，且 `12` 的「元素关」把满屏实拍也否决了，于是成片全程只有文字和细线。本次新增 `LightKit` / `DepthKit` / `SceneKit` 三个**代码资产**、`ShotEngine` 强运镜、重写 `Video.example.tsx` 解绑固定框、拆掉互相矛盾的规则，并把构图多样性 / 高频质感 / 明暗段落 / 素材覆盖率写进量化门禁。G1 / G2、只打断两次、默认横屏、四条铁律均不变，**不新增确认门**。
 

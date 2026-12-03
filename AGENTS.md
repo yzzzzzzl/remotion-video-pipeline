@@ -14,6 +14,7 @@
 | 写口播稿、拆句（**含去 AI 味门禁**） | `02-script-and-lines.md` + `02b-script-deai.md` |
 | 配音、真人录音逐字对轴 | `03-audio-timeline.md` |
 | 分镜设计 | `04-shot-design.md` |
+| **一句一屏 / 句内不切屏 / 转场多样化（v1.13）** | `04b-shot-rhythm.md` + `scripts/shot_rhythm_scan.py` |
 | 视觉体系与画幅安全区 | `05-visual-system.md` |
 | 抽帧质检、渲染 | `06-qc-render.md` |
 | 环境依赖与版本红线 | `00-dependencies.md` |
@@ -36,7 +37,7 @@
 - **画幅**：1920×1080 @30fps 横屏；用户明确要求抖音/小红书竖屏时才改 1080×1920，换算见 `10-first-15s.md` §10。
 - **产物**：`voiceover.mp3` + `timeline.json` + Remotion 工程 + MP4。
 - **画风**：先查 `style-lib/styles/QUALITY.md` 的 A/B/C 可读性（大字信息型只允许 A/B），再从 `style-lib/styles/INDEX.md` 的 64 个画风里选 **1 个 slug** 写进配方卡；用户未指定则按主题自动定，**不追问**。整片不换皮，开场与正片同画风。
-- **量化基线**：模式 A 阶段 1 必须跑 `scripts/visual_parity.py --reference … --out analysis/parity-baseline.json`；阶段 6 必须跑 `--check`（v1.11 共 10 项指标，含构图 / 质感 / 深场占比 / 素材覆盖率），FAIL 不得交付（自动检查，**不是第三道用户确认门**）。
+- **量化基线**：模式 A 阶段 1 必须跑 `scripts/visual_parity.py --reference … --out analysis/parity-baseline.json`；阶段 6 必须跑 `--check`（共 11 项指标，含构图 / 质感 / 深场占比 / 素材覆盖率），FAIL 不得交付（自动检查，**不是第三道用户确认门**）。
 - **场景与质感（v1.11）**：整片 1 个画风 slug，但**场景逐页轮换**（每 20 格 ≥8 种、相邻不同、主体占比 ≥60% 的页 ≥75%）；每页 1 个明暗 preset（≥3 种，`dark`/`black` 占 25~40%）；每屏质感四件套至少 3 项。规范见 `16` / `17`。
 - **时间基准**：字幕是唯一基准，所有时间点从 `timeline.json` 查，禁止估秒数。
 - **主音轨**：`voiceover.mp3` 唯一；素材音效压 0.2~0.4，不能盖过口播。
@@ -48,8 +49,9 @@
 - **画面四条铁律**：进场单位是元素不是整页；主画面只放关键词，完整句子只进字幕条；动画锚点绑台词行索引 `at(i)`；静态元素停留 >3s 必须挂运动。
 - **开头 15 秒**：≥6 个镜头页、单页 ≤2.5s、首屏 ≤1.5s、frame 0 就在动；特效确定性，禁用 `Math.random()`；HUD 只在开场、450 帧后必须消失。
 - **写稿去 AI 味（自动门禁，v1.12）**：初稿写完按 `02b-script-deai.md` 逐句诊断、重写、双向核查，过完 §7 七条自检卡才许拆句落 `scenes.json`；有用户样稿/真人录音转写时先按 §1 提取声线，样稿优先于通用规则。**不打断用户，不新增确认门**。
+- **镜头节奏（铁律 11，自动门禁，v1.13）**：**台词行 ≠ 镜头页**——分镜单位是语义句，一句一屏，禁止按 `scenes.json` 的行拆页；合并页内只许元素增减 / 渐显，不许整页替换。配方卡写明 `RHYTHM_CUT` / `RHYTHM_FX` 档；`RHYTHM_FX` 档转场**相邻不重复、全片 ≥3 种、禁止全片单一**。阶段 4 镜头表出来就跑 `scripts/shot_rhythm_scan.py --check`（`--require-fx` 按档位），`validateShotRhythm()` 返回空数组才进渲染；`cuts_per_min` 只有下限，量不出「一直闪」。规范见 `04b-shot-rhythm.md`。**不打断用户，不新增确认门**。
 - **先定版再动画**：新页面先渲静帧看排版，不溢出再上动效，别直接全片渲染试错。
-- **成片对齐（铁律 9）**：镜头表每页标 `camera`、正片默认硬切、首屏 `noFadeIn`；渲染后跑 `visual_parity.py --check`，任一 FAIL 按 `15-parity-gate.md` §5 **回到 skill 对应层修**，禁止只在工程里手调单片。
+- **成片对齐（铁律 9）**：镜头表每页标 `camera`、正片默认硬切（`RHYTHM_CUT` 档；用户要过渡时走 `RHYTHM_FX`，见 `04b` §3）、首屏 `noFadeIn`；渲染后跑 `visual_parity.py --check`，任一 FAIL 按 `15-parity-gate.md` §5 **回到 skill 对应层修**，禁止只在工程里手调单片。
 - **质感与构图（铁律 10，v1.11）**：整片 1 个画风 slug，但场景逐页轮换（每 20 格 ≥8 种、相邻不同）、单页 2~4s、每屏质感四件套 ≥3 项、每页一个明暗 preset、每页强运镜 + `zoom ≥1.25`；`Chrome` 五件套不得写在 `<Video>` 顶层，背景板型实拍允许铺满。规范见 `16` / `17`。
 - **素材生成优先（v1.11）**：需要实拍氛围时先按 `12` §3.0 生成图，再检索可商用图库；**不许因为找不到就退回纯代码平涂**。参考片素材驱动时 ≥50% 页有非代码元素，开场至少 1 页实拍/生成图。
 - **可读性硬门槛**：主标题实字、字号 ≥ `QUALITY.md` 的 `minTitlePx`；画中画示例图 ≥960×540，不放大 480×270 缩略图。
@@ -60,9 +62,10 @@
 - `scripts/check_env.py`：环境体检（只读，输出缺失项安装命令）
 - `scripts/script_deai_scan.py`：**口播稿去 AI 味客观扫描**（v1.12）——`--script` 读纯文本稿 / `--scenes` 读 `scenes.json`，`--check` 时 10 项 HARD 任一命中退出码 1；另报数字锚点、英文专名、语气词密度。只查形式，语义层按 `02b` §3/§4 通读
 - `scripts/visual_parity.py`：**成片量化对齐门禁**——ffmpeg 标准库实现，建基线 / 两片对比 / `--check`（FAIL 退出码 1，并指出该改 skill 哪一层）
+- `scripts/shot_rhythm_scan.py`：**镜头节奏静态门禁（v1.13）**——阶段 4 不用等渲染，扫 `src/scenes/Scenes.tsx` 的 `fx(...)` / 手写对象；`--scenes` 按句末标点还原语义句精确判碎屏，`--timeline` 算页长，`--shots` 接显式镜头表；`--check` 命中 HARD（≥4 屏拆一句 / 相邻转场重复 / 种类不足 / 全片单一 / 纯硬切但声明要过渡）退出码 1；`--selftest` 自检算法。规范见 `04b` §4
 - `scripts/make_audio.py` / `align_real_voice.py` / `build_timeline.py`：AI 配音、真人录音逐字对轴、时间轴生成
 - `scripts/capture_douyin.js`：无头 Chrome + CDP 截获抖音媒体流（模式 A 用）
-- `assets/components/`：`Chrome.tsx`（章标/头像/字幕/帧号/进度条，**仅作 slots，不再全局常驻**）、`ShotEngine.tsx`（v1.11 强运镜 + `scene/light/chrome/asset` 透传）、`Opening.tech.tsx`（已验证横屏开场）、`Motion.primitives.tsx`（旧版原语）
+- `assets/components/`：`Chrome.tsx`（章标/头像/字幕/帧号/进度条，**仅作 slots，不再全局常驻**）、`ShotEngine.tsx`（**v1.13** 强运镜 + `scene/light/chrome/asset` 透传 + 7 种转场 + `TransitionCover` + `transitionTone`，导出 `pickTransition()` / `validateShotRhythm()`）、`Opening.tech.tsx`（已验证横屏开场）、`Motion.primitives.tsx`（旧版原语）
 - `assets/components/LightKit.tsx` + `DepthKit.tsx` + `SceneKit.tsx`（**v1.11 三件套**）：光照质感 / 3D 效果 / 10 种构图与 `makeSceneShots()`；阶段 5 与 `ShotEngine.tsx` 一起拷进 `src/components/`
 - `assets/templates/Video.example.tsx`：**v1.11 已重写**——Chrome 五件套走 `SceneSlotsProvider` 按场景显隐、去掉整页 `sceneOpacity` 淡入、底色改由 `LightStage` 接管，直接照抄即可
 - `assets/templates/`：`Video.tsx` / `Root.tsx` / `scenes.json` 模板
