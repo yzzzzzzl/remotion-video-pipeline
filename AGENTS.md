@@ -14,7 +14,7 @@
 | 写口播稿、拆句（**含去 AI 味门禁**） | `02-script-and-lines.md` + `02b-script-deai.md` |
 | 配音、真人录音逐字对轴 | `03-audio-timeline.md` |
 | 分镜设计 | `04-shot-design.md` |
-| **一句一屏 / 句内不切屏 / 转场多样化（v1.13）** | `04b-shot-rhythm.md` + `scripts/shot_rhythm_scan.py` |
+| **分屏密度按内容定 / 短闪屏 / 转场多样化（v1.13.1）** | `04b-shot-rhythm.md` + `scripts/shot_rhythm_scan.py` |
 | 视觉体系与画幅安全区 | `05-visual-system.md` |
 | 抽帧质检、渲染 | `06-qc-render.md` |
 | 环境依赖与版本红线 | `00-dependencies.md` |
@@ -49,7 +49,7 @@
 - **画面四条铁律**：进场单位是元素不是整页；主画面只放关键词，完整句子只进字幕条；动画锚点绑台词行索引 `at(i)`；静态元素停留 >3s 必须挂运动。
 - **开头 15 秒**：≥6 个镜头页、单页 ≤2.5s、首屏 ≤1.5s、frame 0 就在动；特效确定性，禁用 `Math.random()`；HUD 只在开场、450 帧后必须消失。
 - **写稿去 AI 味（自动门禁，v1.12）**：初稿写完按 `02b-script-deai.md` 逐句诊断、重写、双向核查，过完 §7 七条自检卡才许拆句落 `scenes.json`；有用户样稿/真人录音转写时先按 §1 提取声线，样稿优先于通用规则。**不打断用户，不新增确认门**。
-- **镜头节奏（铁律 11，自动门禁，v1.13）**：**台词行 ≠ 镜头页**——分镜单位是语义句，一句一屏，禁止按 `scenes.json` 的行拆页；合并页内只许元素增减 / 渐显，不许整页替换。配方卡写明 `RHYTHM_CUT` / `RHYTHM_FX` 档；`RHYTHM_FX` 档转场**相邻不重复、全片 ≥3 种、禁止全片单一**。阶段 4 镜头表出来就跑 `scripts/shot_rhythm_scan.py --check`（`--require-fx` 按档位），`validateShotRhythm()` 返回空数组才进渲染；`cuts_per_min` 只有下限，量不出「一直闪」。规范见 `04b-shot-rhythm.md`。**不打断用户，不新增确认门**。
+- **镜头节奏（铁律 11，自动门禁，v1.13.1）**：**分屏密度不设配额**——一行一页、一句一屏、多句一页、一句多页都合法，由内容、信息密度、参考片节奏与观感决定；用户明确「一行台词一页也不是硬性要求」。合屏只是「反馈闪」时的可选做法，页内只许元素增减 / 渐显，不许整页替换。配方卡写明 `RHYTHM_CUT` / `RHYTHM_FX` 档；`RHYTHM_FX` 档转场**相邻不重复、全片 ≥3 种、禁止全片单一**。阶段 4 镜头表出来就跑 `scripts/shot_rhythm_scan.py --check`（`--require-fx` 按档位），`validateShotRhythm()` 返回空数组才进渲染；门禁只卡连续短页、切点密度与转场单一，**不按台词行数定罪**。规范见 `04b-shot-rhythm.md`。**不打断用户，不新增确认门**。
 - **先定版再动画**：新页面先渲静帧看排版，不溢出再上动效，别直接全片渲染试错。
 - **成片对齐（铁律 9）**：镜头表每页标 `camera`、正片默认硬切（`RHYTHM_CUT` 档；用户要过渡时走 `RHYTHM_FX`，见 `04b` §3）、首屏 `noFadeIn`；渲染后跑 `visual_parity.py --check`，任一 FAIL 按 `15-parity-gate.md` §5 **回到 skill 对应层修**，禁止只在工程里手调单片。
 - **质感与构图（铁律 10，v1.11）**：整片 1 个画风 slug，但场景逐页轮换（每 20 格 ≥8 种、相邻不同）、单页 2~4s、每屏质感四件套 ≥3 项、每页一个明暗 preset、每页强运镜 + `zoom ≥1.25`；`Chrome` 五件套不得写在 `<Video>` 顶层，背景板型实拍允许铺满。规范见 `16` / `17`。
@@ -62,7 +62,7 @@
 - `scripts/check_env.py`：环境体检（只读，输出缺失项安装命令）
 - `scripts/script_deai_scan.py`：**口播稿去 AI 味客观扫描**（v1.12）——`--script` 读纯文本稿 / `--scenes` 读 `scenes.json`，`--check` 时 10 项 HARD 任一命中退出码 1；另报数字锚点、英文专名、语气词密度。只查形式，语义层按 `02b` §3/§4 通读
 - `scripts/visual_parity.py`：**成片量化对齐门禁**——ffmpeg 标准库实现，建基线 / 两片对比 / `--check`（FAIL 退出码 1，并指出该改 skill 哪一层）
-- `scripts/shot_rhythm_scan.py`：**镜头节奏静态门禁（v1.13）**——阶段 4 不用等渲染，扫 `src/scenes/Scenes.tsx` 的 `fx(...)` / 手写对象；`--scenes` 按句末标点还原语义句精确判碎屏，`--timeline` 算页长，`--shots` 接显式镜头表；`--check` 命中 HARD（≥4 屏拆一句 / 相邻转场重复 / 种类不足 / 全片单一 / 纯硬切但声明要过渡）退出码 1；`--selftest` 自检算法。规范见 `04b` §4
+- `scripts/shot_rhythm_scan.py`：**镜头节奏静态门禁（v1.13.1）**——阶段 4 不用等渲染，扫 `src/scenes/Scenes.tsx` 的 `fx(...)` / 手写对象；`--scenes` 按句末标点还原语义句（**只给 WARN 补上下文**），`--timeline` 算页长与 `cuts_per_min`，`--shots` 接显式镜头表；`--check` 命中 HARD（正片短页簇 / 相邻转场重复 / 种类不足 / 全片单一 / 纯硬切但声明要过渡）退出码 1；同句多屏、密度偏高只给 WARN；`--selftest` 自检算法。规范见 `04b` §4
 - `scripts/make_audio.py` / `align_real_voice.py` / `build_timeline.py`：AI 配音、真人录音逐字对轴、时间轴生成
 - `scripts/capture_douyin.js`：无头 Chrome + CDP 截获抖音媒体流（模式 A 用）
 - `assets/components/`：`Chrome.tsx`（章标/头像/字幕/帧号/进度条，**仅作 slots，不再全局常驻**）、`ShotEngine.tsx`（**v1.13** 强运镜 + `scene/light/chrome/asset` 透传 + 7 种转场 + `TransitionCover` + `transitionTone`，导出 `pickTransition()` / `validateShotRhythm()`）、`Opening.tech.tsx`（已验证横屏开场）、`Motion.primitives.tsx`（旧版原语）
