@@ -67,8 +67,8 @@ remotion-video-pipeline/
 ├── AGENTS.md                    唯一通用入口：Agent 先读这份
 ├── SKILL.md                     主流程：七阶段、两道门、四条铁律
 ├── README.md                    本说明
-├── references/                  各阶段详细规范（00~17 + 02b 口播稿去 AI 味门禁 + 04b 镜头节奏；15 量化门禁 / 16 场景构图 / 17 材质光照）
-├── scripts/                     环境体检、配音、对轴、时间轴生成、抖音流截获、visual_parity.py（11 项 + 2 细分覆盖率）、script_deai_scan.py（口播稿去 AI 味）、shot_rhythm_scan.py（镜头节奏）、asset_sourcing_scan.py（素材可追溯性与题材配额）
+├── references/                  各阶段详细规范（00~18 + 02b 口播稿去 AI 味门禁 + 04b 镜头节奏；15 量化门禁 / 16 场景构图 / 17 材质光照 / 18 渲染缓存）
+├── scripts/                     环境体检、配音、对轴、时间轴生成、抖音流截获、visual_parity.py（11 项 + 2 细分覆盖率）、script_deai_scan.py（口播稿去 AI 味）、shot_rhythm_scan.py（镜头节奏）、asset_sourcing_scan.py（素材可追溯性与题材配额）、render_cache.py（帧缓存局部重渲）
 ├── motion-lib/                  Agent 通用动效库（49 个效果，可单独使用）
 │   ├── AGENTS.md                通用入口；INDEX.md 效果索引
 │   ├── MOTION-DIRECTOR.md / MOTION-TECHNIQUE.md / MY-MOTIONS.md
@@ -92,7 +92,9 @@ remotion-video-pipeline/
 
 ## 版本
 
-当前版本：**v1.14.0**（v1.11 质感能力 + 渲染性能修复 + 空屏/翻牌可读性修复 + 口播稿去 AI 味门禁 + 转场多样化与短闪屏门禁 + 素材三通道按对象分流与可追溯性门禁）。
+当前版本：**v1.15.0**（v1.11 质感能力 + 渲染性能修复 + 空屏/翻牌可读性修复 + 口播稿去 AI 味门禁 + 转场多样化与短闪屏门禁 + 素材三通道按对象分流与可追溯性门禁 + 帧缓存局部重渲）。
+
+v1.15 修的是「改一处要整片重渲」：用户连续追问后发现只是时间轴没动、画面内容变了也要等 26 分钟。新增 `references/18-render-cache.md` 与 `scripts/render_cache.py`——首次把全片渲成图片序列缓存，之后 `plan` 看影响范围、`patch --pages N` 只重渲改动页与前后各 15 帧转场覆盖、`pack` 从序列手动混流音轨封装。**只动画面不改时间轴**时改 1 页从约 26 分钟降到约 4 分钟；中间增删页/改时长/换录音导致帧号位移时禁用缓存，且局部改完仍要全片跑量化门禁，无豁免。G1/G2、只打断两次、默认横屏、四条铁律全部不变，**不新增确认门**。
 
 v1.14 修的是「素材能力写了却没用过」：用户指出「skill 不是可以联网搜素材吗，怎么感觉没用过」。诊断：v1.11 把 AI 生成写成全局第一通道，检索降级兜底；`scripts/` 里没有任何检索脚本，清单 `source` 无 URL / 提示词也无人校验；`asset_coverage` 只读 `covered_shots` 两个数，两支实测片子的覆盖率全靠本地渲染的画风预览与官方 logo CDN 直取撑起，一次图库检索都没走过。落地：`12-asset-sourcing.md` 重写为按对象分流的决策树（具体物件→联网检索 / 虚构氛围→AI 生成 / 精确可控→代码），新增素材策略、`asset_role`、`source_kind`、Openverse API + curl 可复制模板；新增 `scripts/asset_sourcing_scan.py` 校验可追溯性（HARD）与题材配额（WARN）；`visual_parity.py` 拆出 `external_asset_coverage`（下限 0.05）与 `rendered_preview_coverage`（只报告），旧清单缺细分字段时判定完全向后兼容。**不是每片必搜**：纯抽象题材写 C 档理由即可，配额是 WARN。**G1/G2、只打断两次、默认横屏、四条铁律、阶段 6 原有 11 项判定全部不变，不新增确认门**。
 

@@ -71,9 +71,9 @@ ffprobe -show_entries format=duration -show_entries stream=codec_type,width,heig
 | 删连续几句 | 剪音轨（句末剪断+垫静音）→ timeline 删行、改章节 endFrame、durationInFrames → 镜头表 `from` 前移 → 删对应画面里的文案 | **重走 G2** → 仅渲染 |
 | 用户重录配音 | 替换 `source/` 录音 | 路线 B 全流程 → **重走 G2** → 渲染 |
 | 换 AI 音色 / 语速 | `--voice` / `--rate` | `make_audio.py` 重跑 + timeline 重算 → **重走 G2** → 渲染 |
-| 换配色/字体 | `Chrome.tsx` 的 `C` / `FONT` + `Video.tsx` 全局背景色 | 仅渲染（音轨没变，不用重走 G2） |
+| 换配色/字体 | `Chrome.tsx` 的 `C` / `FONT` + `Video.tsx` 全局背景色 | 仅渲染（音轨没变，不用重走 G2）；**时间轴也没变，可用帧缓存只渲改动页**（`18-render-cache.md`） |
 | **节奏 / 运动 / 明暗 / 色彩不达标** | **先改 skill 对应层**（`04` 配额、`ShotEngine.camera`、`05` 光照层、`STYLE-DIRECTOR` 能量裁决），再回到工程重排镜头表 | 仅渲染 + 重跑 `--check`；音轨不变不用重走 G2 |
-| 调某页动画 | `Scenes.tsx` 该组件 | 仅渲染 |
+| 调某页动画 | `Scenes.tsx` 该组件 | 仅渲染；**时间轴没变，可用帧缓存只渲该页**（`18-render-cache.md`） |
 | **重做开头 15 秒** | 新建/改 `scenes/Opening.tsx`，`Scenes.tsx` 把 `HookScene` 指向它 | **仅渲染**（音轨/时间轴零改动）；按 `10-first-15s.md` §7 重验 |
 | 加/减章节 | scenes.json 章节与行 + 新 Scene 组件 + `SCENE_COMPONENTS` | 全链路（回到 G1） |
 

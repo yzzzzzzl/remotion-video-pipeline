@@ -17,6 +17,7 @@
 | **分屏密度按内容定 / 短闪屏 / 转场多样化（v1.13.1）** | `04b-shot-rhythm.md` + `scripts/shot_rhythm_scan.py` |
 | 视觉体系与画幅安全区 | `05-visual-system.md` |
 | 抽帧质检、渲染 | `06-qc-render.md` |
+| **改稿帧缓存：只重渲改动页（v1.15）** | `18-render-cache.md` + `scripts/render_cache.py` |
 | 环境依赖与版本红线 | `00-dependencies.md` |
 | Windows / 工具平台坑 | `07-gotchas.md` |
 | 开头 15 秒黄金窗口 | `10-first-15s.md` |
@@ -51,6 +52,7 @@
 - **写稿去 AI 味（自动门禁，v1.12）**：初稿写完按 `02b-script-deai.md` 逐句诊断、重写、双向核查，过完 §7 七条自检卡才许拆句落 `scenes.json`；有用户样稿/真人录音转写时先按 §1 提取声线，样稿优先于通用规则。**不打断用户，不新增确认门**。
 - **镜头节奏（铁律 11，自动门禁，v1.13.1）**：**分屏密度不设配额**——一行一页、一句一屏、多句一页、一句多页都合法，由内容、信息密度、参考片节奏与观感决定；用户明确「一行台词一页也不是硬性要求」。合屏只是「反馈闪」时的可选做法，页内只许元素增减 / 渐显，不许整页替换。配方卡写明 `RHYTHM_CUT` / `RHYTHM_FX` 档；`RHYTHM_FX` 档转场**相邻不重复、全片 ≥3 种、禁止全片单一**。阶段 4 镜头表出来就跑 `scripts/shot_rhythm_scan.py --check`（`--require-fx` 按档位），`validateShotRhythm()` 返回空数组才进渲染；门禁只卡连续短页、切点密度与转场单一，**不按台词行数定罪**。规范见 `04b-shot-rhythm.md`。**不打断用户，不新增确认门**。
 - **先定版再动画**：新页面先渲静帧看排版，不溢出再上动效，别直接全片渲染试错。
+- **改稿帧缓存（铁律 13，v1.15）**：只动画面内容、不改 `timeline.json` 的 `durationInFrames` 与任何 `lines[i].startFrame` 时，用 `scripts/render_cache.py init` 建帧序列缓存，之后 `plan` 看影响范围、`patch --pages N` 只重渲改动页（前后各扩 15 帧覆盖转场）并封装；1444 帧片子改 1 页从约 26min 降到约 4min。**中间增删页 / 改时长 / 换录音导致帧号位移时禁用缓存并删旧缓存**；局部改完仍要全片跑 `visual_parity.py --check`，无门禁豁免。规范见 `18-render-cache.md`。**不打断用户，不新增确认门**。
 - **成片对齐（铁律 9）**：镜头表每页标 `camera`、正片默认硬切（`RHYTHM_CUT` 档；用户要过渡时走 `RHYTHM_FX`，见 `04b` §3）、首屏 `noFadeIn`；渲染后跑 `visual_parity.py --check`，任一 FAIL 按 `15-parity-gate.md` §5 **回到 skill 对应层修**，禁止只在工程里手调单片。
 - **质感与构图（铁律 10，v1.11）**：整片 1 个画风 slug，但场景逐页轮换（每 20 格 ≥8 种、相邻不同）、单页 2~4s、每屏质感四件套 ≥3 项、每页一个明暗 preset、每页强运镜 + `zoom ≥1.25`；`Chrome` 五件套不得写在 `<Video>` 顶层，背景板型实拍允许铺满。规范见 `16` / `17`。
 - **素材三通道按对象分流（铁律 12，v1.14）**：撤销 v1.11「AI 生成全局第一通道」。**真实存在的具体物件→联网检索**（官方源 / Openverse，禁止生成伪造）、**虚构氛围/场景→AI 生成**、**精确可控的数字文字 UI→代码/本地渲染**；三者可叠加，文字与 logo 排列一律 Remotion 渲染。配方卡写 `asset_strategy`（题材 / 外部目标 / 理由），镜头表每页标 `asset_role`，清单每条标 `source_kind` + 可追溯 `source` / `license`（生成图附完整 `prompt`）。阶段 4↔5 跑 `scripts/asset_sourcing_scan.py --manifest analysis/素材清单.json --root remotion-project --check`，HARD 只管可追溯性、配额给 WARN；阶段 6 `external_asset_coverage` ≥0.05（本地渲染预览不能冒充外部素材）。规范见 `12` §0.1 / §3.4 / §9。**不打断用户，不新增确认门**。
@@ -64,6 +66,7 @@
 - `scripts/visual_parity.py`：**成片量化对齐门禁**——ffmpeg 标准库实现，建基线 / 两片对比 / `--check`（FAIL 退出码 1，并指出该改 skill 哪一层）
 - `scripts/shot_rhythm_scan.py`：**镜头节奏静态门禁（v1.13.1）**——阶段 4 不用等渲染，扫 `src/scenes/Scenes.tsx` 的 `fx(...)` / 手写对象；`--scenes` 按句末标点还原语义句（**只给 WARN 补上下文**），`--timeline` 算页长与 `cuts_per_min`，`--shots` 接显式镜头表；`--check` 命中 HARD（正片短页簇 / 相邻转场重复 / 种类不足 / 全片单一 / 纯硬切但声明要过渡）退出码 1；同句多屏、密度偏高只给 WARN；`--selftest` 自检算法。规范见 `04b` §4
 - `scripts/asset_sourcing_scan.py`：**素材可追溯性与题材配额门禁（v1.14）**——阶段 4↔5 读 `analysis/素材清单.json`；校验 `source_kind` / `source` / `license` / `file` / `prompt`（HARD 只管可追溯性）、统计 code / rendered / external 三类覆盖率、按 `topic_type` 给配额 WARN；`--root` 校验落地文件存在，`--check` 命中 HARD 退出码 1，`--selftest` 自检；旧清单只给迁移 WARN 不判死。规范见 `12` §0.1 / §3.3 / §9
+- `scripts/render_cache.py`：**帧缓存渲染器（v1.15）**——`init` 全片渲图片序列 / `plan` 只看改动页的影响范围与耗时估算 / `patch --pages` 只渲改动页+前后转场并覆盖帧 / `pack` 从序列+音轨封装 MP4；0-based 页号支持 `3-5` 范围；ffmpeg 手动混流 `voiceover.mp3`、帧号连续性检查、`--selftest`。规范见 `18-render-cache.md`
 - `scripts/make_audio.py` / `align_real_voice.py` / `build_timeline.py`：AI 配音、真人录音逐字对轴、时间轴生成
 - `scripts/capture_douyin.js`：无头 Chrome + CDP 截获抖音媒体流（模式 A 用）
 - `assets/components/`：`Chrome.tsx`（章标/头像/字幕/帧号/进度条，**仅作 slots，不再全局常驻**）、`ShotEngine.tsx`（**v1.13** 强运镜 + `scene/light/chrome/asset` 透传 + 7 种转场 + `TransitionCover` + `transitionTone`，导出 `pickTransition()` / `validateShotRhythm()`）、`Opening.tech.tsx`（已验证横屏开场）、`Motion.primitives.tsx`（旧版原语）
