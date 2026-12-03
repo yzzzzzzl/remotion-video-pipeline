@@ -8,6 +8,12 @@ v1.11 在原有 6 项亮度/色度/节奏指标之外，新增 4 项「质感与
 旧指标量不出「每屏构图一样」「全片平涂」「没有明暗段落」「零图像资产」，
 导致一支合规但「平、静、白」的片子也能 PASS。指标口径见 references/15-parity-gate.md。
 
+v1.14 再把 asset_coverage 拆细：external_asset_coverage（外部素材页，下限 0.05）
+与 rendered_preview_coverage（本地渲染预览页，只报告）。旧指标把本地渲染示例图
+也算作非代码元素，一支片子可以覆盖率 47.6% 却一次联网检索 / AI 生成都没走过。
+两个新指标只在清单提供 external_shots / rendered_shots 时参与判定，
+旧清单的 11 项判定完全不变。口径见 references/12-asset-sourcing.md §0.1。
+
 用途：
   # 1) 阶段 1：拆完参考片，把量化基线写进工程
   python scripts/visual_parity.py --reference source/reference.mp4 \
@@ -39,7 +45,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 SCENE_THRESHOLD = 0.20
 STRONG_THRESHOLD = 0.40
 STATIC_MOTION = 3.0          # 1fps 帧间平均亮度差低于此值算「没动」
@@ -64,7 +70,10 @@ DEFAULT_FLOOR = {
     "texture": 1.0,           # 高频差分能量均值 ×100
     "dark_ratio": 0.15,       # 深场帧占比下限
     "lum_switches": 4.0,      # 亮/暗段落切换次数下限
-    "asset_coverage": 0.30,   # 有素材清单时才判定
+    "asset_coverage": 0.30,   # 有素材清单时才判定（含本地渲染预览）
+    # --- v1.14：细分覆盖率。清单没给 external_shots 时 out 里没有这两项，
+    #     check() 会跳过，旧片子的 11 项判定完全不变。
+    "external_asset_coverage": 0.05,  # 至少 1 页有真正外部获取的素材
 }
 
 # 有参考片时，成片至少达到基线的一定比例（不要求 1:1 复刻，那是搬运）
@@ -113,8 +122,11 @@ REMEDY = {
     "lum_switches": ("明暗切换：有深有浅但没交替，仍是两个大色块",
                      "16-scene-composition.md §2；相邻两页 scene 与 light 都要换"),
     "asset_coverage": ("画面内容：全程文字 + 标签 + 细线，无图像资产",
-                       "references/12-asset-sourcing.md §0 两类素材 + §3.0 AI 生成通道；"
-                       "满屏实拍背景板合法，不许因检索不到就退回纯代码"),
+                       "references/12-asset-sourcing.md §0 两类素材 + §3.4 决策树；"
+                       "满屏实拍背景板合法，不许因检索不到就悄悄退回纯代码"),
+    "external_asset_coverage": ("画面内容：覆盖率全靠本地渲染预览，一次外部素材都没找过",
+                       "references/12-asset-sourcing.md §0.1 三类覆盖率 + §3.4 决策树；"
+                       "真实物件走联网检索、虚构氛围走 AI 生成，按题材在清单写 external_shots"),
 }
 
 
@@ -274,6 +286,33 @@ def read_asset_coverage(path: Path) -> float | None:
     return round(min(1.0, float(n) / float(total)), 3)
 
 
+def read_asset_breakdown(path: Path) -> dict:
+    """v1.14：从清单读三类细分覆盖率。
+
+    只认显式字段 external_shots / rendered_shots；旧清单缺字段时返回空 dict，
+    两个新指标不写进 measured_out，check() 会自动跳过（11 项判定完全不变）。
+    """
+    d = json.loads(path.read_text(encoding="utf-8"))
+    total = d.get("total_shots") or d.get("total_pages") or 0
+    if not total:
+        return {}
+
+    def ratio(key: str) -> float | None:
+        v = d.get(key)
+        if v is None:
+            return None
+        n = len(v) if isinstance(v, list) else float(v or 0)
+        return round(min(1.0, float(n) / float(total)), 3)
+
+    out: dict = {}
+    ext, ren = ratio("external_shots"), ratio("rendered_shots")
+    if ext is not None:
+        out["external_asset_coverage"] = ext
+    if ren is not None:
+        out["rendered_preview_coverage"] = ren
+    return out
+
+
 # -------------------------------------------------------------
 
 def analyze(ffmpeg: str, video: Path, tmp: Path) -> dict:
@@ -349,7 +388,8 @@ def compare(ref: dict, out: dict) -> list[dict]:
     rows = []
     for k in ("cuts_per_min", "motion", "chroma", "edge_ratio", "lum_std",
               "max_static_run", "lum_range", "composition", "texture",
-              "dark_ratio", "lum_switches", "scene_variety", "asset_coverage"):
+              "dark_ratio", "lum_switches", "scene_variety", "asset_coverage",
+              "external_asset_coverage", "rendered_preview_coverage"):
         a, b = ref.get(k, 0), out.get(k, 0)
         ratio = (b / a) if a else 0.0
         rows.append({"metric": k, "reference": a, "render": b,
@@ -431,12 +471,19 @@ def main() -> int:
         if args.render:
             measured_out = analyze(ffmpeg, Path(args.render), tmp)
             if args.assets:
-                cov = read_asset_coverage(Path(args.assets))
+                ap_path = Path(args.assets)
+                cov = read_asset_coverage(ap_path)
                 if cov is not None:
                     measured_out["asset_coverage"] = cov
                 else:
                     print("[warn] 素材清单缺 total_shots / covered_shots，"
                           "asset_coverage 本次不参与判定")
+                breakdown = read_asset_breakdown(ap_path)
+                if breakdown:
+                    measured_out.update(breakdown)
+                else:
+                    print("[warn] 清单缺 external_shots / rendered_shots，"
+                          "v1.14 细分覆盖率本次不参与判定（旧清单向后兼容）")
             report["render"] = measured_out
 
     if ref and "render" in report:

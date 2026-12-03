@@ -25,7 +25,7 @@
 - **镜头节奏门禁（v1.13.1）**：分屏数量由内容、信息密度、参考片节奏与观感决定，**一行一页与一句一屏都不是硬性要求**；合屏只是「反馈闪」时的可选做法。门禁只卡短页簇、切点密度与用户明确禁止的全片单一转场；用户要求「不要硬切」时走 `RHYTHM_FX` 档，转场相邻不重复、全片 ≥3 种。`ShotEngine` 提供 7 种转场与 `pickTransition()` / `validateShotRhythm()`，阶段 4 跑 `scripts/shot_rhythm_scan.py --check` 不用等渲染。规范见 `references/04b-shot-rhythm.md`。
 - **音画对轴**：原创口播稿 → 拆句 → AI 配音或真人录音 → 逐字时间戳对齐 → `timeline.json`。
 - **不无聊的画面**：开头 15 秒帧级快切，正片观点页 ↔ 解释页交替，每页只放关键词。
-- **外部素材规范**：代码画不出的真实物件/场景允许检索可商用素材，含版权判定、统一画风与落地引用规则。
+- **素材三通道按对象分流（v1.14）**：真实存在的具体物件→联网检索（含 Openverse API / curl 模板）、虚构氛围/场景→AI 生成、精确可控的数字文字 UI→代码/本地渲染；三者可叠加，文字一律由 Remotion 渲染。阶段 4↔5 新增 `scripts/asset_sourcing_scan.py` 校验可追溯性与题材配额，成片门禁拆出 `external_asset_coverage`，本地渲染预览不再能冒充外部素材。规范见 `references/12-asset-sourcing.md`。
 - **讲解型动效库**：21 个语义动作模式 + 可复用 Remotion 组件原语，做到「讲到什么就演什么」。
 - **Agent 通用动效库 `motion-lib/`**：49 个效果卡（中英文触发词可查）+ 一份自包含 `MotionKit.tsx`，Claude Code / Cursor / Gemini CLI / GitHub Copilot / WorkBuddy 都能直接用，也能脱离本流水线单独用。
 - **60 种整片画风 `style-lib/`**：12 类各 5 个，从深色科技发布到中国水墨、黑板粉笔、工程蓝图、像素 RPG；`StyleStage` 一个组件换皮，色板/字体/底板/材质全跟着变。与 49 个动效正交组合，一支片选 1 个画风 + 每章 1 个主动作。另附 A/B/C 可读性与色彩能量评级，防止「字看不清 / 整片偏灰」。
@@ -35,8 +35,8 @@
 - **`DepthKit` 3D 效果（v1.11）**：漂浮 3D 屏幕卡片与斜向卡片墙、粒子柱状图、机械翻牌、3D 挤出立体字、碎片化炸开、透视网格，纯 CSS 3D、零新增依赖、确定性无随机数。
 - **`SceneKit` 十种构图（v1.11）**：满屏实拍 / 居中立体字 / 三卡横排 / 斜向卡片墙 / 黑底终端 / 纯黑碎片墙 / 数字冲击 / 透视网格 / 画中画 / 极简收束；`makeSceneShots()` 一行生成镜头表，`SceneChrome` 按场景卸掉固定框。**画风统一 ≠ 构图统一**。
 - **镜头级强运镜（v1.11）**：`dolly-in` / `crash-zoom` / `orbit` / `whip` / `shatter-out` + `zoom`，替掉肉眼看不见的 1.0→1.06 缓推。
-- **图像资产双通道（v1.11）**：AI 生成优先（含提示词模板）＋可商用检索兜底；`fullbleed` / 画中画允许铺满实拍背景板，不再被「元素关」否决。
-- **门禁覆盖新维度（v1.11）**：`visual_parity.py` 追加 `composition` / `texture` / `dark_ratio` / `lum_switches` / `asset_coverage`，全片平涂再也混不过 `--check`。
+- **图像资产三通道按对象分流（v1.14）**：撤销 v1.11「AI 生成全局第一通道」——真实存在的具体物件走联网检索、虚构氛围/场景走 AI 生成、精确可控的数字文字 UI 走代码/本地渲染；三者可叠加，`fullbleed` / 画中画允许铺满实拍背景板。含提示词模板、Openverse API / curl 检索模板、素材策略与 `asset_role` 字段。
+- **门禁覆盖新维度（v1.11 + v1.14）**：`visual_parity.py` 追加 `composition` / `texture` / `dark_ratio` / `lum_switches` / `asset_coverage`，全片平涂再也混不过 `--check`；v1.14 再拆出 `external_asset_coverage`（下限 0.05）与 `rendered_preview_coverage`（只报告），本地渲染预览不再能冒充外部素材，`asset_sourcing_scan.py` 在阶段 4↔5 校验来源 URL / 授权 / AI 提示词。
 - **质检与渲染**：先静帧检查排版，再抽帧验动效，渲染后过量化和可读性门禁，最后交付 MP4。
 
 ## Agent 从哪里开始
@@ -56,7 +56,7 @@
 - **画幅**：默认 1920×1080 @30fps 横屏；用户明确要求抖音/小红书竖屏时才改 1080×1920（换算见 `references/10-first-15s.md` §10）
 - **时间基准**：字幕是唯一基准，所有时间点查 `timeline.json`，不估秒数
 - **主音轨**：`voiceover.mp3` 唯一，素材音效压 0.2~0.4
-- **阻塞门**：只有 G1 与 G2；素材检索随配方卡软交付，不是第三道门
+- **阻塞门**：只有 G1 与 G2；素材获取随配方卡软交付，`asset_sourcing_scan.py` 是自动检查，不是第三道门
 - **画风**：从 `style-lib/` 的 60 个里选 1 个写进配方卡，整片统一；用户未指定就按主题自动定，**不新增确认门**
 - **画面四条铁律**：元素进场而非整页、主画面只放关键词、动画绑台词锚点、静态画面挂运动
 
@@ -68,7 +68,7 @@ remotion-video-pipeline/
 ├── SKILL.md                     主流程：七阶段、两道门、四条铁律
 ├── README.md                    本说明
 ├── references/                  各阶段详细规范（00~17 + 02b 口播稿去 AI 味门禁 + 04b 镜头节奏；15 量化门禁 / 16 场景构图 / 17 材质光照）
-├── scripts/                     环境体检、配音、对轴、时间轴生成、抖音流截获、visual_parity.py（11 项指标）、script_deai_scan.py（口播稿去 AI 味扫描）、shot_rhythm_scan.py（镜头节奏门禁）
+├── scripts/                     环境体检、配音、对轴、时间轴生成、抖音流截获、visual_parity.py（11 项 + 2 细分覆盖率）、script_deai_scan.py（口播稿去 AI 味）、shot_rhythm_scan.py（镜头节奏）、asset_sourcing_scan.py（素材可追溯性与题材配额）
 ├── motion-lib/                  Agent 通用动效库（49 个效果，可单独使用）
 │   ├── AGENTS.md                通用入口；INDEX.md 效果索引
 │   ├── MOTION-DIRECTOR.md / MOTION-TECHNIQUE.md / MY-MOTIONS.md
@@ -92,7 +92,9 @@ remotion-video-pipeline/
 
 ## 版本
 
-当前版本：**v1.13.1**（v1.11 质感能力 + 渲染性能修复 + 空屏/翻牌可读性修复 + 口播稿去 AI 味门禁 + 转场多样化与短闪屏门禁；v1.13.1 撤销「一句一屏」硬配额，分屏密度不再设限）。
+当前版本：**v1.14.0**（v1.11 质感能力 + 渲染性能修复 + 空屏/翻牌可读性修复 + 口播稿去 AI 味门禁 + 转场多样化与短闪屏门禁 + 素材三通道按对象分流与可追溯性门禁）。
+
+v1.14 修的是「素材能力写了却没用过」：用户指出「skill 不是可以联网搜素材吗，怎么感觉没用过」。诊断：v1.11 把 AI 生成写成全局第一通道，检索降级兜底；`scripts/` 里没有任何检索脚本，清单 `source` 无 URL / 提示词也无人校验；`asset_coverage` 只读 `covered_shots` 两个数，两支实测片子的覆盖率全靠本地渲染的画风预览与官方 logo CDN 直取撑起，一次图库检索都没走过。落地：`12-asset-sourcing.md` 重写为按对象分流的决策树（具体物件→联网检索 / 虚构氛围→AI 生成 / 精确可控→代码），新增素材策略、`asset_role`、`source_kind`、Openverse API + curl 可复制模板；新增 `scripts/asset_sourcing_scan.py` 校验可追溯性（HARD）与题材配额（WARN）；`visual_parity.py` 拆出 `external_asset_coverage`（下限 0.05）与 `rendered_preview_coverage`（只报告），旧清单缺细分字段时判定完全向后兼容。**不是每片必搜**：纯抽象题材写 C 档理由即可，配额是 WARN。**G1/G2、只打断两次、默认横屏、四条铁律、阶段 6 原有 11 项判定全部不变，不新增确认门**。
 
 v1.13 修的是「一直闪」和「转场全片一个样」：稿子按行拆是为了音画对轴，那次镜头表照行数切出的页只有约 1.8 秒，每个切点再叠 15 帧帘幕；而 `cuts_per_min` 只有下限，这种短页闪烁一直混得过量化门禁。本次新增 `references/04b-shot-rhythm.md`（观感判据、可选合屏模式、两档转场裁决）与 `scripts/shot_rhythm_scan.py`（阶段 4 静态门禁），把 `ShotEngine` 的 7 种特效转场回灌进 skill 模板并补 `pickTransition()` / `validateShotRhythm()`。实测一支介绍片合并两处碎屏后切镜 26→23 次、量化门禁 11 项全 PASS、节奏门禁 PASS（5 种转场）。
 

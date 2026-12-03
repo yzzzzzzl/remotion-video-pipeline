@@ -22,7 +22,7 @@
 | 开头 15 秒黄金窗口 | `10-first-15s.md` |
 | 画面四条铁律的判据 | `08-screen-rules.md` |
 | G1 / G2 交互门协议 | `09-interaction-gates.md` |
-| 外部素材检索与版权 | `12-asset-sourcing.md` |
+| **素材三通道分流 / 可追溯性门禁（v1.14）** | `12-asset-sourcing.md` + `scripts/asset_sourcing_scan.py` |
 | 讲解型动效库（21 个模式） | `13-motion-library.md` |
 | **Agent 通用动效库（49 个效果 + 代码）** | `motion-lib/AGENTS.md` → `motion-lib/INDEX.md` → `motion-lib/core/README.md` |
 | **画风（60 选 1，整片统一）** | `style-lib/AGENTS.md` → `style-lib/styles/INDEX.md` → `style-lib/core/README.md` |
@@ -37,7 +37,7 @@
 - **画幅**：1920×1080 @30fps 横屏；用户明确要求抖音/小红书竖屏时才改 1080×1920，换算见 `10-first-15s.md` §10。
 - **产物**：`voiceover.mp3` + `timeline.json` + Remotion 工程 + MP4。
 - **画风**：先查 `style-lib/styles/QUALITY.md` 的 A/B/C 可读性（大字信息型只允许 A/B），再从 `style-lib/styles/INDEX.md` 的 64 个画风里选 **1 个 slug** 写进配方卡；用户未指定则按主题自动定，**不追问**。整片不换皮，开场与正片同画风。
-- **量化基线**：模式 A 阶段 1 必须跑 `scripts/visual_parity.py --reference … --out analysis/parity-baseline.json`；阶段 6 必须跑 `--check`（共 11 项指标，含构图 / 质感 / 深场占比 / 素材覆盖率），FAIL 不得交付（自动检查，**不是第三道用户确认门**）。
+- **量化基线**：模式 A 阶段 1 必须跑 `scripts/visual_parity.py --reference … --out analysis/parity-baseline.json`；阶段 6 必须跑 `--check`（共 11 项指标，含构图 / 质感 / 深场占比 / 素材覆盖率；清单提供细分字段时追加覆盖率判定），FAIL 不得交付（自动检查，**不是第三道用户确认门**）。
 - **场景与质感（v1.11）**：整片 1 个画风 slug，但**场景逐页轮换**（每 20 格 ≥8 种、相邻不同、主体占比 ≥60% 的页 ≥75%）；每页 1 个明暗 preset（≥3 种，`dark`/`black` 占 25~40%）；每屏质感四件套至少 3 项。规范见 `16` / `17`。
 - **时间基准**：字幕是唯一基准，所有时间点从 `timeline.json` 查，禁止估秒数。
 - **主音轨**：`voiceover.mp3` 唯一；素材音效压 0.2~0.4，不能盖过口播。
@@ -45,7 +45,7 @@
 ## 必须遵守（不可协商）
 
 - **只有两道阻塞门**：G1 交付口播稿并让用户选「自己录 / AI 配音」；G2 交付音轨试听并拿到明确确认。**G2 通过前不得生成任何画面或渲染 MP4**。沉默或「你看着办」不算通过。
-- **只打断两次**：画风、特效、切几页、时长、配色等规格用默认值兜底，不额外追问。素材检索随配方卡软交付，**不是第三道门**。
+- **只打断两次**：画风、特效、切几页、时长、配色等规格用默认值兜底，不额外追问。素材获取随配方卡软交付，**不是第三道门**；`asset_sourcing_scan.py` 是自动检查。
 - **画面四条铁律**：进场单位是元素不是整页；主画面只放关键词，完整句子只进字幕条；动画锚点绑台词行索引 `at(i)`；静态元素停留 >3s 必须挂运动。
 - **开头 15 秒**：≥6 个镜头页、单页 ≤2.5s、首屏 ≤1.5s、frame 0 就在动；特效确定性，禁用 `Math.random()`；HUD 只在开场、450 帧后必须消失。
 - **写稿去 AI 味（自动门禁，v1.12）**：初稿写完按 `02b-script-deai.md` 逐句诊断、重写、双向核查，过完 §7 七条自检卡才许拆句落 `scenes.json`；有用户样稿/真人录音转写时先按 §1 提取声线，样稿优先于通用规则。**不打断用户，不新增确认门**。
@@ -53,7 +53,7 @@
 - **先定版再动画**：新页面先渲静帧看排版，不溢出再上动效，别直接全片渲染试错。
 - **成片对齐（铁律 9）**：镜头表每页标 `camera`、正片默认硬切（`RHYTHM_CUT` 档；用户要过渡时走 `RHYTHM_FX`，见 `04b` §3）、首屏 `noFadeIn`；渲染后跑 `visual_parity.py --check`，任一 FAIL 按 `15-parity-gate.md` §5 **回到 skill 对应层修**，禁止只在工程里手调单片。
 - **质感与构图（铁律 10，v1.11）**：整片 1 个画风 slug，但场景逐页轮换（每 20 格 ≥8 种、相邻不同）、单页 2~4s、每屏质感四件套 ≥3 项、每页一个明暗 preset、每页强运镜 + `zoom ≥1.25`；`Chrome` 五件套不得写在 `<Video>` 顶层，背景板型实拍允许铺满。规范见 `16` / `17`。
-- **素材生成优先（v1.11）**：需要实拍氛围时先按 `12` §3.0 生成图，再检索可商用图库；**不许因为找不到就退回纯代码平涂**。参考片素材驱动时 ≥50% 页有非代码元素，开场至少 1 页实拍/生成图。
+- **素材三通道按对象分流（铁律 12，v1.14）**：撤销 v1.11「AI 生成全局第一通道」。**真实存在的具体物件→联网检索**（官方源 / Openverse，禁止生成伪造）、**虚构氛围/场景→AI 生成**、**精确可控的数字文字 UI→代码/本地渲染**；三者可叠加，文字与 logo 排列一律 Remotion 渲染。配方卡写 `asset_strategy`（题材 / 外部目标 / 理由），镜头表每页标 `asset_role`，清单每条标 `source_kind` + 可追溯 `source` / `license`（生成图附完整 `prompt`）。阶段 4↔5 跑 `scripts/asset_sourcing_scan.py --manifest analysis/素材清单.json --root remotion-project --check`，HARD 只管可追溯性、配额给 WARN；阶段 6 `external_asset_coverage` ≥0.05（本地渲染预览不能冒充外部素材）。规范见 `12` §0.1 / §3.4 / §9。**不打断用户，不新增确认门**。
 - **可读性硬门槛**：主标题实字、字号 ≥ `QUALITY.md` 的 `minTitlePx`；画中画示例图 ≥960×540，不放大 480×270 缩略图。
 - **两层正交**：`style-lib/` 管「整片长什么样」（色板/字体/底板），`motion-lib/` 管「元素怎么动」（触发词/`at(i)`）。一支片 1 个画风 + 每章 1 个主动作；取色用 `getStyle(slug).palette.accent` 传给动效组件，**不改 MotionKit 源码**。
 
@@ -63,6 +63,7 @@
 - `scripts/script_deai_scan.py`：**口播稿去 AI 味客观扫描**（v1.12）——`--script` 读纯文本稿 / `--scenes` 读 `scenes.json`，`--check` 时 10 项 HARD 任一命中退出码 1；另报数字锚点、英文专名、语气词密度。只查形式，语义层按 `02b` §3/§4 通读
 - `scripts/visual_parity.py`：**成片量化对齐门禁**——ffmpeg 标准库实现，建基线 / 两片对比 / `--check`（FAIL 退出码 1，并指出该改 skill 哪一层）
 - `scripts/shot_rhythm_scan.py`：**镜头节奏静态门禁（v1.13.1）**——阶段 4 不用等渲染，扫 `src/scenes/Scenes.tsx` 的 `fx(...)` / 手写对象；`--scenes` 按句末标点还原语义句（**只给 WARN 补上下文**），`--timeline` 算页长与 `cuts_per_min`，`--shots` 接显式镜头表；`--check` 命中 HARD（正片短页簇 / 相邻转场重复 / 种类不足 / 全片单一 / 纯硬切但声明要过渡）退出码 1；同句多屏、密度偏高只给 WARN；`--selftest` 自检算法。规范见 `04b` §4
+- `scripts/asset_sourcing_scan.py`：**素材可追溯性与题材配额门禁（v1.14）**——阶段 4↔5 读 `analysis/素材清单.json`；校验 `source_kind` / `source` / `license` / `file` / `prompt`（HARD 只管可追溯性）、统计 code / rendered / external 三类覆盖率、按 `topic_type` 给配额 WARN；`--root` 校验落地文件存在，`--check` 命中 HARD 退出码 1，`--selftest` 自检；旧清单只给迁移 WARN 不判死。规范见 `12` §0.1 / §3.3 / §9
 - `scripts/make_audio.py` / `align_real_voice.py` / `build_timeline.py`：AI 配音、真人录音逐字对轴、时间轴生成
 - `scripts/capture_douyin.js`：无头 Chrome + CDP 截获抖音媒体流（模式 A 用）
 - `assets/components/`：`Chrome.tsx`（章标/头像/字幕/帧号/进度条，**仅作 slots，不再全局常驻**）、`ShotEngine.tsx`（**v1.13** 强运镜 + `scene/light/chrome/asset` 透传 + 7 种转场 + `TransitionCover` + `transitionTone`，导出 `pickTransition()` / `validateShotRhythm()`）、`Opening.tech.tsx`（已验证横屏开场）、`Motion.primitives.tsx`（旧版原语）

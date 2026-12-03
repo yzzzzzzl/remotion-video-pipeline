@@ -1,7 +1,7 @@
 ---
 name: remotion-video-pipeline
-description: 用 Remotion 做「口播讲解型」动画短视频的完整流水线：参考视频拆解（或只给主题直接推导）→ 原创口播稿 → 配音与逐字对轴 → 观点页/解释页交替的分镜动画 → 渲染成片。支持无参考视频、只给主题开工。含开头 15 秒黄金窗口强制规范（帧级快切 + 确定性特效 + 64 种整片画风）、成片与参考片的量化对齐门禁（切点密度/运动量/明暗起伏/色彩能量）、镜头层动作与画风可读性评级、两道必须停顿的用户确认门（选配音方式、审听音频后才做成片）。当用户要做横屏（默认）/竖屏（按需覆盖）讲解视频、知识动画、参考某条视频复刻同款风格、把一篇文章或口播稿变成带字幕和动画的 MP4、或要修改已做好的 Remotion 口播视频（删句、换录音、调节奏、重做开场）时使用。支持 64 种画风与 49 个动效组件正交组合。v1.11 起补齐「实拍质感 + 3D 渲染 + 平面排版」混合能力：LightKit 光照/噪点/投影/景深、DepthKit 漂浮 3D 卡片/粒子柱图/机械翻牌/挤出立体字/碎片炸开、SceneKit 10 种逐页轮换构图、ShotEngine 镜头级强运镜，并把构图多样性与高频质感纳入成片量化门禁。v1.12 起口播稿写完强制过去 AI 味门禁（声线基准、逐句特征诊断、双向核查、确定性扫描脚本），专治工整排比、名词串与书面腔。v1.13.1 起分屏密度由内容与参考片决定（一行一页与一句一屏都不是硬性要求），转场必须多样化（相邻不重复、全片 ≥3 种），阶段 4 镜头节奏静态门禁只卡短闪屏结果与转场单一。
-version: 1.13.1
+description: 用 Remotion 做「口播讲解型」动画短视频的完整流水线：参考视频拆解（或只给主题直接推导）→ 原创口播稿 → 配音与逐字对轴 → 观点页/解释页交替的分镜动画 → 渲染成片。支持无参考视频、只给主题开工。含开头 15 秒黄金窗口强制规范（帧级快切 + 确定性特效 + 64 种整片画风）、成片与参考片的量化对齐门禁（切点密度/运动量/明暗起伏/色彩能量）、镜头层动作与画风可读性评级、两道必须停顿的用户确认门（选配音方式、审听音频后才做成片）。当用户要做横屏（默认）/竖屏（按需覆盖）讲解视频、知识动画、参考某条视频复刻同款风格、把一篇文章或口播稿变成带字幕和动画的 MP4、或要修改已做好的 Remotion 口播视频（删句、换录音、调节奏、重做开场）时使用。支持 64 种画风与 49 个动效组件正交组合。v1.11 起补齐「实拍质感 + 3D 渲染 + 平面排版」混合能力：LightKit 光照/噪点/投影/景深、DepthKit 漂浮 3D 卡片/粒子柱图/机械翻牌/挤出立体字/碎片炸开、SceneKit 10 种逐页轮换构图、ShotEngine 镜头级强运镜，并把构图多样性与高频质感纳入成片量化门禁。v1.12 起口播稿写完强制过去 AI 味门禁（声线基准、逐句特征诊断、双向核查、确定性扫描脚本），专治工整排比、名词串与书面腔。v1.13.1 起分屏密度由内容与参考片决定（一行一页与一句一屏都不是硬性要求），转场必须多样化（相邻不重复、全片 ≥3 种），阶段 4 镜头节奏静态门禁只卡短闪屏结果与转场单一。v1.14 起素材获取按对象分流（具体物件→联网检索 / 虚构氛围→AI 生成 / 精确可控→代码），阶段 4↔5 新增素材可追溯性门禁与三类覆盖率指标。
+version: 1.14.0
 ---
 
 # Remotion 口播讲解视频流水线
@@ -44,8 +44,8 @@ python scripts/check_env.py --mode whisper # G1 选了真人录音后复检
 | 🚪 **G1** | **交付口播稿 + 选配音方式** | **用户的一次选择：自己录 / AI 生成** | `references/09-interaction-gates.md` |
 | 3 | 配音与时间轴 | `public/voiceover.mp3`、`data/timeline.json` | `references/03-audio-timeline.md` |
 | 🚪 **G2** | **交付音轨试听 + 确认** | **用户明确确认（AI 配音强制）** | `references/09-interaction-gates.md` |
-| 4 | 分镜设计（最关键） | `makeSceneShots()` 镜头表（每页标 **`scene` / `camera` / `zoom` / `light` / `chrome` / `asset` / `transition`**）+ **分屏密度按内容定（不按行数配额）** + **转场多样化** + **镜头节奏门禁 `shot_rhythm_scan.py --check`** + 开场 6~7 种场景快切表 + 素材清单 + 画风 slug | `04` + **`04b-shot-rhythm.md`** + `10` + `16` + `15` §4 + `motion-lib/MOTION-DIRECTOR.md` |
-| 4↔5 | 素材获取（**生成优先**） | 素材清单 → **AI 生成 / 检索** → 统一画风 → 落 `public/assets/`；背景板型允许铺满 | `12` §0 两类素材 + **§3.0 生成通道** |
+| 4 | 分镜设计（最关键） | `makeSceneShots()` 镜头表（每页标 **`scene` / `camera` / `zoom` / `light` / `chrome` / `asset` / `transition` / `asset_role`**）+ **分屏密度按内容定（不按行数配额）** + **转场多样化** + **镜头节奏门禁 `shot_rhythm_scan.py --check`** + 开场 6~7 种场景快切表 + 素材清单 + 画风 slug | `04` + **`04b-shot-rhythm.md`** + `10` + `16` + `15` §4 + `motion-lib/MOTION-DIRECTOR.md` |
+| 4↔5 | 素材获取（**按对象分流**） | **素材策略**（题材/外部目标）+ 每页 `asset_role` → **§3.4 决策树**：具体物件→联网检索 / 虚构氛围→AI 生成 / 精确可控→代码 → 统一画风 → 落 `public/assets/`；**`asset_sourcing_scan.py --check`** 校验可追溯性与配额 | **`12` §0.1 / §3.4 / §9** |
 | 5 | 视觉体系搭建 | **`LightStage` 光照 + `DepthKit` 3D + `SceneFrame` 构图** + `StyleStage` 画风底板 + 动效 + 素材引用；**Chrome 五件套改为按场景显隐** | `05` + **`17-material-light.md`** + `16` + `10` + `13` + `14` |
 | 6 | 抽帧质检 + **量化对齐门禁** + 渲染 | 质检截图、**`visual_parity.py --check`（11 项指标）报告**、`validateSceneSequence()`、成片 MP4 | `06` + `15` §4 + `16` §7 + `17` §7 |
 | 7 | 改稿 | 删句/换录音/调节奏后的新成片 | `references/06-qc-render.md` §改稿 |
@@ -60,7 +60,7 @@ python scripts/check_env.py --mode whisper # G1 选了真人录音后复检
 >
 > **只打断两次**：G1 一次二选一（口播稿同时交付、改稿意见同轮吸收）、G2 一次试听确认。阶段 1 的配方卡只给用户看、不等回复；**画风从 `style-lib/styles/INDEX.md` 的 60 个里按主题自动选 1 个**、特效、切几页都自行决定，**不要额外追问**。模式 B 的画幅/时长/配色等规格一律用 `11` §1 的默认值兜底，不追问。其余细节不要反复追问。
 >
-> **素材检索不是第三道门**：阶段 4↔5 的素材清单随配方卡一起给用户看（软门），下载与替换自行决定，**不等回复、不追问**；判断该不该找素材见 `12` §0。
+> **素材获取不是第三道门**：阶段 4↔5 的素材策略与清单随配方卡一起给用户看（软门），通道选择与下载自行决定，**不等回复、不追问**；按 `12` §3.4 决策树分流（`asset_role`），跑完 `scripts/asset_sourcing_scan.py --check` 再进阶段 5。HARD 只管可追溯性，题材配额给 WARN，**不硬塞网图、不新增确认门**。
 
 **阶段 5 与阶段 6 之间必须过两遍静帧自检**：画面四条铁律的逐页自检卡（`references/08-screen-rules.md` 末尾）与**开头 15 秒专项自检**（`references/10-first-15s.md` §7），两项全绿再全片渲染。用了动效库的页追加三帧抽查（动作起点前 1 帧 / 后 2 帧 / 结果停稳帧，见 `13-motion-library.md` §6 / `motion-lib/MOTION-TECHNIQUE.md` §6）。用了画风库的片追加「整片只有一个 slug / 色板字体底板统一 / 可读性等级与最小字号 / 开场与正片不混搭」检查，见 `references/14-style-library.md` §6。
 
@@ -113,7 +113,7 @@ python scripts/check_env.py --mode whisper # G1 选了真人录音后复检
    - **每屏质感四件套 ≥3 项**：颗粒 / 投影 / 3D 高光 / 光照暗角，用 `LightStage` + `SoftShadow` + `Specular` + `Grain`（`17` §1）。
    - **每页一个明暗 preset**：全片 ≥3 种，`dark` / `black` 类占 25~40%，相邻页不重复（`17` §3）。
    - **每页强运镜**：`dolly-in` / `crash-zoom` / `orbit` / `whip` / `shatter-out` + `zoom ≥1.25`；只写 `push` 视为没写。
-   - **背景板型实拍允许铺满**：`12` §0 按两类素材判，AI 生成优先（§3.0），**找不到就生成，不许退回纯代码**。
+   - **背景板型实拍允许铺满**：`12` §0 按两类素材判；v1.14 起按 §3.4 决策树分流（具体物件→检索 / 虚构氛围→生成 / 精确可控→代码），**找不到就换通道，不许悄悄退回纯代码**。
    - **常驻框解绑**：`Chrome` 五件套作为 slots 交给 `SceneChrome` 按 `full`/`minimal`/`none` 显隐，`Background` 由 `LightStage` 接管；不再套 `sceneOpacity` 整页淡入。
    - 阶段 6 用 `visual_parity.py` 的 `composition` / `texture` / `dark_ratio` / `lum_switches` / `asset_coverage` 验收，FAIL 按 `15` §5 回到对应 skill 层。
 
@@ -153,7 +153,8 @@ cd <已有remotion工程> && cp -al node_modules <新工程路径>/node_modules
 | `references/10-first-15s.md` | **开头 15 秒黄金窗口规范**：五条硬指标、Hook 四拍、帧级快切、**开场装饰特效库**、主题→画风映射、竖屏换算（按需覆盖） |
 | `references/13-motion-library.md` | **讲解型动效库（正片语义动作）**：21 个动效模式（钩子/文字/过程/操作/数据/对比/收尾），每个含可复制提示词模板 + Remotion 实现 + 真人转译；含三期 40 条→模式映射。与 `10` 的装饰特效分工：`10` 管开场质感，`13` 管「讲到什么就演什么」 |
 | `references/11-topic-only.md` | **无参考视频 / 只给主题模式**：最小输入集与默认值、推导式配方卡、主题→章节骨架模板、与拆解模式的差异清单 |
-| `references/12-asset-sourcing.md` | **外部素材检索下载规范**：何时该找素材、素材清单、渠道优先级、版权判定、统一画风预处理、`public/assets/` + `staticFile()` 落地、素材覆盖率目标、四条铁律验收与反模式 |
+| `references/12-asset-sourcing.md` | **素材三通道按对象分流（v1.14，阶段 4↔5 强制门禁）**：§3.4 决策树（具体物件→联网检索 / 虚构氛围→AI 生成 / 精确可控→代码）、素材策略与 `asset_role` / `source_kind`、三类覆盖率口径、Openverse API + curl 检索模板、AI 生成提示词模板、版权判定、统一画风预处理、`staticFile()` 落地、四条铁律与反模式 |
+| `scripts/asset_sourcing_scan.py` | **素材可追溯性静态扫描（v1.14）**：校验清单每条 `source` URL / `license` / `file` / AI `prompt`，统计三类覆盖率，按 `topic_type` 给配额 WARN；`--root` 校验文件存在、`--check` 命中 HARD 退出码 1、`--selftest`；旧清单只给迁移 WARN 不判死 |
 | `references/15-parity-gate.md` | **画面量化对齐门禁**：差距→skill 缺陷映射表、指标口径与校准样本、阶段 1/4/6 三处落点、FAIL 后改 skill 哪一层（不是改单片） |
 | `style-lib/styles/QUALITY.md` | **60 画风可读性与色彩能量总表**：A/B/C 评级、对比度、最小标题字号、画中画示例图 ≥960×540、大字信息型片只允许 A/B |
 | `COMMUNITY-ADDITIONS.md` | 社区动效 / 画风移植说明：来源与 MIT 许可、18 动效 + 4 画风清单、未移植原因、维护方式 |
@@ -170,7 +171,7 @@ cd <已有remotion工程> && cp -al node_modules <新工程路径>/node_modules
 | `assets/components/SceneKit.tsx` | **构图与场景层（v1.11）**：10 种 `SCENE_RECIPES`、`SceneFrame`、`SceneChrome` + `SceneSlotsProvider`（拆掉固定框）、`makeSceneShots()` 镜头表工厂、`pickSceneSequence()` 确定性轮换、`validateSceneSequence()` 质检、`OPENING_SEQUENCE` |
 | `references/16-scene-composition.md` | **场景与构图规范（v1.11）**：画风统一 ≠ 构图统一、10 种场景配额、前 15s 6~7 种、每 20 格 ≥8 种、主体占比、常驻框解绑、落地代码与自检卡 |
 | `references/17-material-light.md` | **材质 / 光照 / 3D 规范（v1.11）**：每屏质感四件套 4 选 3、光照模型、7 种明暗 preset、3D 三件套契约、色彩能量、生成素材通道、抽帧验收 |
-| `scripts/visual_parity.py` | **成片量化验收脚本（v1.11，11 项指标）**：原有切点 / 运动 / 明暗 / 色彩 / 边缘 / 静止段，新增 `composition` / `texture` / `dark_ratio` / `lum_switches` / `asset_coverage`；支持 `--assets` 素材清单，FAIL 退出码 1 并指出该改 skill 哪一层 |
+| `scripts/visual_parity.py` | **成片量化验收脚本（v1.14，11 项 + 2 细分覆盖率）**：原有切点 / 运动 / 明暗 / 色彩 / 边缘 / 静止段，新增 `composition` / `texture` / `dark_ratio` / `lum_switches` / `asset_coverage`；v1.14 拆出 `external_asset_coverage`（下限 0.05）与 `rendered_preview_coverage`（只报告，清单缺细分字段时不参与判定）；支持 `--assets` / `--overrides`，FAIL 退出码 1 并指出该改 skill 哪一层 |
 | `assets/components/Opening.tech.tsx` | **已验证横屏科技风开场**：7 页帧级快切 + 常驻 HUD；换主题改文件头色板与页表即可，见 `10-first-15s.md` §10 |
 | `motion-lib/` | **Agent 通用动效库（49 个效果）**：`AGENTS.md` 通用入口、`INDEX.md` 按触发词检索、每个效果一张 `MOTION.md` + `motion.json` + `demo.tsx`，`core/MotionKit.tsx` 是唯一代码源；`MOTION-DIRECTOR.md` 选效果、`MOTION-TECHNIQUE.md` 实现与质检、`MY-MOTIONS.md` 自定义效果。脱离本流水线也能单独用 |
 | `style-lib/` | **Agent 通用画风库（64 个画风 / 12 类）**：`AGENTS.md` 通用入口、`styles/INDEX.md` 按主题与触发词选、每个画风一张 `STYLE.md` + `style.json` + `demo.tsx`，`core/StyleKit.tsx` 是唯一渲染代码源（12 种底板族，纯 CSS 确定性）；`STYLE-DIRECTOR.md` 选画风、`STYLE-TECHNIQUE.md` 实现与质检、`MY-STYLES.md` 自定义画风。与动效库正交，也能脱离流水线单独用 |
@@ -193,11 +194,13 @@ cd <已有remotion工程> && cp -al node_modules <新工程路径>/node_modules
 - [ ] **（v1.11 构图）** 镜头表由 `makeSceneShots()` 生成；`validateSceneSequence(seq, 8)` 返回空数组；每 20 格 ≥8 种场景、相邻两页 `scene` 与 `light` 都不同、主体占比 ≥60% 的页 ≥75%、单页 2~4s（`16` §2）
 - [ ] **（v1.11 质感）** 每屏质感四件套 ≥3 项；抽帧放大 200% 数得出颗粒 / 投影 / 高光 / 暗角至少 3 层（`17` §7）；`assets/media/noise.png` 已拷到工程 `public/assets/`，`Grain` 用贴图平铺而非 `feTurbulence`（v1.11.1，`17` §2/§8）
 - [ ] **（v1.11 明暗）** 全片 ≥3 种 `LIGHT_PRESETS`，`dark`/`black` 类占 25~40%，色板仍是整片 1 个 slug（`17` §3）
-- [ ] **（v1.11 资产）** 参考片素材驱动时 ≥50% 页有非代码元素、开场至少 1 页实拍/生成图；满屏实拍按 `12` §0「背景板型」放行；素材清单已导出 `analysis/素材清单.json` 供 `--assets` 使用
+- [ ] **（v1.14 素材策略）** 配方卡写了 `asset_strategy`（题材 / 外部目标 / 理由）、镜头表每页标 `asset_role`；按 `12` §3.4 决策树分流，真实物件不是生成伪造的
+- [ ] **（v1.14 可追溯性）** `python scripts/asset_sourcing_scan.py --manifest analysis/素材清单.json --root remotion-project --check` 无 HARD FAIL、WARN 已逐条裁决；`web` 类 `source` 是可打开 URL、`ai_generated` 类有完整 `prompt`、每条 `license` 非空
+- [ ] **（v1.11 资产）** 参考片素材驱动时 ≥50% 页有非代码元素、开场至少 1 页实拍/生成图；满屏实拍按 `12` §0「背景板型」放行；素材清单已导出 `analysis/素材清单.json` 供 `--assets` 使用（含 `external_shots` / `rendered_shots`）
 - [ ] **（v1.11 固定框）** `<Video>` 顶层没有全局渲染 `Background` / 章标 / 圆章 / 帧号 / 进度条，也没有 `sceneOpacity` 整页淡入；五件套走 `SceneSlotsProvider` 按 `chrome` 等级显隐
-- [ ] **`python scripts/visual_parity.py --render <成片> --baseline analysis/parity-baseline.json --check --assets analysis/素材清单.json` 11 项全 PASS**（含 `composition` / `texture` / `dark_ratio` / `lum_switches` / `asset_coverage`），报告落在 `analysis/qc/`
+- [ ] **`python scripts/visual_parity.py --render <成片> --baseline analysis/parity-baseline.json --check --assets analysis/素材清单.json` 11 项全 PASS**（含 `composition` / `texture` / `dark_ratio` / `lum_switches` / `asset_coverage`；清单提供细分字段时 `external_asset_coverage` ≥0.05），报告落在 `analysis/qc/`
 - [ ] **用了讲解型动效的页**：动作绑台词锚点（`at(i)`，非拍秒数）、一页一个主动作、抽帧过「发声前 5 帧未出现 / 后 2 帧正进场 / 结果停稳」三帧（`13-motion-library.md` §6 / `motion-lib/MOTION-TECHNIQUE.md` §6）
-- [ ] **若用了外部素材**：素材清单来源/授权/落地文件无空字段、授权可追溯；素材已统一画风、用 `staticFile()` 从 `public/assets/` 引用；逐页过 `12` §7 四条铁律（非整页/有运动/卡字幕帧/不叠大段文字），音效未盖过口播
+- [ ] **若用了外部素材**：清单来源/授权/落地文件无空字段、授权可追溯，且计入 `external_shots` 而非 `rendered_shots`；素材已统一画风、用 `staticFile()` 从 `public/assets/` 引用；逐页过 `12` §7 四条铁律（非整页/有运动/卡字幕帧/不叠大段文字），音效未盖过口播
 - [ ] 任一门禁 FAIL 已按 `15` §5 **回到对应 skill 层修复并重走阶段 4~6**，不是只在 `<workdir>` 里手调单片
 - [ ] `ffprobe` 时长 = `timeline.durationInFrames / fps`，音轨长度对齐（差 < 0.1s）
 - [ ] 抽检 ≥6 个切换点（每章起始 + 观点页点亮 + 解释页），字幕与语音逐句对得上
@@ -226,4 +229,5 @@ cd <已有remotion工程> && cp -al node_modules <新工程路径>/node_modules
 - v1.12.0：**补「写稿语言层」——口播稿去 AI 味强制门禁**。触发它的是用户反馈「skill 生成的口播稿 AI 味比较严重」。诊断：`02-script-and-lines.md` 与 `11-topic-only.md` 只规定了叙事骨架、Hook 四拍、并列章节、字数预算、拆句规则，**完全没有一条讲怎么把书面腔翻成嘴边活词**；模型按骨架填空必然产出工整排比、名词串、空泛升华和书面动宾。落地：新增 `references/02b-script-deai.md`（声线基准与样稿优先、信息守恒等三条硬约束、A/B/C 三组特征清单、诊断→重写→双向核查三步流、与并列结构/Hook/回扣结尾的六条冲突裁决、反面清单、拆句前七条自检卡、真实改写对照示例）；新增 `scripts/script_deai_scan.py`（标准库确定性扫描，10 项 HARD / 5 类 WARN、数字与英文专名守恒核对、`--check` 命中即退出码 1；实测一条 40 句成片稿改前 7/10、按规范改后 10/10 PASS）；`02` §2.1 加门禁块与声线先定、§2.2 加拆句前自检；`SKILL` 阶段 2 / 引用块 / 资源表与 `AGENTS.md` 同步挂上。方法主干取自用户本机已装的 `spoken-script-polish`（中文短视频口播专用），证据分级、硬约束、反面清单与口播文体专项取自 `tangwenwen-md/chinese-de-ai-writing`（GitHub），结构层特征与 Voice Calibration 取自 `blader/humanizer`（GitHub，MIT）；**全部内嵌进本 skill，不依赖用户本机是否装了外部 skill**。**G1/G2、只打断两次、默认横屏、画面四条铁律、量化门禁全部不变，不新增确认门**，这道门是文字层的自动检查。
 - v1.13.0：**把「节奏」从观感问题变成可验收的结构规则**。触发它的是一支 21 句介绍片的两句反馈：「这句话 1 屏就行不用分这么多屏，一直闪很影响观看」「转场的时候不要全部都用一种方式」。诊断：`scenes.json` 按行拆是为了逐句对轴，镜头表却照行数写了 3 个 / 2 个 `fx()` 页面，每个切点再叠 15 帧特效帘幕，约 1.8s 闪一次；而 `visual_parity.py` 的 `cuts_per_min` 只有下限（防一镜到底），碎屏闪烁一直是门禁盲区；`04` 的「一句台词允许配 2 页」「默认硬切」又给逐行切页提供了依据。落地：新增 `references/04b-shot-rhythm.md`（台词行 ≠ 镜头页、语义句判据与三类例外、可复制的合并模式、长页运镜约束、`RHYTHM_CUT`/`RHYTHM_FX` 两档裁决、7 种转场配额与适用场景、门禁判定表、FAIL 映射、自检卡、返工实测）；新增 `scripts/shot_rhythm_scan.py`（标准库静态扫描 `fx(...)` / 手写镜头对象，支持 `--scenes` 按句末标点还原语义句、`--timeline` 算页长、`--shots` 显式表，HARD/WARN 分级 + `--selftest`）；`assets/components/ShotEngine.tsx` 回灌工程里已实测的 7 种转场与 `TransitionCover`、新增可配 `transitionTone`，导出 `TRANSITION_KINDS` / `pickTransition()` 确定性轮换 / `validateShotRhythm()` 运行时自检；`04` 顶部加优先级最高的 v1.13 裁决、`08` 自检卡与反面坑、`15` §4 加阶段 4 静态门禁、`SKILL` / `AGENTS` / `README` 同步挂接。实测：v4 成片两处合并后切镜 26→23 次（32.5→28.75 次/分）、量化门禁 11 项全 PASS，新门禁 `--check --require-fx` PASS（16 个特效切点 / 5 种转场 / 无相邻重复）。**G1/G2、只打断两次、默认横屏、画面四条铁律、阶段 6 量化门禁全部不变，不新增确认门**；这道门是阶段 4 的自动检查，不用等渲染。
 - v1.13.1：**撤销「一句一屏」硬配额**。用户纠正「一行台词一页也不是硬性要求」——v1.13.0 把一次「这两句 1 屏就行」的返工泛化成了分屏配额，属于过度抽象。落地：`04b-shot-rhythm.md` 改为「分屏密度按内容定」，四种分屏方式（一行一页 / 一句一屏 / 多句一页 / 一句多页）全部合法，合屏降级为「反馈闪」时的可选解法；`shot_rhythm_scan.py` 把 `fragmented_sentence` 从 HARD 降为中性 WARN、`--scenes` 只给 WARN 补上下文，新增 `cuts_per_min` 软上限 WARN（`--max-cuts-per-min`）与 `total_duration_seconds()`；HARD 只保留短闪屏簇与转场类硬规则。`04` 顶部裁决、`08` 自检卡与反面坑、`15` §4、`SKILL` / `AGENTS` / `README` 同步改口径。**用户明确要求的「不要硬切」「转场不要全部一种」仍是硬规则，未放宽**；G1/G2、只打断两次、默认横屏、四条铁律、阶段 6 门禁全部不变。
+- v1.14.0：**让「联网搜素材」从文档能力变成可执行 + 可验收的能力**。触发它的是用户质疑「skill 不是可以联网搜素材吗，怎么感觉没用过」。诊断：v1.11 把 AI 生成写成全局第一通道、检索降级兜底；`scripts/` 8 个脚本无一负责检索下载，`12` §3.1 只写「用联网搜索」四个字；`asset_coverage` 只读 `covered_shots` 两个数，而 `12` §0 又把 ≥960×540 本地渲染示例图算作非代码元素——实测 `skill-promo` 覆盖率 0.476 全靠本地重渲的画风预览与官方 logo CDN 直取，`v111-update` 只用了一张 AI 生成的 showroom，两支都没走过 §3.1 渠道表里的任何图库。落地：`references/12-asset-sourcing.md` 重写为**按对象分流的决策树**（真实存在的具体物件→联网检索、虚构氛围/场景→AI 生成、精确可控→代码/本地渲染；三者可叠加，文字一律 Remotion 渲染），新增「素材策略」`asset_strategy`、镜头表 `asset_role`、清单 `source_kind`、三类覆盖率口径、Openverse API + curl 可复制模板与配比表；新增 `scripts/asset_sourcing_scan.py`（可追溯性 HARD：source URL / license / file / AI prompt；题材配额 WARN；旧清单只给迁移 WARN 不判死；`--selftest`）；`visual_parity.py` 升 1.2.0，拆出 `external_asset_coverage`（下限 0.05）与 `rendered_preview_coverage`（只报告），清单缺细分字段时 11 项判定完全不变；`15` §2/§6、`SKILL` / `AGENTS` / `README` 同步挂接。实测：两支旧清单 `--check` 均 PASS（分别 2 / 4 条迁移 WARN，`v111-update` 正确命中 `no_external_asset` + `rendered_only_coverage`），v4 成片量化门禁 11 项全 PASS。**不是每片必搜**：纯抽象题材写 C 档理由即可，配额是 WARN。G1/G2、只打断两次、默认横屏、四条铁律、阶段 6 原有判定全部不变，**不新增确认门**。
 - 官方 Remotion skill（项目脚手架与 API 速查）：`<skill 根目录同级>/remotion-skills/skills/remotion-create`
