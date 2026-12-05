@@ -84,7 +84,6 @@ $env:HF_ENDPOINT="https://hf-mirror.com"        # PowerShell
 | `yt-dlp` | 下载视频 | 对抖音基本失效（需 cookies），只在 B站/YouTube 等站点有用；抖音走 `scripts/capture_douyin.js` |
 | 无头 Chrome | 抓流、截图 | 用本机已装 Chrome 即可，不需要 puppeteer / playwright |
 | `libx264` 编码器 | H.264 输出 | gyan.dev 的 essentials build 已内置 |
-| **抖音开放 CLI `douyin-open-cli`**（v1.16） | 可选：R0 选题调研 / 对标逐字稿与评论 / 阶段 8 投稿 | 仅用户主动要求时装；缺失只报 WARN，不阻塞七阶段。`check_env.py --with-douyin` 只读体检；安装落点与命令见 `19-douyin-cli.md` §1 |
 
 ## 四、极简安装脚本（全新机器）
 
