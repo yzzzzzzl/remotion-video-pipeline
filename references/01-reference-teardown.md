@@ -6,6 +6,8 @@
 
 ## 1.1 拿到片子
 
+> **v1.16 补充**：抖音开放 CLI 能取官方逐字稿与评论，但**不能下载原片**。下载仍走本节的无头 Chrome + CDP 抓流；CLI 只在 §1.3 / §1.4 补文本与评论证据，规范见 `19-douyin-cli.md` §3。
+
 ### 抖音（`v.douyin.com` 短链 / `douyin.com/video/<id>`）
 
 `yt-dlp` 直接下会要求 cookies（`--cookies-from-browser` 也常失败）。可行路线是**无头 Chrome + CDP 截获媒体流**：
@@ -56,6 +58,15 @@ python scripts/visual_parity.py --reference source/reference.mp4 \
 
 ## 1.3 转写拿结构
 
+**优先走官方逐字稿（v1.16）**：拿到视频 ID 后先试：
+
+```bash
+python scripts/douyin_cli.py transcript --video-id <视频ID> --out analysis/对标拆解/<视频ID>-逐字稿.txt
+python scripts/douyin_cli.py comments --video-id <视频ID> --page-size 20
+```
+
+`video text` 返回平台侧存的逐字稿，专名与标点比通用语音识别稳，**能替代下面的 Whisper 转写**；评论按点赞排序后写进配方卡「评论洞察」，只提炼痛点，不照搬原话。CLI 拿不到逐字稿、或非抖音片源时，回退下面的音频转写路线并在配方卡标注来源。
+
 音频抽出来转写（`AudioTranscribe`，或本地 `faster-whisper`）：
 
 ```bash
@@ -91,6 +102,12 @@ ffmpeg -y -i original.mp4 -vn -ac 1 -ar 16000 -b:a 64k audio.mp3
 |---|---|---|---|
 | 开场 Hook | 0:00-0:30 | 否定误区 | ... |
 
+## 评论洞察 / 选题依据（v1.16，用 CLI 时填）
+- 文本来源：官方逐字稿 / Whisper 回退（写清楚）
+- 视频 ID 与公开互动：赞 __ / 评 __ / 藏 __ / 转 __（**不写播放量与完播率**）
+- 评论区高频追问：__（只提炼痛点，不照搬原话）
+- 对标拆解文件：`analysis/对标拆解/<视频ID>-拆解.md`
+
 ## 节奏
 - 单页最长停留：__ 秒
 - 开场 15 秒：切点数 __ / 首屏 Hook 类型 __ / 常驻装饰层 __（见 `10-first-15s.md`）
@@ -114,4 +131,5 @@ ffmpeg -y -i original.mp4 -vn -ac 1 -ar 16000 -b:a 64k audio.mp3
 
 - 只拆**结构和方法**，台词必须原创重写（同题材、同结构、不同措辞与例子），不要逐句改写原文
 - 作者的个人梗/水印/片头片尾不要复用
+- **用 CLI 读到的数据只在本地工程里做分析**：不把 token、授权目录、评论原文批量外传；报告只写公开互动字段，不写播放量/完播率（见 `19-douyin-cli.md` §0/§6）
 - 拆完把配方卡交付给用户看（**软门**：只给看、不停机等回复，用户有异议再改）。整条流水线只有 G1 / G2 两道必须停顿的确认门，见 `09-interaction-gates.md`

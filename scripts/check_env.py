@@ -4,6 +4,7 @@
 用法:
     python scripts/check_env.py
     python scripts/check_env.py --remotion-dir "F:/AI相关/龙人/skill/remotion-codex-10s"
+    python scripts/check_env.py --with-douyin   # 可选：追加抖音 CLI 体检（WARN 不阻塞）
 
 退出码: 0 = 必需依赖齐全; 1 = 有缺失
 """
@@ -133,11 +134,39 @@ def check_remotion(remotion_dir):
     return False, "未找到可复用的 Remotion 工程（node_modules/remotion）", "指定 --remotion-dir，或先在目标工程 npm install remotion @remotion/cli"
 
 
+def check_douyin():
+    """可选模块体检：只读；缺失只给 WARN，不进必需项判定。"""
+    cli = os.environ.get("DOUYIN_OPEN_CLI") or shutil.which("douyin-open-cli")
+    if not cli:
+        for c in (r"F:\dev-env\bin\douyin-open-cli.exe", r"F:\dev-env\bin\douyin-open-cli",
+                  os.path.expandvars(r"%LOCALAPPDATA%\douyin-open-cli\bin\douyin-open-cli.exe"),
+                  os.path.expanduser("~/.local/bin/douyin-open-cli")):
+            if c and Path(c).exists():
+                cli = c
+                break
+    if not cli:
+        return False, "未找到 douyin-open-cli（可选模块，不阻塞七阶段）", \
+            "按 references/19-douyin-cli.md §1 安装；Windows 建议 -BinDir F:\\dev-env\\bin"
+    out, rc = run([cli, "--version"])
+    if rc != 0:
+        return False, f"douyin-open-cli 存在但 --version 失败：{(out or '').strip()[:120]}", \
+            "检查二进制是否完整，或重跑官方安装脚本"
+    ver = (out.strip().splitlines() or ["douyin-open-cli"])[0][:80]
+    auth, _ = run([cli, "auth", "status"])
+    compact = (auth or "").replace(" ", "").replace("\n", "")
+    if '"logged_in":true' in compact:
+        return True, f"{ver}；授权已登录（写入仍须用户确认 + --yes）", ""
+    return True, f"{ver}；未登录或状态未知（联网命令需先扫码）", \
+        "python scripts/douyin_cli.py login --begin"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--remotion-dir", default="", help="已有 Remotion 工程路径（复用其 node_modules）")
     ap.add_argument("--mode", choices=["tts", "whisper", "both"], default="both",
                     help="G1 之前用 both 全查；G1 用户选完配音方式后，用 tts / whisper 复检对应路线")
+    ap.add_argument("--with-douyin", action="store_true",
+                    help="可选：追加抖音 CLI 与授权状态检查（缺失只报 WARN，不影响必需项判定）")
     args = ap.parse_args()
 
     rows = []          # (ok, text, fix)
@@ -164,6 +193,14 @@ def main():
         print(f"{OK if ok else BAD} {text}")
         if not ok and fix:
             fixes.append(fix)
+
+    if args.with_douyin:
+        print("-" * 78)
+        print("抖音 CLI（v1.16 可选模块，缺失不影响七阶段）")
+        ck_ok, ck_text, ck_fix = check_douyin()
+        print(f"{OK if ck_ok else WARN} {ck_text}")
+        if ck_fix:
+            print(f"      修复：{ck_fix}")
 
     hard_fail = [r for r in rows if not r[0]]
     print("-" * 78)

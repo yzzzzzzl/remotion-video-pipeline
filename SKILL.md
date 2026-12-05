@@ -1,7 +1,7 @@
 ---
 name: remotion-video-pipeline
-description: 用 Remotion 做「口播讲解型」动画短视频的完整流水线：参考视频拆解（或只给主题直接推导）→ 原创口播稿 → 配音与逐字对轴 → 观点页/解释页交替的分镜动画 → 渲染成片。支持无参考视频、只给主题开工。含开头 15 秒黄金窗口强制规范（帧级快切 + 确定性特效 + 64 种整片画风）、成片与参考片的量化对齐门禁（切点密度/运动量/明暗起伏/色彩能量）、镜头层动作与画风可读性评级、两道必须停顿的用户确认门（选配音方式、审听音频后才做成片）。当用户要做横屏（默认）/竖屏（按需覆盖）讲解视频、知识动画、参考某条视频复刻同款风格、把一篇文章或口播稿变成带字幕和动画的 MP4、或要修改已做好的 Remotion 口播视频（删句、换录音、调节奏、重做开场）时使用。支持 64 种画风与 49 个动效组件正交组合。v1.11 起补齐「实拍质感 + 3D 渲染 + 平面排版」混合能力：LightKit 光照/噪点/投影/景深、DepthKit 漂浮 3D 卡片/粒子柱图/机械翻牌/挤出立体字/碎片炸开、SceneKit 10 种逐页轮换构图、ShotEngine 镜头级强运镜，并把构图多样性与高频质感纳入成片量化门禁。v1.12 起口播稿写完强制过去 AI 味门禁（声线基准、逐句特征诊断、双向核查、确定性扫描脚本），专治工整排比、名词串与书面腔。v1.13.1 起分屏密度由内容与参考片决定（一行一页与一句一屏都不是硬性要求），转场必须多样化（相邻不重复、全片 ≥3 种），阶段 4 镜头节奏静态门禁只卡短闪屏结果与转场单一。v1.14 起素材获取按对象分流（具体物件→联网检索 / 虚构氛围→AI 生成 / 精确可控→代码），阶段 4↔5 新增素材可追溯性门禁与三类覆盖率指标。v1.15 起阶段 6 改稿支持帧序列缓存：只动画面不改时间轴时只重渲改动页与前后转场帧，从图片序列重新封装成片并手动混流音轨，改 1 页从约 26 分钟降到约 4 分钟。
-version: 1.15.0
+description: 用 Remotion 做「口播讲解型」动画短视频的完整流水线：参考视频拆解（或只给主题直接推导）→ 原创口播稿 → 配音与逐字对轴 → 观点页/解释页交替的分镜动画 → 渲染成片。支持无参考视频、只给主题开工。含开头 15 秒黄金窗口强制规范（帧级快切 + 确定性特效 + 64 种整片画风）、成片与参考片的量化对齐门禁（切点密度/运动量/明暗起伏/色彩能量）、镜头层动作与画风可读性评级、两道必须停顿的用户确认门（选配音方式、审听音频后才做成片）。当用户要做横屏（默认）/竖屏（按需覆盖）讲解视频、知识动画、参考某条视频复刻同款风格、把一篇文章或口播稿变成带字幕和动画的 MP4、或要修改已做好的 Remotion 口播视频（删句、换录音、调节奏、重做开场）时使用。支持 64 种画风与 49 个动效组件正交组合。v1.11 起补齐「实拍质感 + 3D 渲染 + 平面排版」混合能力：LightKit 光照/噪点/投影/景深、DepthKit 漂浮 3D 卡片/粒子柱图/机械翻牌/挤出立体字/碎片炸开、SceneKit 10 种逐页轮换构图、ShotEngine 镜头级强运镜，并把构图多样性与高频质感纳入成片量化门禁。v1.12 起口播稿写完强制过去 AI 味门禁（声线基准、逐句特征诊断、双向核查、确定性扫描脚本），专治工整排比、名词串与书面腔。v1.13.1 起分屏密度由内容与参考片决定（一行一页与一句一屏都不是硬性要求），转场必须多样化（相邻不重复、全片 ≥3 种），阶段 4 镜头节奏静态门禁只卡短闪屏结果与转场单一。v1.14 起素材获取按对象分流（具体物件→联网检索 / 虚构氛围→AI 生成 / 精确可控→代码），阶段 4↔5 新增素材可追溯性门禁与三类覆盖率指标。v1.15 起阶段 6 改稿支持帧序列缓存：只动画面不改时间轴时只重渲改动页与前后转场帧，从图片序列重新封装成片并手动混流音轨，改 1 页从约 26 分钟降到约 4 分钟。v1.16 起接入抖音开放 CLI 作为两个可选模块：R0 选题调研（搜公开视频/逐字稿/评论，产出选题报告与对标拆解）与阶段 8 可选投稿（方案→dry-run→用户明确确认后才发布）；选题与拆解属于用户主动触发的任务级交互，投稿是独立任务，均不新增确认门，G1/G2 与七阶段保持不变。
+version: 1.16.0
 ---
 
 # Remotion 口播讲解视频流水线
@@ -18,6 +18,7 @@ version: 1.15.0
 python scripts/check_env.py            # 两种配音路线都查（G1 之前用这个）
 python scripts/check_env.py --mode tts # G1 选了 AI 配音后复检
 python scripts/check_env.py --mode whisper # G1 选了真人录音后复检
+python scripts/check_env.py --with-douyin   # 可选：只在要用选题/拆解/投稿时追加 CLI 体检
 ```
 
 脚本只读，逐项报 `[OK]/[MISS]`，末尾直接列出缺失项的安装命令。**必需项全绿再进阶段 1**，否则会卡在抽帧（模式 A）/ 配音环节。
@@ -31,13 +32,15 @@ python scripts/check_env.py --mode whisper # G1 选了真人录音后复检
 - ✅ **只给主题 / 文章 / 要点，没有参考视频**（走 `11-topic-only.md` 的推导模式）
 - ✅ 已有成片要改一句台词、换配音、调节奏、重做开场（改数据重跑，不重做工程）
 - ✅ **实拍质感 + 3D 渲染 + 平面排版的混合片**（v1.11）：生成/检索的实拍背景板 + `LightKit` 光照与质感 + `DepthKit` CSS 3D 效果 + `SceneKit` 10 种构图 + `ShotEngine` 镜头级强运镜
+- ✅ **可选：抖音选题调研 / 对标拆解 / 投稿**（v1.16）：用户主动要求时用官方 CLI 搜公开视频、取逐字稿与评论、生成选题报告；投稿只在明确确认后执行（见 `19-douyin-cli.md`）
 - ❌ 真人出镜剪辑、影视级长镜头调度、完整三维场景建模（WebGL / 三维工程）——这套仍是「图文 / 生成图 / CSS 3D / 界面 mockup 级别」的动画，不做真人表演与复杂三维物理
 - ❌ 纯搬运：参考视频只拆结构与风格，文案必须原创重写
 
-## 流水线：七阶段 + 两道确认门
+## 流水线：七阶段 + 两道确认门 + 两个可选模块
 
 | # | 阶段 | 关键产物 | 详情 |
 |---|---|---|---|
+| **R0（可选）** | 选题调研（仅用户主动要求时） | `analysis/选题报告-*.md` + `选题池-*.json`；选题确定后回模式 B | **`19-douyin-cli.md`** + `scripts/douyin_cli.py topics` |
 | 0 | 定规格 | 时长 / 画幅（默认 **1920×1080 横屏**）/ **1 个整片画风**（先查 `style-lib/styles/QUALITY.md` 的可读性等级，再从 `INDEX.md` 选，未指定按主题自动定，**不追问**）（**配音方式不在此定**） | 本文件 + `style-lib/STYLE-DIRECTOR.md` + `17-material-light.md` |
 | 1 | 配方卡（**双模式**） | 原片、抽帧、转写 + **配方卡**（风格+结构+节奏）+ **量化基线 `parity-baseline.json`** | A 拆解 `01` + `15` / **B 只给主题 `11`** |
 | 2 | 写口播稿 + **去 AI 味门禁** + 拆句 | `analysis/口播稿-V1.md`、`口播稿-纯文本.md`、`data/scenes.json` | `references/02-script-and-lines.md` + **`02b-script-deai.md`** |
@@ -49,8 +52,11 @@ python scripts/check_env.py --mode whisper # G1 选了真人录音后复检
 | 5 | 视觉体系搭建 | **`LightStage` 光照 + `DepthKit` 3D + `SceneFrame` 构图** + `StyleStage` 画风底板 + 动效 + 素材引用；**Chrome 五件套改为按场景显隐** | `05` + **`17-material-light.md`** + `16` + `10` + `13` + `14` |
 | 6 | 抽帧质检 + **量化对齐门禁** + 渲染 | 质检截图、**`visual_parity.py --check`（11 项指标）报告**、`validateSceneSequence()`、成片 MP4 | `06` + `15` §4 + `16` §7 + `17` §7 |
 | 7 | 改稿 | 删句/换录音/调节奏后的新成片；**只动画面不改时间轴时用帧缓存只重渲改动页（`render_cache.py patch`）** | `references/06-qc-render.md` §改稿 + **`18-render-cache.md`** |
+| **8（可选）** | 投稿（仅用户明确要求时） | `output/douyin-publish-plan.json` → `--dry-run` 预览 → 用户确认后 `--yes` 发布 → 回执 | **`19-douyin-cli.md`** + `scripts/douyin_cli.py plan/publish/verify` |
 
-> **阶段 1 先判断输入**：给了视频链接 / 本地原片 → **模式 A** 拆解（`01`）；**只给主题、文章、要点或素材名 → 模式 B 推导**（`11-topic-only.md`，跳过下载/抽帧/转写，用默认值直接生成同一张配方卡）。两条路汇合到配方卡后，阶段 2~7 **完全一致**。
+> **R0 / 阶段 8 都是用户主动触发的任务级模块，不是阻塞门**：R0 只在选择选题时交付报告并停下等用户回话；阶段 8 只在用户明确说「发布」后才走 `--yes`。**新增的交互不计入「只打断两次」**，G1 / G2 的判据和顺序完全不变；详见 `19-douyin-cli.md` §2.4 / §4.2 与 `09-interaction-gates.md`。
+>
+> **阶段 1 先判断输入**：给了视频链接 / 本地原片 → **模式 A** 拆解（`01`）；**只给主题、文章、要点或素材名 → 模式 B 推导**（`11-topic-only.md`，跳过下载/抽帧/转写，用默认值直接生成同一张配方卡）。有链接时可用 `douyin_cli.py teardown` 补官方逐字稿与评论，但**不能替代下载抽帧与量化门禁**。两条路汇合到配方卡后，阶段 2~7 **完全一致**。
 
 > **阶段 2 内部还有一道自动门禁**：初稿写完必须按 `references/02b-script-deai.md` 过去 AI 味（逐句诊断 → 重写 → 双向核查 → §7 七条自检卡），全绿才许拆句落 `scenes.json`。它只检查文字，**不打断用户、不新增确认门**；跳过它的稿子会是工整排比 + 名词串 + 空泛升华，念起来像说明书。
 >
@@ -75,6 +81,7 @@ python scripts/check_env.py --mode whisper # G1 选了真人录音后复检
 - **G1（阶段 2 后）**：口播稿与纯文本提词器稿交付给用户，用一次结构化二选一询问「自己拿着稿子录」还是「让 AI 直接生成」。只问一次，稿子要改也在同一轮说完。未选择前不生成任何音频。
 - **G2（阶段 3 后）**：AI 生成配音时，必须把 `voiceover.mp3` 呈现给用户试听并附逐句对照，得到明确确认后才进阶段 4。沉默、「你看着办」不算通过；用户不满意就改完重新交付试听。真人录音路线的拼接音轨同样建议过一遍。
 - **改稿**：只要音轨变了（换配音/重录/增删句），重走 G2；只动画面不用。
+- **R0 选题 / 阶段 8 投稿（v1.16，任务级交互）**：仅在用户主动要求时触发。R0 交付 Top 3 报告后等用户选一个；阶段 8 先出方案并 `--dry-run`，拿到明确「发布」才 `--yes`。**两者都不是 G1/G2 之外的第三道流水线门**，规则见 `references/19-douyin-cli.md`。
 
 详见 `references/09-interaction-gates.md`。这一门的优先级高于下面所有工程技巧：**门没过，不出成片。**
 
@@ -124,7 +131,9 @@ python scripts/check_env.py --mode whisper # G1 选了真人录音后复检
 ├── source/            原片、用户录音（模式 B 可为空）
 ├── frames/            参考片抽帧（模式 B 可为空）
 ├── analysis/          口播稿（版本化：V1、纯文本提词器、续录部分…）+ 配方卡.md
-├── output/            成片 MP4（文件名带版本后缀）
+│   ├── 选题报告-YYYYMMDD.md / 选题池-YYYYMMDD.json   （R0 按需，见 19）
+│   └── 对标拆解/<视频ID>-拆解.md + -原始结果.json      （CLI 增强按需，见 19）
+├── output/            成片 MP4（文件名带版本后缀）+ douyin-publish-plan.json / 回执（阶段 8 按需）
 └── remotion-project/
     ├── data/scenes.json      台词与章节定义（人工编辑）
     ├── data/timeline.json    帧级时间轴（脚本生成，勿手改）
@@ -150,6 +159,7 @@ cd <已有remotion工程> && cp -al node_modules <新工程路径>/node_modules
 | `references/04b-shot-rhythm.md` | **镜头节奏（v1.13.1，阶段 4 强制门禁）**：分屏密度不设配额（一行一页与一句一屏都合法）、四种分屏方式与「闪」的结果判据、可选合屏模式代码、长页运镜约束、`RHYTHM_CUT`/`RHYTHM_FX` 两档裁决、7 种转场配额与适用场景、门禁判定表、自检卡、返工实测数据 |
 | `scripts/shot_rhythm_scan.py` | **镜头节奏静态扫描（v1.13.1）**：直接扫 `fx(...)` / 手写镜头对象，支持 `--scenes`（语义句只给 WARN 补上下文）、`--timeline`（页长 + `cuts_per_min`）、`--shots` 显式表；HARD 只判短闪屏簇 / 相邻转场重复 / 种类不足 / 全片单一 / 纯硬切但声明要过渡，同句多屏与密度偏高为中性 WARN；`--check` 命中 HARD 即退出码 1；内建 `--selftest` |
 | `references/09-interaction-gates.md` | **G1/G2 交互门完整协议**：提问模板、确认判据、试听自检卡、反模式 |
+| `references/19-douyin-cli.md` | **抖音开放 CLI 可选模块（v1.16）**：F 盘安装与体检、R0 选题调研交互、CLI 增强对标拆解、阶段 8 投稿的 plan→dry-run→confirm→yes 流程、真实命令速查、能力边界与反模式；**不新增确认门** |
 | `references/10-first-15s.md` | **开头 15 秒黄金窗口规范**：五条硬指标、Hook 四拍、帧级快切、**开场装饰特效库**、主题→画风映射、竖屏换算（按需覆盖） |
 | `references/13-motion-library.md` | **讲解型动效库（正片语义动作）**：21 个动效模式（钩子/文字/过程/操作/数据/对比/收尾），每个含可复制提示词模板 + Remotion 实现 + 真人转译；含三期 40 条→模式映射。与 `10` 的装饰特效分工：`10` 管开场质感，`13` 管「讲到什么就演什么」 |
 | `references/11-topic-only.md` | **无参考视频 / 只给主题模式**：最小输入集与默认值、推导式配方卡、主题→章节骨架模板、与拆解模式的差异清单 |
@@ -159,7 +169,8 @@ cd <已有remotion工程> && cp -al node_modules <新工程路径>/node_modules
 | `style-lib/styles/QUALITY.md` | **60 画风可读性与色彩能量总表**：A/B/C 评级、对比度、最小标题字号、画中画示例图 ≥960×540、大字信息型片只允许 A/B |
 | `COMMUNITY-ADDITIONS.md` | 社区动效 / 画风移植说明：来源与 MIT 许可、18 动效 + 4 画风清单、未移植原因、维护方式 |
 | `scripts/check_env.py` | 环境体检：Node/ffmpeg/Chrome/Remotion/Python 包逐项检查，输出缺失项安装命令 |
-| `scripts/capture_douyin.js` | 无头 Chrome + CDP 截获抖音视频/音频流地址（yt-dlp 需要 cookie，通常拿不到） |
+| `scripts/capture_douyin.js` | 无头 Chrome + CDP 截获抖音视频/音频流地址（yt-dlp 需要 cookie，通常拿不到）；**只用于下载参考片，不做账号操作** |
+| `scripts/douyin_cli.py` | **抖音开放 CLI 薄封装（v1.16）**：`doctor/login`（只读/授权）、`search/topics`（选题池与选题报告）、`transcript/comments/teardown`（对标拆解）、`plan/publish/verify`（投稿方案→哈希确认→发布→核验）；发布必须 `--confirm <哈希> --yes`，`--dry-run` 只本地预演；`--selftest` 不依赖 CLI |
 | `scripts/make_audio.py` | edge-tts 逐句配音 → 测时长 → 拼接 → 生成时间轴 |
 | `scripts/align_real_voice.py` | 真人录音 → faster-whisper 逐字时间戳 → 与台词字级对齐 |
 | `scripts/build_timeline.py` | 合成音轨 + 生成 `timeline.json`（含分段录音拼接） |
@@ -204,6 +215,7 @@ cd <已有remotion工程> && cp -al node_modules <新工程路径>/node_modules
 - [ ] **用了讲解型动效的页**：动作绑台词锚点（`at(i)`，非拍秒数）、一页一个主动作、抽帧过「发声前 5 帧未出现 / 后 2 帧正进场 / 结果停稳」三帧（`13-motion-library.md` §6 / `motion-lib/MOTION-TECHNIQUE.md` §6）
 - [ ] **若用了外部素材**：清单来源/授权/落地文件无空字段、授权可追溯，且计入 `external_shots` 而非 `rendered_shots`；素材已统一画风、用 `staticFile()` 从 `public/assets/` 引用；逐页过 `12` §7 四条铁律（非整页/有运动/卡字幕帧/不叠大段文字），音效未盖过口播
 - [ ] 任一门禁 FAIL 已按 `15` §5 **回到对应 skill 层修复并重走阶段 4~6**，不是只在 `<workdir>` 里手调单片
+- [ ] **（v1.16 可选模块，仅启用时检查）** R0 选题报告标注了视频 ID 与公开互动证据、不写播放量；CLI 拆解的逐字稿来源已标注且台词原创重写；若投稿，`--dry-run` 与 `--confirm` 哈希均已核对、发布拿到用户明确指令并留回执（`19-douyin-cli.md`）
 - [ ] `ffprobe` 时长 = `timeline.durationInFrames / fps`，音轨长度对齐（差 < 0.1s）
 - [ ] 抽检 ≥6 个切换点（每章起始 + 观点页点亮 + 解释页），字幕与语音逐句对得上
 - [ ] 无文字溢出/重叠（默认横屏底部字幕区、顶部章节标签安全区；竖屏另按 `10` §10 换算后复核）
@@ -233,4 +245,5 @@ cd <已有remotion工程> && cp -al node_modules <新工程路径>/node_modules
 - v1.13.1：**撤销「一句一屏」硬配额**。用户纠正「一行台词一页也不是硬性要求」——v1.13.0 把一次「这两句 1 屏就行」的返工泛化成了分屏配额，属于过度抽象。落地：`04b-shot-rhythm.md` 改为「分屏密度按内容定」，四种分屏方式（一行一页 / 一句一屏 / 多句一页 / 一句多页）全部合法，合屏降级为「反馈闪」时的可选解法；`shot_rhythm_scan.py` 把 `fragmented_sentence` 从 HARD 降为中性 WARN、`--scenes` 只给 WARN 补上下文，新增 `cuts_per_min` 软上限 WARN（`--max-cuts-per-min`）与 `total_duration_seconds()`；HARD 只保留短闪屏簇与转场类硬规则。`04` 顶部裁决、`08` 自检卡与反面坑、`15` §4、`SKILL` / `AGENTS` / `README` 同步改口径。**用户明确要求的「不要硬切」「转场不要全部一种」仍是硬规则，未放宽**；G1/G2、只打断两次、默认横屏、四条铁律、阶段 6 门禁全部不变。
 - v1.15.0：**让「改一处不用重渲全片」**。触发它的是用户连续追问「为什么改一处要整个视频重做」「修改时只改修改的部分行不行」「不对门禁是不是就不用全片渲染」「加帧缓存能省多少时间」。诊断：Remotion 没有内置增量渲染，MP4 是逐帧编码的成品码流；本工程的镜头表 `from` 是全局帧号，中间增删页会让后续帧号全体位移，这种改动躲不掉全渲；但「只改某页视觉内容、不动时间轴」时帧号不变，其余帧完全可复用，全片重渲纯属浪费。落地：新增 `references/18-render-cache.md`（三条适用线、init/plan/patch/pack 工作流、实测收益表、三个坑、与门禁/转场规范的关系）与 `scripts/render_cache.py`（`init` 全片渲序列 / `plan` 只看影响范围 / `patch` 只渲改动页并覆盖 / `pack` 从序列+音轨封装；0-based 页号支持 `3-5` 范围；按页区间前后各扩 15 帧覆盖 `TransitionCover`；ffmpeg 手动混流 `public/voiceover.mp3`、帧号连续性检查、`--selftest`）。实测两个 Remotion 行为并据此实现：`--image-format` 合法值是 `jpeg` 不是 `jpg`、`--sequence` 的 `[frame]` **不补零**（`frame-0.jpeg` 非 `frame-0000.jpeg`）；4 帧样本 pack 出 1920×1080 H.264+AAC 成片。**只动画面不改时间轴**的改 1 页省约 85%、片尾加页省约 87%，中间增删页/改口播无收益（须删旧缓存）；门禁不豁免，局部改完仍要全片跑 `visual_parity.py --check`。**G1/G2、只打断两次、默认横屏、画面四条铁律、阶段 6 门禁全部不变，不新增确认门**。
 - v1.14.0：**让「联网搜素材」从文档能力变成可执行 + 可验收的能力**。触发它的是用户质疑「skill 不是可以联网搜素材吗，怎么感觉没用过」。诊断：v1.11 把 AI 生成写成全局第一通道、检索降级兜底；`scripts/` 8 个脚本无一负责检索下载，`12` §3.1 只写「用联网搜索」四个字；`asset_coverage` 只读 `covered_shots` 两个数，而 `12` §0 又把 ≥960×540 本地渲染示例图算作非代码元素——实测 `skill-promo` 覆盖率 0.476 全靠本地重渲的画风预览与官方 logo CDN 直取，`v111-update` 只用了一张 AI 生成的 showroom，两支都没走过 §3.1 渠道表里的任何图库。落地：`references/12-asset-sourcing.md` 重写为**按对象分流的决策树**（真实存在的具体物件→联网检索、虚构氛围/场景→AI 生成、精确可控→代码/本地渲染；三者可叠加，文字一律 Remotion 渲染），新增「素材策略」`asset_strategy`、镜头表 `asset_role`、清单 `source_kind`、三类覆盖率口径、Openverse API + curl 可复制模板与配比表；新增 `scripts/asset_sourcing_scan.py`（可追溯性 HARD：source URL / license / file / AI prompt；题材配额 WARN；旧清单只给迁移 WARN 不判死；`--selftest`）；`visual_parity.py` 升 1.2.0，拆出 `external_asset_coverage`（下限 0.05）与 `rendered_preview_coverage`（只报告），清单缺细分字段时 11 项判定完全不变；`15` §2/§6、`SKILL` / `AGENTS` / `README` 同步挂接。实测：两支旧清单 `--check` 均 PASS（分别 2 / 4 条迁移 WARN，`v111-update` 正确命中 `no_external_asset` + `rendered_only_coverage`），v4 成片量化门禁 11 项全 PASS。**不是每片必搜**：纯抽象题材写 C 档理由即可，配额是 WARN。G1/G2、只打断两次、默认横屏、四条铁律、阶段 6 原有判定全部不变，**不新增确认门**。
+- v1.16.0：**把抖音开放 CLI 接成两个可选模块，而不是新流水线门**。触发于用户连续追问「抖音 cli 有什么用 / 能接入我的 skill 吗 / 对标拆解和选题呢 / 交互怎么做」。诊断：原 skill 的 `01-reference-teardown.md` §1.3 靠 Whisper 转写、`11-topic-only.md` 只能从用户给的主题硬推，既拿不到平台官方逐字稿与评论，也没有可复用的选题调研；投稿更完全不在流程里。落地：新增 `scripts/douyin_cli.py`（`doctor/login`、`search/topics`、`transcript/comments/teardown`、`plan/publish/verify`，发布需 `--confirm <哈希> --yes` 且 `--dry-run` 只预演，`--selftest` 不依赖 CLI）与 `references/19-douyin-cli.md`（F 盘安装、R0 选题交互、CLI 增强拆解、阶段 8 投稿、命令速查、能力边界与反模式）；`check_env.py` 加 `--with-douyin` 可选体检；`SKILL` / `AGENTS` / `01` / `11` / `09` 同步挂接。**关键裁决**：R0 与投稿是用户主动发起的任务级交互，不计入「只打断两次」；只有 G1 / G2 是流水线阻塞门。CLI 拿不到播放量/完播率，报告只能写公开互动表现；它也不下载原片、不看画面，抽帧与 `visual_parity.py` 门禁照跑。**七阶段、G1/G2、默认横屏、画面四条铁律、阶段 6 门禁全部不变。**
 - 官方 Remotion skill（项目脚手架与 API 速查）：`<skill 根目录同级>/remotion-skills/skills/remotion-create`

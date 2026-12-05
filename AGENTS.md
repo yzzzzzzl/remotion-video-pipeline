@@ -4,7 +4,7 @@
 
 ## 先读什么
 
-1. **`SKILL.md`** —— 主流程：七阶段、两道确认门、画面四条铁律、开头 15 秒规范。它顶部的 YAML 元数据供工具自动发现，Agent 读正文即可。
+1. **`SKILL.md`** —— 主流程：七阶段、两道确认门、两个可选模块（R0 选题调研 / 阶段 8 投稿）、画面四条铁律、开头 15 秒规范。它顶部的 YAML 元数据供工具自动发现，Agent 读正文即可。
 2. 按任务需要再读 `references/`：
 
 | 需要做什么 | 读哪份 |
@@ -23,6 +23,7 @@
 | 开头 15 秒黄金窗口 | `10-first-15s.md` |
 | 画面四条铁律的判据 | `08-screen-rules.md` |
 | G1 / G2 交互门协议 | `09-interaction-gates.md` |
+| **抖音选题调研 / 对标拆解 / 可选投稿（v1.16）** | `19-douyin-cli.md` + `scripts/douyin_cli.py`（仅用户主动要求时读） |
 | **素材三通道分流 / 可追溯性门禁（v1.14）** | `12-asset-sourcing.md` + `scripts/asset_sourcing_scan.py` |
 | 讲解型动效库（21 个模式） | `13-motion-library.md` |
 | **Agent 通用动效库（49 个效果 + 代码）** | `motion-lib/AGENTS.md` → `motion-lib/INDEX.md` → `motion-lib/core/README.md` |
@@ -53,6 +54,7 @@
 - **镜头节奏（铁律 11，自动门禁，v1.13.1）**：**分屏密度不设配额**——一行一页、一句一屏、多句一页、一句多页都合法，由内容、信息密度、参考片节奏与观感决定；用户明确「一行台词一页也不是硬性要求」。合屏只是「反馈闪」时的可选做法，页内只许元素增减 / 渐显，不许整页替换。配方卡写明 `RHYTHM_CUT` / `RHYTHM_FX` 档；`RHYTHM_FX` 档转场**相邻不重复、全片 ≥3 种、禁止全片单一**。阶段 4 镜头表出来就跑 `scripts/shot_rhythm_scan.py --check`（`--require-fx` 按档位），`validateShotRhythm()` 返回空数组才进渲染；门禁只卡连续短页、切点密度与转场单一，**不按台词行数定罪**。规范见 `04b-shot-rhythm.md`。**不打断用户，不新增确认门**。
 - **先定版再动画**：新页面先渲静帧看排版，不溢出再上动效，别直接全片渲染试错。
 - **改稿帧缓存（铁律 13，v1.15）**：只动画面内容、不改 `timeline.json` 的 `durationInFrames` 与任何 `lines[i].startFrame` 时，用 `scripts/render_cache.py init` 建帧序列缓存，之后 `plan` 看影响范围、`patch --pages N` 只重渲改动页（前后各扩 15 帧覆盖转场）并封装；1444 帧片子改 1 页从约 26min 降到约 4min。**中间增删页 / 改时长 / 换录音导致帧号位移时禁用缓存并删旧缓存**；局部改完仍要全片跑 `visual_parity.py --check`，无门禁豁免。规范见 `18-render-cache.md`。**不打断用户，不新增确认门**。
+- **抖音 CLI 可选模块（铁律 14，v1.16）**：R0 选题调研与阶段 8 投稿**只在用户主动要求时触发**，属于任务级交互，不算流水线门；流水线仍只有 G1 / G2 两次阻塞。CLI 能取公开逐字稿/评论/搜索结果，**拿不到播放量与完播率**，报告只写「公开互动表现」；它也不下载原片、不看画面，抽帧与 `visual_parity.py` 照跑。投稿必须 `plan` → `--dry-run` → 用户明确说发布 → `--confirm <哈希> --yes`，禁止自动串跑或静默发布。规范见 `19-douyin-cli.md`。
 - **成片对齐（铁律 9）**：镜头表每页标 `camera`、正片默认硬切（`RHYTHM_CUT` 档；用户要过渡时走 `RHYTHM_FX`，见 `04b` §3）、首屏 `noFadeIn`；渲染后跑 `visual_parity.py --check`，任一 FAIL 按 `15-parity-gate.md` §5 **回到 skill 对应层修**，禁止只在工程里手调单片。
 - **质感与构图（铁律 10，v1.11）**：整片 1 个画风 slug，但场景逐页轮换（每 20 格 ≥8 种、相邻不同）、单页 2~4s、每屏质感四件套 ≥3 项、每页一个明暗 preset、每页强运镜 + `zoom ≥1.25`；`Chrome` 五件套不得写在 `<Video>` 顶层，背景板型实拍允许铺满。规范见 `16` / `17`。
 - **素材三通道按对象分流（铁律 12，v1.14）**：撤销 v1.11「AI 生成全局第一通道」。**真实存在的具体物件→联网检索**（官方源 / Openverse，禁止生成伪造）、**虚构氛围/场景→AI 生成**、**精确可控的数字文字 UI→代码/本地渲染**；三者可叠加，文字与 logo 排列一律 Remotion 渲染。配方卡写 `asset_strategy`（题材 / 外部目标 / 理由），镜头表每页标 `asset_role`，清单每条标 `source_kind` + 可追溯 `source` / `license`（生成图附完整 `prompt`）。阶段 4↔5 跑 `scripts/asset_sourcing_scan.py --manifest analysis/素材清单.json --root remotion-project --check`，HARD 只管可追溯性、配额给 WARN；阶段 6 `external_asset_coverage` ≥0.05（本地渲染预览不能冒充外部素材）。规范见 `12` §0.1 / §3.4 / §9。**不打断用户，不新增确认门**。
@@ -68,7 +70,9 @@
 - `scripts/asset_sourcing_scan.py`：**素材可追溯性与题材配额门禁（v1.14）**——阶段 4↔5 读 `analysis/素材清单.json`；校验 `source_kind` / `source` / `license` / `file` / `prompt`（HARD 只管可追溯性）、统计 code / rendered / external 三类覆盖率、按 `topic_type` 给配额 WARN；`--root` 校验落地文件存在，`--check` 命中 HARD 退出码 1，`--selftest` 自检；旧清单只给迁移 WARN 不判死。规范见 `12` §0.1 / §3.3 / §9
 - `scripts/render_cache.py`：**帧缓存渲染器（v1.15）**——`init` 全片渲图片序列 / `plan` 只看改动页的影响范围与耗时估算 / `patch --pages` 只渲改动页+前后转场并覆盖帧 / `pack` 从序列+音轨封装 MP4；0-based 页号支持 `3-5` 范围；ffmpeg 手动混流 `voiceover.mp3`、帧号连续性检查、`--selftest`。规范见 `18-render-cache.md`
 - `scripts/make_audio.py` / `align_real_voice.py` / `build_timeline.py`：AI 配音、真人录音逐字对轴、时间轴生成
-- `scripts/capture_douyin.js`：无头 Chrome + CDP 截获抖音媒体流（模式 A 用）
+- `scripts/capture_douyin.js`：无头 Chrome + CDP 截获抖音媒体流（模式 A 用，**只下载参考片，不做账号操作**）
+- `scripts/douyin_cli.py`（v1.16）：抖音开放 CLI 薄封装——`doctor/login`、`search/topics`（选题池+选题报告）、`transcript/comments/teardown`（对标拆解）、`plan/publish/verify`（方案→哈希确认→发布→核验）；`--selftest` 不需要 CLI；发布强制 `--confirm` + `--yes`
+- `references/19-douyin-cli.md`（v1.16）：F 盘安装、R0 选题交互、CLI 增强拆解、阶段 8 投稿、真实命令速查、能力边界与反模式
 - `assets/components/`：`Chrome.tsx`（章标/头像/字幕/帧号/进度条，**仅作 slots，不再全局常驻**）、`ShotEngine.tsx`（**v1.13** 强运镜 + `scene/light/chrome/asset` 透传 + 7 种转场 + `TransitionCover` + `transitionTone`，导出 `pickTransition()` / `validateShotRhythm()`）、`Opening.tech.tsx`（已验证横屏开场）、`Motion.primitives.tsx`（旧版原语）
 - `assets/components/LightKit.tsx` + `DepthKit.tsx` + `SceneKit.tsx`（**v1.11 三件套**）：光照质感 / 3D 效果 / 10 种构图与 `makeSceneShots()`；阶段 5 与 `ShotEngine.tsx` 一起拷进 `src/components/`
 - `assets/templates/Video.example.tsx`：**v1.11 已重写**——Chrome 五件套走 `SceneSlotsProvider` 按场景显隐、去掉整页 `sceneOpacity` 淡入、底色改由 `LightStage` 接管，直接照抄即可
@@ -83,7 +87,9 @@
 ├── source/            原片、用户录音（只给主题时可为空）
 ├── frames/            参考片抽帧（只给主题时可为空）
 ├── analysis/          口播稿各版本 + 配方卡
-├── output/            成片 MP4（文件名带版本后缀）
+│   ├── 选题报告-YYYYMMDD.md / 选题池-YYYYMMDD.json  （R0 按需，见 19）
+│   └── 对标拆解/<视频ID>-拆解.md + -原始结果.json     （CLI 增强按需，见 19）
+├── output/            成片 MP4（文件名带版本后缀）+ douyin-publish-plan.json / 回执（阶段 8 按需）
 └── remotion-project/
     ├── data/scenes.json
     ├── data/timeline.json
@@ -97,3 +103,4 @@
 ## 开始工作
 
 收到视频需求后，按上面的「先读什么」加载规范，进入 `SKILL.md` 的七阶段流程。规格用默认值兜底；只在 G1（选配音方式）与 G2（试听确认）停下等用户答复，其余环节不要追问。
+用户明确说「找选题 / 拆解这条抖音 / 发到抖音」时，才额外读 `19-douyin-cli.md` 走对应可选模块；选题确定后仍回到模式 B 继续七阶段，投稿仍不是第三道门。
