@@ -21,7 +21,7 @@
    - **I 组（页间转场）**是换页时的一次性页级动作，不算主动作；**J 组（讲解零件）**用于 AI 对话 / 代码 diff / 包围图 / 聚光；**K（手绘批注）/ L（纸艺拼贴）**要跟当前画风气质匹配再选。详见 `MOTION-DIRECTOR.md` §1.5 与 `../COMMUNITY-ADDITIONS.md`。
 3. **读那张效果卡**：`effects/<slug>/MOTION.md`，记下 `component`、触发词、时序、坑。
 4. **拷代码**：把 `core/MotionKit.tsx` 拷进项目的 `src/components/`；不需要 `npm install` 任何新包。
-5. **绑锚点**：`delay` 传 `at(i)`（本章台词行索引换算到本页帧偏移），禁止拍秒数。
+5. **绑锚点**：`delay` 传 `at(i)`（本章台词行索引换算到本页帧偏移），禁止拍秒数。入场质感用 `feelOf(画风.motion.easing, 画风.motion.feel)` + `enterStyle`，不要用 `popStyle`。主动作放 `StyleHero`。见 `../references/19-look-craft.md`。
 6. **先验静帧再上动效**：先 `remotion still` 看排版不溢出，再渲动效；抽三帧（起点前 1 帧 / 起点后 2 帧 / 结果停稳帧）。
 7. **改/建自己的效果**：按 `MY-MOTIONS.md`，成品放 `~/remotion-my-motions/<slug>/`，跑 `python scripts/build_library.py` 并入 `INDEX.md`。
 

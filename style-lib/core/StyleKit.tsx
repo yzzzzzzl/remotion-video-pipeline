@@ -57,7 +57,6 @@ type StageLayers = {
   backgroundImage: string;
   backgroundSize?: string;
   extra?: React.CSSProperties;
-  decor?: boolean;
   scratch?: boolean;
 };
 
@@ -110,8 +109,7 @@ function stageLayers(t: StyleToken): StageLayers {
       };
     case "flat":
       return {
-        backgroundImage: `linear-gradient(135deg, transparent 0%, transparent 64%, ${alpha(p.accent, "1A")} 64%, ${alpha(p.accent, "1A")} 100%)`,
-        decor: true,
+        backgroundImage: `linear-gradient(90deg, ${p.accent} 0px, ${p.accent} 14px, transparent 14px)`,
       };
     case "glow":
       return {
@@ -171,7 +169,8 @@ export type StyleStageProps = {
 
 /**
  * 画风底板。包住整页或整个 Composition。
- * 结构：底色 → 纹理层 → 装饰/划痕 → 暗角 → 细边框 → children。
+ * 结构：底色 → 纹理层 → 划痕（胶片类）→ 暗角 → children。
+ * 不再在底板上贴圆/方/三角。母题如果是这一页的内容，由场景自己画进 StyleHero。
  */
 export const StyleStage: React.FC<StyleStageProps> = ({
   slug,
@@ -194,44 +193,6 @@ export const StyleStage: React.FC<StyleStageProps> = ({
             ...(layers.extra || {}),
           }}
         />
-      ) : null}
-
-      {showTexture && layers.decor ? (
-        <AbsoluteFill style={{ pointerEvents: "none" }}>
-          <div
-            style={{
-              position: "absolute",
-              left: "8%",
-              top: "16%",
-              width: 180,
-              height: 180,
-              borderRadius: "50%",
-              background: alpha(p.accent, "26"),
-            }}
-          />
-          <div
-            style={{
-              position: "absolute",
-              right: "12%",
-              bottom: "18%",
-              width: 140,
-              height: 140,
-              background: alpha(p.accent2, "22"),
-            }}
-          />
-          <div
-            style={{
-              position: "absolute",
-              right: "26%",
-              top: "12%",
-              width: 0,
-              height: 0,
-              borderLeft: `60px solid transparent`,
-              borderRight: `60px solid transparent`,
-              borderBottom: `104px solid ${alpha(p.accent, "1F")}`,
-            }}
-          />
-        </AbsoluteFill>
       ) : null}
 
       {showTexture && layers.scratch ? (
@@ -267,13 +228,6 @@ export const StyleStage: React.FC<StyleStageProps> = ({
           }}
         />
       ) : null}
-
-      <AbsoluteFill
-        style={{
-          pointerEvents: "none",
-          border: `1px solid ${alpha(p.line, "66")}`,
-        }}
-      />
 
       {children}
     </AbsoluteFill>
@@ -348,7 +302,10 @@ export const StyledLabel: React.FC<{
   );
 };
 
-/** 画风化卡片：面板色 + 细边；几何/印刷类画风自动收圆角。 */
+/**
+ * 证据条，不是这一页的主体。宽度交给调用方，不超过画面 42%，一页最多一块。
+ * 主动作放进 StyleHero。几何/印刷类画风自动收圆角。
+ */
 export const StyleCard: React.FC<{
   slug: string;
   children: React.ReactNode;
@@ -370,6 +327,26 @@ export const StyleCard: React.FC<{
     >
       {children}
     </div>
+  );
+};
+
+/** 满幅主体。主动作、大字、图都放这里，不要再套一层 StyleCard。 */
+export const StyleHero: React.FC<{
+  slug: string;
+  children: React.ReactNode;
+  style?: React.CSSProperties;
+}> = ({ slug, children, style }) => {
+  const t = getStyle(slug);
+  return (
+    <AbsoluteFill
+      style={{
+        color: t.palette.text,
+        fontFamily: t.fonts.display,
+        ...style,
+      }}
+    >
+      {children}
+    </AbsoluteFill>
   );
 };
 

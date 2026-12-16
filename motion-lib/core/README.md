@@ -16,7 +16,9 @@
 |---|---|
 | `tOf(local, delay)` | 返回局部帧 `t` |
 | `prog(local, delay, duration, easing?)` | 0→1 进度，默认 `Easing.out(Easing.cubic)` |
-| `popStyle(local, delay, distance?)` | 上滑+微缩放+淡入的 `CSSProperties` |
+| `feelOf(easing, feel?)` | 把画风卡的缓动收成 8 种质感 |
+| `enterStyle(local, delay, feel, distance?)` | 场景页入场。按质感给位移 / 裁切 / 过冲 |
+| `popStyle(local, delay, distance?, feel?)` | 旧组件内部的通用上滑。场景页不要调用；传了 `feel` 会转发到 `enterStyle` |
 | `holdOpacity(local, len, fadeIn?, fadeOut?)` | 进场→停稳→退场的 opacity |
 | `fmt(n, mode?)` | 整数 / 千分位格式化 |
 | `MOTION_KIT_EXPORTS` | 31 个导出组件名清单（脚本校验用） |

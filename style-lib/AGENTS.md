@@ -23,7 +23,7 @@
 3. **读那张画风卡**：`styles/<slug>/STYLE.md`，记下色板、字体、底板族、不变量、坑。
 4. **拷代码**：把 `core/StyleKit.tsx` + `core/style-tokens.ts` 拷进项目的 `src/components/`；不需要 `npm install` 任何新包。
 5. **包住整片**：`<StyleStage slug="...">` 放在 `Video.tsx` 最外层（或每个场景页最外层但值相同），开场、正片、结尾全用同一 slug。
-6. **接动作**：从 `motion-lib/INDEX.md` 按台词触发词挑 1 个主动作/章；`getStyle(slug).palette.accent` 传给动效组件；`delay` 仍一律 `at(i)`。
+6. **接动作**：从 `motion-lib/INDEX.md` 按台词触发词挑 1 个主动作/章，放进 `StyleHero`（不要关进 `StyleCard`）。`getStyle(slug).palette.accent` 传色；`feelOf(token.motion.easing, token.motion.feel)` + `enterStyle` 决定入场质感；`delay` 仍一律 `at(i)`。见 `../references/19-look-craft.md`。
 7. **先验静帧再上动效**：`remotion still` 看排版不溢出，再渲动效；抽三帧（起点前 1 帧 / 起点后 2 帧 / 结果停稳帧）。
 8. **改/建自己的画风**：按 `MY-STYLES.md`，改 `scripts/styles.json` 或存 `~/remotion-my-styles/<slug>/`，跑 `python scripts/build_styles.py` 并入索引。
 

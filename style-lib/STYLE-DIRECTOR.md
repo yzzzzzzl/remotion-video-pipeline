@@ -104,6 +104,12 @@ quality: legibility=<A/B/C> / energy=<high/mid/low> / minTitlePx=<n> / parity.ch
 - 用户说「多来几种画风」→ 理解为「这个 skill 要能提供多种选择」，**仍是这一支片选 1 个**；可以在交付说明里附 2~3 个备选 slug，但不做混搭。
 - G1 / G2 仍是仅有的两道门，见 `../references/09-interaction-gates.md`。
 
+## 5.5 材料，不只是色板（v1.16）
+
+选中 slug 之后，读那张卡的 `motion.feel`，用 `feelOf(easing, feel)` 得到入场质感，场景页用 `enterStyle`。遮住标题仍能认出这个画风，才算换过了皮。
+
+禁止三件事：常驻底板上钉圆+三角+方；把主动作关进 `StyleCard`；全片用同一种淡入上滑。细则与扫描见 `../references/19-look-craft.md`。
+
 ## 6. 反模式
 
 - **每页换皮**：开场 `dark-tech-keynote`、正片 `chalkboard`、结尾 `neon-tubes` → 视觉散架，直接判不合格。
@@ -115,3 +121,5 @@ quality: legibility=<A/B/C> / energy=<high/mid/low> / minTitlePx=<n> / parity.ch
 - **只看主题适配、跳过可读性**：把 `risograph` 这类 C 级画风用在 31 条清单演示上，大字发虚被当场打回；先查 `QUALITY.md`。
 - **把 480×270 的 `preview.jpg` 放大当画中画**：示例图糊，观众会以为整个画风都糊；用 `--scale 0.5 --suffix -hd` 重渲 ≥960×540。
 - **按 RGB HSV 的饱和度数值判 `chroma`**：对齐门禁用的是 YUV 色度口径（实测两片 0.03~0.05），两套数值不可混用。
+- **色板换了、材料没换**：每页仍是居中标题 + 白卡片 + 角落几何。遮字测试失败。
+- **母题当壁纸**：`Background` 里常驻圆、三角、方。母题只在讲到它的那一页当主体。

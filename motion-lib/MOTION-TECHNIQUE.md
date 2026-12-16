@@ -35,7 +35,8 @@ const at = (i: number) => lineStartFrame(i) - shotStartFrame; // 都从 timeline
 - **禁用 `Math.random()`**：Remotion 逐帧独立渲染，随机序列会让画面每帧抖。
 - 需要「随机感」时用：`Math.sin(local / k + i * phase)`、`Math.floor(local / n)`、`(i * 73 + step * 17 + r * 131) % M`。
 - `CodeRain`、`EqualizerBars`、`RGBGlitch` 已经按确定性实现，直接抄公式即可。
-- 所有进度统一走 `prog(local, delay, duration, easing)`，默认 `Easing.out(Easing.cubic)`。
+- 库内旧组件的进度仍走 `prog(local, delay, duration, easing)`，默认 `Easing.out(Easing.cubic)`。
+- **场景页新写的入场不走这个默认值。** 先 `feelOf(style.motion.easing, style.motion.feel)`，再 `enterStyle(local, delay, feel)`。八种质感的位移、裁切、过冲不同，见 `../references/19-look-craft.md` §4。`popStyle()` 不读画风，场景页禁止调用。
 
 ## 4. 视觉与安全区
 
@@ -78,6 +79,7 @@ const at = (i: number) => lineStartFrame(i) - shotStartFrame; // 都从 timeline
 | 连线指向错物 | 终端点坐标写死 | 用主图轮廓坐标，换版式时同步改 |
 | 章末残留 HUD | 只在开场页条件渲染没写严 | `frame >= 450` 直接不渲染，切章后抽 1 帧确认 |
 | 结果一闪就切走 | 没留停稳帧 | `ResultHold len` 给足 ≥30 帧，并挂永动小元素 |
+| 换了画风，动作还是同一种淡入 | 场景页用了 `popStyle` 或默认 cubic | 改成 `feelOf` + `enterStyle`，遮字仍能认出材料 |
 | 静态截图 + 花字 | 违反铁律四 | 用代码画可交互 mockup，或按 `12` 找真实录屏素材 |
 
 ## 8. 自动化校验

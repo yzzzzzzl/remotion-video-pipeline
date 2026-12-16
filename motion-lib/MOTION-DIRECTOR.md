@@ -71,6 +71,14 @@
 4. 抽帧验两帧：「发声前 5 帧还没出现」「发声后 2 帧正在进场」。
 5. 改文案只改 `scenes.json` 重新生成 `timeline.json`，动画代码不动。
 
+## 4.5 质感跟画风走（v1.16）
+
+选完主动作之后，再读当前 slug 的 `motion.easing` 与 `motion.feel`，用 `feelOf()` 得到 `snap` / `smash` / `step` / `linear` / `glide` / `ink` / `back` / `spring` 之一。你新写的场景元素用 `enterStyle(local, at(i), feel)` 入场。
+
+包豪斯是 `snap`（滑到位、无缩放、无回弹）。墨、水彩是 `ink`（裁切展开）。橡皮管、蜡笔才是 `spring`。不要让 49 个效果外面再统一包一层 `popStyle`。对照表见 `../references/19-look-craft.md` §4。
+
+主动作放在 `StyleHero` 里，占画面宽度 ≥55%。`StyleCard` 只做证据条。
+
 ## 5. 密度上限
 
 - 正片一个模式吃 1~2 页即可，别把 21 个语义动作往 3 分钟片子里塞。
@@ -91,3 +99,4 @@
 - [ ] 开场装饰：frame 450 后无残留
 - [ ] 用了 I 组：换页层 ≤30 帧、停稳后无遮罩、首屏页没用转场
 - [ ] 用了 K/L 组：与当前画风气质一致，没有引入第二种材质语言
+- [ ] 场景入场用了 `enterStyle`，质感与当前画风的 `motion.feel` 一致，不是统一淡入上滑

@@ -27,7 +27,8 @@ export const Shot = () => (
 | `styleVars(slug)` | 返回 CSS 变量对象，可 spread 到任意容器 |
 | `StyleStage` | 画风底板：`slug` / `children` / `style` / `showTexture` |
 | `StyledTitle` / `StyledBody` / `StyledLabel` | 按画风字体排版的文字组件 |
-| `StyleCard` | 画风化卡片（面板色 + 细边，几何/印刷类自动收圆角） |
+| `StyleHero` | 满幅主体。主动作放这里 |
+| `StyleCard` | 证据条，不是主体。宽 ≤ 画面 42%，一页最多一块 |
 | `StyledCaption` | 底部字幕条，任何画风下都保持可读 |
 
 ## StyleToken 字段
@@ -53,7 +54,7 @@ export const Shot = () => (
 | `paper` | 纸纤维 + 印刷颗粒 | 双向极淡斜纹 |
 | `chalk` | 粉笔粉尘 + 擦痕 | 斜向擦痕 + 两处粉尘晕 |
 | `stroke` | 笔触 + 湿边 | 三处柔和色斑 |
-| `flat` | 纯色平涂 + 硬边几何 | 斜切色块 + 圆/方/三角装饰 |
+| `flat` | 纯色平涂 + 硬边 | 左侧 14px 强调色边，不贴圆/方/三角 |
 | `glow` | 光晕描边 | 双层径向辉光 + inset 边框 |
 | `film` | 胶片颗粒 + 划痕 | 正交细颗粒 + 两条竖向划痕 |
 | `dots` | 半调网点 / 点阵 | 径向点阵平铺 |
@@ -68,23 +69,20 @@ export const Shot = () => (
 画风管「长什么样」，动效库管「怎么动」，**两者不互相修改源码**：
 
 ```tsx
-import { StyleStage, StyleCard, getStyle } from "./components/StyleKit";
-import { NumberAccent, SweepHighlight } from "./components/MotionKit";
+import { StyleStage, StyleHero, getStyle } from "./components/StyleKit";
+import { feelOf, enterStyle } from "./components/MotionKit";
 
 const SLUG = "dark-tech-keynote";
 const t = getStyle(SLUG);
+const feel = feelOf(t.motion.easing, t.motion.feel);
 
 export const Shot = ({ local, at }) => (
   <StyleStage slug={SLUG}>
-    <StyleCard slug={SLUG}>
-      <NumberAccent
-        to={470000}
-        local={local}
-        delay={at(2)}
-        color={t.palette.accent}          {/* 取色，不改 MotionKit */}
-      />
-      <SweepHighlight local={local} delay={at(3)} color={t.palette.accent} />
-    </StyleCard>
+    <StyleHero slug={SLUG}>
+      <div style={{ ...enterStyle(local, at(2), feel), color: t.palette.accent }}>
+        47万
+      </div>
+    </StyleHero>
   </StyleStage>
 );
 ```

@@ -26,7 +26,7 @@ const CLAMP = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 /** t = local - delay，负值表示尚未触发 */
 export const tOf = (local: number, delay: number) => local - delay;
 
-/** 0→1 进度，默认 cubic ease-out；所有组件的时间换算入口 */
+/** 0→1 进度，默认 cubic ease-out；库内旧组件的时间换算入口。场景页入场不要用这个默认值，走 enterStyle。 */
 export const prog = (
   local: number,
   delay: number,
@@ -38,12 +38,126 @@ export const prog = (
     easing,
   });
 
-/** popIn 的样式化包装：上滑 + 微缩放 + 淡入 */
+/**
+ * 画风物理质感。由 style token 的 motion.easing + motion.feel 经 feelOf() 得到。
+ * 规则与 references/19-look-craft.md 的对照表一致，改一边必须改另一边。
+ */
+export type MotionFeel =
+  | "snap"
+  | "smash"
+  | "step"
+  | "linear"
+  | "glide"
+  | "ink"
+  | "back"
+  | "spring";
+
+const FEEL_DURATION: Record<MotionFeel, number> = {
+  snap: 8,
+  smash: 6,
+  step: 8,
+  linear: 14,
+  glide: 22,
+  ink: 18,
+  back: 14,
+  spring: 16,
+};
+
+/** 把一张画风卡的缓动字符串收成 8 种可执行质感。判定顺序就是优先级。 */
+export function feelOf(easing: string, feel = ""): MotionFeel {
+  const e = (easing || "").toLowerCase();
+  const f = feel || "";
+  if (/逐格|分档|步进|跳变/.test(f)) return "step";
+  if (/晕|洇|笔触|墨/.test(f)) return "ink";
+  if (/砸|硬切|撞|压印/.test(f)) return "smash";
+  if (e.startsWith("back") || /过冲|回弹|弹入/.test(f)) {
+    return /极大|弹跳|spring/.test(f) || /1\.[6-9]/.test(e) ? "spring" : "back";
+  }
+  if (e === "spring" || /spring|弹性/.test(f)) return "spring";
+  if (e === "linear" || /匀速|无缓动/.test(f)) return "linear";
+  if (e === "ease-in-out" || /缓慢|对称|几乎不动/.test(f)) return "glide";
+  if (/无弹性|滑动到位|落格|拼接/.test(f)) return "snap";
+  if (e === "ease-out") return "snap";
+  return "snap";
+}
+
+export function feelEasing(feel: MotionFeel): (t: number) => number {
+  switch (feel) {
+    case "spring":
+      return Easing.out(Easing.back(1.7));
+    case "back":
+      return Easing.out(Easing.back(1.2));
+    case "glide":
+      return Easing.inOut(Easing.cubic);
+    case "linear":
+      return (t) => t;
+    case "step":
+      return (t) => Math.min(1, Math.floor(t * 4) / 3);
+    case "ink":
+      return Easing.out(Easing.quad);
+    case "smash":
+      return Easing.out(Easing.exp);
+    case "snap":
+    default:
+      return Easing.out(Easing.exp);
+  }
+}
+
+/**
+ * 场景页入场的唯一入口。不同材料的位移、裁切、过冲不一样，禁止再统一写成淡入 + 缩小。
+ * delay 仍来自 at(i)。t < 0 时进度为 0（未出现或未展开）。
+ */
+export function enterStyle(
+  local: number,
+  delay: number,
+  feel: MotionFeel,
+  distance = 28
+): React.CSSProperties {
+  const p = prog(local, delay, FEEL_DURATION[feel], feelEasing(feel));
+  if (feel === "smash") {
+    return {
+      opacity: Math.min(1, p * 3),
+      transform: `translateY(${(1 - Math.min(1, p)) * Math.max(distance, 46)}px)`,
+    };
+  }
+  if (feel === "ink") {
+    return { opacity: 1, clipPath: `inset(0 ${(1 - p) * 100}% 0 0)` };
+  }
+  if (feel === "step") {
+    return { opacity: p > 0 ? 1 : 0, transform: `translateY(${(1 - p) * 12}px)` };
+  }
+  if (feel === "linear") {
+    return { opacity: 1, transform: `translateX(${(1 - p) * distance}px)` };
+  }
+  if (feel === "glide") {
+    return {
+      opacity: p,
+      transform: `translateY(${(1 - p) * 10}px) scale(${1.04 - 0.04 * p})`,
+    };
+  }
+  if (feel === "spring" || feel === "back") {
+    return {
+      opacity: Math.min(1, p * 1.5),
+      transform: `translateY(${(1 - p) * distance}px) scale(${0.84 + 0.16 * p})`,
+    };
+  }
+  return {
+    opacity: Math.min(1, p * 2.2),
+    transform: `translateY(${(1 - p) * 16}px)`,
+  };
+}
+
+/**
+ * 旧组件内部用的通用上滑。场景页不要调用它：它不读画风，所有材料都会长得一样。
+ * 传了 feel 时转发到 enterStyle。
+ */
 export const popStyle = (
   local: number,
   delay: number,
-  distance = 18
+  distance = 18,
+  feel?: MotionFeel
 ): React.CSSProperties => {
+  if (feel) return enterStyle(local, delay, feel, distance);
   const p = prog(local, delay, 12);
   return {
     opacity: p,

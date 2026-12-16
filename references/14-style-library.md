@@ -69,22 +69,26 @@ v1.8 之前，画风散在 `10-first-15s.md` §5 的主题映射表和 `Chrome.t
 ## 5. 落地代码
 
 ```tsx
-import { StyleStage, StyleCard, StyledCaption, getStyle } from "./components/StyleKit";
-import { NumberAccent, SweepHighlight } from "./components/MotionKit";
+import { StyleStage, StyleHero, StyledCaption, getStyle } from "./components/StyleKit";
+import { feelOf, enterStyle } from "./components/MotionKit";
 
 const SLUG = "blueprint";                 // 整片唯一
 const t = getStyle(SLUG);
+const feel = feelOf(t.motion.easing, t.motion.feel);
 
 export const Shot = ({ local, at }) => (
   <StyleStage slug={SLUG}>
-    <StyleCard slug={SLUG}>
-      <NumberAccent to={470000} local={local} delay={at(2)} color={t.palette.accent} />
-      <SweepHighlight local={local} delay={at(3)} color={t.palette.accent} />
-    </StyleCard>
+    <StyleHero slug={SLUG}>
+      <div style={{ ...enterStyle(local, at(2), feel), fontSize: 160, color: t.palette.accent }}>
+        47万
+      </div>
+    </StyleHero>
     <StyledCaption slug={SLUG}>{/* 完整句子只进字幕条 */}</StyledCaption>
   </StyleStage>
 );
 ```
+
+主动作放 `StyleHero`，占画面宽度 ≥55%。`StyleCard` 只做证据条（宽 ≤42%，一页一块），不能把主体关进去。入场用 `enterStyle`，质感来自这张画风卡，不要用 `popStyle`。细则见 `19-look-craft.md`。
 
 三条硬规则：
 

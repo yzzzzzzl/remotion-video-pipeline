@@ -44,18 +44,19 @@
 | `lens` | 圆形径向遮罩 + inset 暗角 | 显微 / 卫星 |
 | `lines` | 双方向细斜线流场 | 流场 / 电路 |
 
-`StyleStage` 的层序固定：**底色 → 纹理 → 装饰/划痕 → 暗角 → 细边框 → children**。`showTexture={false}` 只留底色，用于对比调试。
+`StyleStage` 的层序固定：**底色 → 纹理 → 划痕（胶片类）→ 暗角 → children**。底板不再贴圆/方/三角，也不再套整页细边框。`showTexture={false}` 只留底色，用于对比调试。
 
 ## 4. 组合契约（画风 × 动效）
 
 ```tsx
 const SLUG = "blueprint";              // 整片唯一常量
 const t = getStyle(SLUG);
+const feel = feelOf(t.motion.easing, t.motion.feel);
 
 <StyleStage slug={SLUG}>
-  <StyleCard slug={SLUG}>
-    <NumberAccent local={local} delay={at(2)} color={t.palette.accent} />
-  </StyleCard>
+  <StyleHero slug={SLUG}>
+    <div style={enterStyle(local, at(2), feel)}>47万</div>
+  </StyleHero>
   <StyledCaption slug={SLUG}>{完整句子}</StyledCaption>
 </StyleStage>
 ```

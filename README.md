@@ -29,6 +29,7 @@
 - **讲解型动效库**：21 个语义动作模式 + 可复用 Remotion 组件原语，做到「讲到什么就演什么」。
 - **Agent 通用动效库 `motion-lib/`**：49 个效果卡（中英文触发词可查）+ 一份自包含 `MotionKit.tsx`，Claude Code / Cursor / Gemini CLI / GitHub Copilot / WorkBuddy 都能直接用，也能脱离本流水线单独用。
 - **60 种整片画风 `style-lib/`**：12 类各 5 个，从深色科技发布到中国水墨、黑板粉笔、工程蓝图、像素 RPG；`StyleStage` 一个组件换皮，色板/字体/底板/材质全跟着变。与 49 个动效正交组合，一支片选 1 个画风 + 每章 1 个主动作。另附 A/B/C 可读性与色彩能量评级，防止「字看不清 / 整片偏灰」。
+- **观感工艺（v1.16）**：量化门禁过了仍可能像同一套幻灯片。主动作放 `StyleHero` 满幅演出，入场用 `feelOf` / `enterStyle` 吃该画风的物理质感（包豪斯是滑到位、水墨是晕开，而不是统一淡入），母题不能当成每帧角落的壁纸。阶段 5 跑 `scripts/look_craft_scan.py --check`。规范见 `references/19-look-craft.md`。
 - **成片量化对齐门禁**：`scripts/visual_parity.py` 量切点密度 / 运动量 / 明暗起伏 / 色彩能量 / 最长静止段，与参考片基线对照；FAIL 会直接指出该改 skill 的哪一层，而不是只调这一条片子。规则见 `references/15-parity-gate.md`。
 - **镜头层动作**：`ShotEngine` 的 `camera`（推 / 拉 / 摇 / 视差 / 手持）+ 两档转场（`RHYTHM_CUT` 默认硬切 / `RHYTHM_FX` 7 种特效揭示）+ 首屏 `noFadeIn`，补上「元素在动但机位不动」这个老缺口。
 - **`LightKit` 质感与光照（v1.11.1）**：7 种明暗 preset、主光/补光/轮廓光、预生成贴图颗粒（`assets/media/noise.png` 拷到工程 `public/assets/`，不用逐帧重算的 `feTurbulence`）、三层软投影、辉光、景深散景、斜向窗光、暗角、调色——补上「CSS 平涂没有光照模型」这个洞。
