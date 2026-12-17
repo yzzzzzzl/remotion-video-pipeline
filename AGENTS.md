@@ -33,6 +33,7 @@
 | **场景 / 构图轮换（每 20 格 ≥8 种、拆掉固定框）** | `references/16-scene-composition.md` + `assets/components/SceneKit.tsx` |
 | **质感 / 光照 / 3D（噪点、投影、景深、挤出字、碎片）** | `references/17-material-light.md` + `LightKit.tsx` / `DepthKit.tsx` |
 | **观感工艺：材料质感 / 满幅主体 / 禁止几何壁纸（v1.16）** | `references/19-look-craft.md` + `scripts/look_craft_scan.py` |
+| **舞台与物件：一句话对应一件东西在动（v1.17）** | `references/20-stage-and-props.md` + `assets/components/PropKit.tsx` + `scripts/stage_prop_scan.py` |
 
 ## 默认规格
 
@@ -60,6 +61,7 @@
 - **可读性硬门槛**：主标题实字、字号 ≥ `QUALITY.md` 的 `minTitlePx`；画中画示例图 ≥960×540，不放大 480×270 缩略图。
 - **两层正交**：`style-lib/` 管「整片长什么样」（色板/字体/底板/材料质感），`motion-lib/` 管「元素怎么动」（触发词/`at(i)`）。一支片 1 个画风 + 每章 1 个主动作；取色用 `getStyle(slug).palette.accent`，入场质感用 `feelOf(token.motion.easing, token.motion.feel)` + `enterStyle`，**不改 MotionKit 源码，场景页也不要调用 `popStyle`**。
 - **观感工艺（v1.16）**：主动作放 `StyleHero`（宽 ≥55%），`StyleCard` 只做证据条；常驻底板禁止圆+三角+方；遮住标题仍要认得出画风。阶段 5 跑 `scripts/look_craft_scan.py --src <工程>/src --check`，HARD 不得进渲染。规范见 `references/19-look-craft.md`。**不打断用户，不新增确认门**。
+- **舞台与物件（v1.17）**：配方卡除 `style` 外还要有 `stage`。正文是物件随这句话改变状态，不是居中大字。阶段 5 再跑 `scripts/stage_prop_scan.py --src <工程>/src --check`。规范见 `references/20-stage-and-props.md`。**不打断用户，不新增确认门**。
 
 ## 可直接用的工具与资产
 
@@ -69,6 +71,7 @@
 - `scripts/shot_rhythm_scan.py`：**镜头节奏静态门禁（v1.13.1）**——阶段 4 不用等渲染，扫 `src/scenes/Scenes.tsx` 的 `fx(...)` / 手写对象；`--scenes` 按句末标点还原语义句（**只给 WARN 补上下文**），`--timeline` 算页长与 `cuts_per_min`，`--shots` 接显式镜头表；`--check` 命中 HARD（正片短页簇 / 相邻转场重复 / 种类不足 / 全片单一 / 纯硬切但声明要过渡）退出码 1；同句多屏、密度偏高只给 WARN；`--selftest` 自检算法。规范见 `04b` §4
 - `scripts/asset_sourcing_scan.py`：**素材可追溯性与题材配额门禁（v1.14）**——阶段 4↔5 读 `analysis/素材清单.json`；校验 `source_kind` / `source` / `license` / `file` / `prompt`（HARD 只管可追溯性）、统计 code / rendered / external 三类覆盖率、按 `topic_type` 给配额 WARN；`--root` 校验落地文件存在，`--check` 命中 HARD 退出码 1，`--selftest` 自检；旧清单只给迁移 WARN 不判死。规范见 `12` §0.1 / §3.3 / §9
 - `scripts/look_craft_scan.py`：**观感工艺静态扫描（v1.16）**——阶段 5 扫场景源码，HARD 为角落几何壁纸、画风页使用 `popStyle`、`StyleCard` 当主体；`--check` 命中退出码 1，`--selftest` 自检。规范见 `19-look-craft.md`
+- `scripts/stage_prop_scan.py`：**舞台物件静态扫描（v1.17）**——阶段 5 扫场景源码，HARD 为没有物件、连续 3 页纯字、纯字页超过 20%；`--check` 命中退出码 1，`--selftest` 自检。规范见 `20-stage-and-props.md`
 - `scripts/render_cache.py`：**帧缓存渲染器（v1.15）**——`init` 全片渲图片序列 / `plan` 只看改动页的影响范围与耗时估算 / `patch --pages` 只渲改动页+前后转场并覆盖帧 / `pack` 从序列+音轨封装 MP4；0-based 页号支持 `3-5` 范围；ffmpeg 手动混流 `voiceover.mp3`、帧号连续性检查、`--selftest`。规范见 `18-render-cache.md`
 - `scripts/make_audio.py` / `align_real_voice.py` / `build_timeline.py`：AI 配音、真人录音逐字对轴、时间轴生成
 - `scripts/capture_douyin.js`：无头 Chrome + CDP 截获抖音媒体流（模式 A 用）

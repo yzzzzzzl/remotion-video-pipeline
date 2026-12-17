@@ -95,15 +95,8 @@ export const Video: React.FC = () => {
       ? <ChapterTag tag={active.tag} title={active.title} startFrame={active.startFrame} />
       : null,
     avatar: <WaveAvatar />,
-    subtitle: (
-      <SubtitleBar
-        line={sub ? {
-          text: sub.text,
-          startFrame: sub.startFrame,
-          durationFrames: sub.durationFrames,
-        } : null}
-      />
-    ),
+    // 字幕不进 slots。SceneChrome 画在镜头缩放层里面，zoom≥1.25 会把字幕推出画面。
+    subtitle: null,
     counter: <FrameCounter />,
     progress: <ProgressBar />,
   };
@@ -116,6 +109,13 @@ export const Video: React.FC = () => {
       <SceneSlotsProvider slots={slots}>
         {sceneProps && Scene ? <Scene {...sceneProps} /> : null}
       </SceneSlotsProvider>
+      <SubtitleBar
+        line={sub ? {
+          text: sub.text,
+          startFrame: sub.startFrame,
+          durationFrames: sub.durationFrames,
+        } : null}
+      />
 
       {fadeOut > 0 ? (
         <AbsoluteFill style={{ background: "#000", opacity: Math.min(1, fadeOut) }} />

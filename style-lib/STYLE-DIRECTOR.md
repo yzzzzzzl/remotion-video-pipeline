@@ -110,6 +110,10 @@ quality: legibility=<A/B/C> / energy=<high/mid/low> / minTitlePx=<n> / parity.ch
 
 禁止三件事：常驻底板上钉圆+三角+方；把主动作关进 `StyleCard`；全片用同一种淡入上滑。细则与扫描见 `../references/19-look-craft.md`。
 
+## 5.6 舞台，不只是皮（v1.17）
+
+slug 只决定色、字、边缘和光。换了 noir-gold 仍可能是「渐变底上一个词」。选定 slug 之后，再从 `../references/20-stage-and-props.md` 选 **1 个舞台**，配方卡多写一行 `stage:`。物件只从该舞台的 4 件里拿，整片不换地方。这一步不追问。
+
 ## 6. 反模式
 
 - **每页换皮**：开场 `dark-tech-keynote`、正片 `chalkboard`、结尾 `neon-tubes` → 视觉散架，直接判不合格。
