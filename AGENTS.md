@@ -34,12 +34,17 @@
 | **质感 / 光照 / 3D（噪点、投影、景深、挤出字、碎片）** | `references/17-material-light.md` + `LightKit.tsx` / `DepthKit.tsx` |
 | **观感工艺：材料质感 / 满幅主体 / 禁止几何壁纸（v1.16）** | `references/19-look-craft.md` + `scripts/look_craft_scan.py` |
 | **舞台与物件：一句话对应一件东西在动（v1.17）** | `references/20-stage-and-props.md` + `assets/components/PropKit.tsx` + `scripts/stage_prop_scan.py` |
+| **音效与镜头零件（v1.18，v1.19 扩充）** | `references/21-sfx-and-shots.md` + `assets/sfx/` + `assets/components/SfxBed.tsx` |
+| **按句意查镜头库 / 查库门禁（v1.19）** | `references/22-shot-library.md` + `shot-lib/AGENTS.md` → `shot-lib/index/koubo-fit.md`、`shot-lib/cards/`、`shot-lib/koubo-kit/KouboShots.tsx` + `scripts/check_shot_fit.py` |
+| **218 个实录音效（v1.19）** | `references/23-sfx-library.md` + `assets/sfx-library/音效库记录.md` + `scripts/sfx_pick.py` |
+| **4 套实战风格工程（v1.19）** | `references/24-style-projects.md` + `assets/style-projects/README.md` → 各套 `STYLE.md` 与 `样片/` |
+| **画面配合口播的「为什么」/ 变奏旋钮（v1.19）** | `references/25-picture-and-words.md` + `scripts/check_variety.py` |
 
 ## 默认规格
 
 - **画幅**：1920×1080 @30fps 横屏；用户明确要求抖音/小红书竖屏时才改 1080×1920，换算见 `10-first-15s.md` §10。
 - **产物**：`voiceover.mp3` + `timeline.json` + Remotion 工程 + MP4。
-- **画风**：先查 `style-lib/styles/QUALITY.md` 的 A/B/C 可读性（大字信息型只允许 A/B），再从 `style-lib/styles/INDEX.md` 的 64 个画风里选 **1 个 slug** 写进配方卡；用户未指定则按主题自动定，**不追问**。整片不换皮，开场与正片同画风。
+- **画风**：先查 `style-lib/styles/QUALITY.md` 的 A/B/C 可读性（大字信息型只允许 A/B），再从 `style-lib/styles/INDEX.md` 的 64 个画风里选 **1 个 slug** 写进配方卡；用户未指定则按主题自动定，**不追问**。整片不换皮，开场与正片同画风。另按题材与手上素材自动匹配 `assets/style-projects/` 的 4 套实战风格工程之一，记 `style_project`（`24-style-projects.md`），同样**不追问**。
 - **量化基线**：模式 A 阶段 1 必须跑 `scripts/visual_parity.py --reference … --out analysis/parity-baseline.json`；阶段 6 必须跑 `--check`（共 11 项指标，含构图 / 质感 / 深场占比 / 素材覆盖率；清单提供细分字段时追加覆盖率判定），FAIL 不得交付（自动检查，**不是第三道用户确认门**）。
 - **场景与质感（v1.11）**：整片 1 个画风 slug，但**场景逐页轮换**（每 20 格 ≥8 种、相邻不同、主体占比 ≥60% 的页 ≥75%）；每页 1 个明暗 preset（≥3 种，`dark`/`black` 占 25~40%）；每屏质感四件套至少 3 项。规范见 `16` / `17`。
 - **时间基准**：字幕是唯一基准，所有时间点从 `timeline.json` 查，禁止估秒数。
@@ -62,6 +67,7 @@
 - **两层正交**：`style-lib/` 管「整片长什么样」（色板/字体/底板/材料质感），`motion-lib/` 管「元素怎么动」（触发词/`at(i)`）。一支片 1 个画风 + 每章 1 个主动作；取色用 `getStyle(slug).palette.accent`，入场质感用 `feelOf(token.motion.easing, token.motion.feel)` + `enterStyle`，**不改 MotionKit 源码，场景页也不要调用 `popStyle`**。
 - **观感工艺（v1.16）**：主动作放 `StyleHero`（宽 ≥55%），`StyleCard` 只做证据条；常驻底板禁止圆+三角+方；遮住标题仍要认得出画风。阶段 5 跑 `scripts/look_craft_scan.py --src <工程>/src --check`，HARD 不得进渲染。规范见 `references/19-look-craft.md`。**不打断用户，不新增确认门**。
 - **舞台与物件（v1.17）**：配方卡除 `style` 外还要有 `stage`。正文是物件随这句话改变状态，不是居中大字。阶段 5 再跑 `scripts/stage_prop_scan.py --src <工程>/src --check`。规范见 `references/20-stage-and-props.md`。**不打断用户，不新增确认门**。
+- **真实素材库（铁律 13，v1.19）**：阶段 4 对照表每句按 `shot-lib/index/koubo-fit.md` 查镜头库，三选一（口播版组件 / 照卡现做 / 不用并点名查过哪个），跑 `scripts/check_shot_fit.py --check` 才许做画面；镜头表每页补 `shot` 列。`sfx` 优先 `assets/sfx-library/` 的 218 个实录，**开始播放帧 = 画面帧 − 对齐点 × fps**，`scripts/sfx_pick.py --check` 校验清单引用；12 个合成音只作兜底。许可红线：Sonniss 音效可作成片素材，**不得原样单独出售、不得用于训练或开发 AI 模型**（`23-sfx-library.md` §5）。对照表另加「旋钮 / 高点」两栏，跑 `scripts/check_variety.py`；硬指标背后的理由见 `25-picture-and-words.md`。**全部自动检查与自动选型，不打断用户，不新增确认门**。
 
 ## 可直接用的工具与资产
 
@@ -72,6 +78,10 @@
 - `scripts/asset_sourcing_scan.py`：**素材可追溯性与题材配额门禁（v1.14）**——阶段 4↔5 读 `analysis/素材清单.json`；校验 `source_kind` / `source` / `license` / `file` / `prompt`（HARD 只管可追溯性）、统计 code / rendered / external 三类覆盖率、按 `topic_type` 给配额 WARN；`--root` 校验落地文件存在，`--check` 命中 HARD 退出码 1，`--selftest` 自检；旧清单只给迁移 WARN 不判死。规范见 `12` §0.1 / §3.3 / §9
 - `scripts/look_craft_scan.py`：**观感工艺静态扫描（v1.16）**——阶段 5 扫场景源码，HARD 为角落几何壁纸、画风页使用 `popStyle`、`StyleCard` 当主体；`--check` 命中退出码 1，`--selftest` 自检。规范见 `19-look-craft.md`
 - `scripts/stage_prop_scan.py`：**舞台物件静态扫描（v1.17）**——阶段 5 扫场景源码，HARD 为没有物件、连续 3 页纯字、纯字页超过 20%；`--check` 命中退出码 1，`--selftest` 自检。规范见 `20-stage-and-props.md`
+- `scripts/check_shot_fit.py`：**镜头库查库门禁（v1.19）**——阶段 4 扫对照表「镜头库」栏，HARD 判空格 / 没点名查过 / 无口播版却没写「照卡现做」，并列出开做前必须读的卡；`--check` / `--selftest`。**删掉了原素材脚本的「用户确认」要求，不新增确认门**。规范见 `22-shot-library.md`
+- `scripts/check_variety.py`：**变奏与高点检查（v1.19）**——扫对照表「旋钮 / 高点」两栏，报没拧的拍、连续三拍只拧同一旋钮、高点没写「★ 现做」；只判流程不判审美；`--selftest`。规范见 `25-picture-and-words.md`
+- `scripts/sfx_pick.py`：**音效检索与清单校验（v1.19）**——按「还能当什么用 / 描述 / 分类 / 材质」或 `--kind` 22 类用途检索 218 个实录，输出对齐点 / 响度 / 许可；`--check` 校验清单引用都在库内；`--list` / `--selftest`。规范见 `23-sfx-library.md`
+- `scripts/sfx_library.py` / `_ff.py` / `sfx_mix.py` / `sfx_cue_page.py`：**音效库工具（v1.19）**——`build` 重测量并重建 `音效库记录.json/.md`、`usage` 汇总片子清单回库、按清单混音、生成逐条试听页（随 G2 交付）；`usage` / 试听页零额外依赖，`build` / `sfx_mix.py` 需 `numpy` + ffmpeg（numpy 延迟导入，缺它不影响回库）
 - `scripts/render_cache.py`：**帧缓存渲染器（v1.15）**——`init` 全片渲图片序列 / `plan` 只看改动页的影响范围与耗时估算 / `patch --pages` 只渲改动页+前后转场并覆盖帧 / `pack` 从序列+音轨封装 MP4；0-based 页号支持 `3-5` 范围；ffmpeg 手动混流 `voiceover.mp3`、帧号连续性检查、`--selftest`。规范见 `18-render-cache.md`
 - `scripts/make_audio.py` / `align_real_voice.py` / `build_timeline.py`：AI 配音、真人录音逐字对轴、时间轴生成
 - `scripts/capture_douyin.js`：无头 Chrome + CDP 截获抖音媒体流（模式 A 用）
@@ -81,6 +91,9 @@
 - `assets/templates/`：`Video.tsx` / `Root.tsx` / `scenes.json` 模板
 - `motion-lib/`：**Agent 通用动效库（49 个效果）**——`AGENTS.md` 通用入口、`INDEX.md` 按触发词检索、每个效果一张卡 + demo；`core/MotionKit.tsx` 是首选代码源，`MOTION-DIRECTOR.md` 选效果、`MOTION-TECHNIQUE.md` 质检、`MY-MOTIONS.md` 自定义效果。脱离本流水线也能单独用
 - `style-lib/`：**Agent 通用画风库（64 个画风 / 12 类）**——`AGENTS.md` 通用入口、`styles/INDEX.md` 按主题与触发词选、每个画风一张 `STYLE.md` + `style.json` + `demo.tsx`；`core/StyleKit.tsx` 是唯一渲染代码源（12 种底板族、纯 CSS、零新增依赖）。`STYLE-DIRECTOR.md` 选画风、`STYLE-TECHNIQUE.md` 质检、`MY-STYLES.md` 自定义画风。与动效库正交
+- `shot-lib/`：**口播镜头库（v1.19，20 镜头卡 + 4 镜头组 + 32 TSX 参考实现 + 8 口播版组件）**——`index/koubo-fit.md` 按句子类型查、`index/library-own.json` 机器索引、`index/thumbs/` 缩略图；`cards/` 每张卡有动效核心 / 参数表 / 怎么换内容 / 声音 / 已知坑；`demos/` 可直接改的 Remotion 代码；`kit/` 共用零件；`koubo-kit/KouboShots.tsx` 是已改好放进舞台就能用的口播版。规范见 `22-shot-library.md`
+- `assets/sfx-library/`：**218 个实录音效（v1.19）**——`音效库记录.json/.md` 逐条量过时长 / 起音 / 最响处 / 响度 / 峰值 / 对齐点 / 许可，按「还能当什么用」检索；`试听.html` 逐条试听页；`Sonniss-GDC-License.pdf` 许可原文。规范见 `23-sfx-library.md`
+- `assets/style-projects/`：**4 套实战风格工程（v1.19）**——笔记本 / 操作台（横屏）、书桌 / 简历（竖屏），每套 `STYLE.md`（逐场《好在哪》/ 值 / 招牌动作 / 锁死的和要拧的 / 红线 / 用过的片子）+ `values.ts` + `样片/` 关键帧；书桌含 OFL 字体。规范见 `24-style-projects.md`
 
 ## 工作目录约定
 

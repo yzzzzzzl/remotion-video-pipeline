@@ -31,6 +31,11 @@
 - **60 种整片画风 `style-lib/`**：12 类各 5 个，从深色科技发布到中国水墨、黑板粉笔、工程蓝图、像素 RPG；`StyleStage` 一个组件换皮，色板/字体/底板/材质全跟着变。与 49 个动效正交组合，一支片选 1 个画风 + 每章 1 个主动作。另附 A/B/C 可读性与色彩能量评级，防止「字看不清 / 整片偏灰」。
 - **观感工艺（v1.16）**：量化门禁过了仍可能像同一套幻灯片。主动作放 `StyleHero` 满幅演出，入场用 `feelOf` / `enterStyle` 吃该画风的物理质感（包豪斯是滑到位、水墨是晕开，而不是统一淡入），母题不能当成每帧角落的壁纸。阶段 5 跑 `scripts/look_craft_scan.py --check`。规范见 `references/19-look-craft.md`。
 - **舞台与物件（v1.17）**：画风只换皮。另选一个舞台，让文件、印章、天平这些物件随台词改变状态。纯字页不得超过两成，也不能连着三页。阶段 5 跑 `scripts/stage_prop_scan.py --check`。规范见 `references/20-stage-and-props.md`。
+- **音效与镜头零件（v1.18，v1.19 扩充）**：每页从 49 个动效里选一个零件，再配一声短音效（实录优先）。规范见 `references/21-sfx-and-shots.md`。
+- **口播镜头库 `shot-lib/`（v1.19）**：20 张镜头卡 + 4 个镜头组 + 32 个 Remotion 参考实现 + 8 个已改好的口播版组件，按「这句话在说哪一类事」查 `shot-lib/index/koubo-fit.md`；每张卡有动效核心、参数表、已知坑。阶段 4 强制查库，`scripts/check_shot_fit.py --check` 没过不许做画面。规范见 `references/22-shot-library.md`。
+- **218 个实录音效 `assets/sfx-library/`（v1.19）**：逐条量过时长、起音、最响处、响度、峰值与**对齐点**，按 22 类用途和「还能当什么用」检索（`scripts/sfx_pick.py`）；开始播放帧 = 画面帧 − 对齐点 × fps。附试听页与许可原文，`scripts/sfx_library.py usage` 能把用片经验汇总回库。v1.18 的 12 个合成音降为兜底。规范见 `references/23-sfx-library.md`。
+- **4 套实战风格工程 `assets/style-projects/`（v1.19）**：笔记本 / 操作台（横屏）、书桌 / 简历（竖屏），都是在真实口播片子上被认可过的整片样子。每套有逐场拆解《好在哪》、关键帧样片、`values.ts`、「锁死的和要拧的」六个旋钮与红线。规范见 `references/24-style-projects.md`。
+- **画面配合口播的「为什么」层（v1.19）**：`references/25-picture-and-words.md`（多媒体学习九条 +《主题不变，变奏不停》）；对照表加「旋钮 / 高点」两栏，跑 `scripts/check_variety.py` 防「都是一个调调」。数字只当体温计，不自己加秒数与次数配额。
 - **成片量化对齐门禁**：`scripts/visual_parity.py` 量切点密度 / 运动量 / 明暗起伏 / 色彩能量 / 最长静止段，与参考片基线对照；FAIL 会直接指出该改 skill 的哪一层，而不是只调这一条片子。规则见 `references/15-parity-gate.md`。
 - **镜头层动作**：`ShotEngine` 的 `camera`（推 / 拉 / 摇 / 视差 / 手持）+ 两档转场（`RHYTHM_CUT` 默认硬切 / `RHYTHM_FX` 7 种特效揭示）+ 首屏 `noFadeIn`，补上「元素在动但机位不动」这个老缺口。
 - **`LightKit` 质感与光照（v1.11.1）**：7 种明暗 preset、主光/补光/轮廓光、预生成贴图颗粒（`assets/media/noise.png` 拷到工程 `public/assets/`，不用逐帧重算的 `feTurbulence`）、三层软投影、辉光、景深散景、斜向窗光、暗角、调色——补上「CSS 平涂没有光照模型」这个洞。
@@ -69,8 +74,8 @@ remotion-video-pipeline/
 ├── AGENTS.md                    唯一通用入口：Agent 先读这份
 ├── SKILL.md                     主流程：七阶段、两道门、四条铁律
 ├── README.md                    本说明
-├── references/                  各阶段详细规范（00~18 + 02b 口播稿去 AI 味门禁 + 04b 镜头节奏；15 量化门禁 / 16 场景构图 / 17 材质光照 / 18 渲染缓存）
-├── scripts/                     环境体检、配音、对轴、时间轴生成、抖音流截获、visual_parity.py（11 项 + 2 细分覆盖率）、script_deai_scan.py（口播稿去 AI 味）、shot_rhythm_scan.py（镜头节奏）、asset_sourcing_scan.py（素材可追溯性与题材配额）、render_cache.py（帧缓存局部重渲）
+├── references/                  各阶段详细规范（00~25 + 02b 口播稿去 AI 味门禁 + 04b 镜头节奏；21 音效与零件 / 22 镜头库 / 23 音效库 / 24 风格工程 / 25 画面配合口播的「为什么」）
+├── scripts/                     环境体检、配音、对轴、时间轴生成、抖音流截获、visual_parity.py（11 项 + 2 细分覆盖率）、script_deai_scan.py、shot_rhythm_scan.py、asset_sourcing_scan.py、render_cache.py、check_shot_fit.py（查库门禁）、check_variety.py（变奏）、sfx_pick.py（音效检索/清单校验）、sfx_library.py / sfx_mix.py / sfx_cue_page.py
 ├── motion-lib/                  Agent 通用动效库（49 个效果，可单独使用）
 │   ├── AGENTS.md                通用入口；INDEX.md 效果索引
 │   ├── MOTION-DIRECTOR.md / MOTION-TECHNIQUE.md / MY-MOTIONS.md
@@ -85,16 +90,30 @@ remotion-video-pipeline/
 │   ├── styles/<slug>/          STYLE.md + style.json + demo.tsx + preview.jpg
 │   ├── styles/QUALITY.md       64 个画风的可读性 A/B/C 与色彩能量总表
 │   └── plugin/ .cursor/ .github/ 各 Agent 的自动发现入口
+├── shot-lib/                   口播镜头库（v1.19，用户自有素材）
+│   ├── AGENTS.md                通用入口；index/koubo-fit.md 按句子类型查
+│   ├── cards/ / groups/         20 张镜头卡 + 4 张镜头组卡（动效核心/参数表/已知坑）
+│   ├── demos/                   32 个 Remotion 参考实现 + 斜面板贴图
+│   ├── kit/                     polish.tsx / paper.ts / groupClock.ts / beatLand.ts
+│   ├── koubo-kit/               8 个已改好放进舞台就能用的口播版组件
+│   └── index/                   koubo-fit.md / library-own.json / thumbs/
 └── assets/
     ├── components/              可复用 Remotion 组件：
     │                            Chrome / ShotEngine / Opening / Motion.primitives
     │                            + LightKit（光照质感）/ DepthKit（3D 效果）/ SceneKit（10 种构图）
+    ├── sfx/                     12 个合成短音效（v1.18，现作兜底）
+    ├── sfx-library/             218 个实录音效（v1.19）：12 分类 + 补缺 22 子目录
+    │                            + 音效库记录.json/.md / sounds.json / 试听.html / Sonniss-GDC-License.pdf
+    ├── style-projects/          4 套实战风格工程（v1.19）：笔记本 / 操作台 / 书桌 / 简历
+    │                            每套 STYLE.md + values.ts + 样片/；书桌含 OFL 字体
     └── templates/               Video / Root / scenes.json 模板（Video 已按 v1.11 重写）
 ```
 
 ## 版本
 
-当前版本：**v1.15.0**（v1.11 质感能力 + 渲染性能修复 + 空屏/翻牌可读性修复 + 口播稿去 AI 味门禁 + 转场多样化与短闪屏门禁 + 素材三通道按对象分流与可追溯性门禁 + 帧缓存局部重渲）。
+当前版本：**v1.19.0**（在 v1.18 每页一个零件 + 一声短音效之上，正式收录用户自有的镜头库、218 个实录音效与 4 套实战风格工程，并补上「为什么」层）。
+
+v1.19 修的是「有能力却只有替代品」：用户提供 `F:\口播skill素材\` 并明确「只要是有用的都可以当作 skill 的素材，不论他是不是宣传片用的」。v1.18 写过「外部音效包和镜头源码许可不允许打包，本仓库不收录」，这个前提在用户是权利人、音效库记录里也确认过「可随 skill 一起发布」之后不再成立。落地：`shot-lib/`（20 张镜头卡 / 4 个镜头组 / 32 个 TSX 参考实现 / 8 个口播版组件 / 按句子类型查的 `koubo-fit.md`）与自动门禁 `check_shot_fit.py`；`assets/sfx-library/`（218 个逐条量过对齐点、响度、许可的实录）与 `sfx_pick.py` 检索 / 清单校验，12 个合成音降为兜底；`assets/style-projects/`（4 套真片认可的整片样子）与变奏门禁 `check_variety.py`；新增 `references/22`~`25`，其中 `25` 是硬指标背后的「为什么」。许可红线原样保留在 `23` §5 与 `Sonniss-GDC-License.pdf`：Sonniss 音效可作**成片素材**、不得原样单独出售、不得用于训练或开发 AI 模型。**G1/G2、只打断两次、默认横屏、四条铁律、阶段 6 量化门禁全部不变，不新增确认门**。
 
 v1.15 修的是「改一处要整片重渲」：用户连续追问后发现只是时间轴没动、画面内容变了也要等 26 分钟。新增 `references/18-render-cache.md` 与 `scripts/render_cache.py`——首次把全片渲成图片序列缓存，之后 `plan` 看影响范围、`patch --pages N` 只重渲改动页与前后各 15 帧转场覆盖、`pack` 从序列手动混流音轨封装。**只动画面不改时间轴**时改 1 页从约 26 分钟降到约 4 分钟；中间增删页/改时长/换录音导致帧号位移时禁用缓存，且局部改完仍要全片跑量化门禁，无豁免。G1/G2、只打断两次、默认横屏、四条铁律全部不变，**不新增确认门**。
 

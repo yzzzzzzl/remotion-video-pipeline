@@ -99,3 +99,4 @@ HARD：
 - [ ] 收尾用的是前面已经出现过的物件
 - [ ] 字幕在急推之后仍完整留在画面底部
 - [ ] `stage_prop_scan.py --check` 无 HARD
+- [ ] 这一页的动作有对应音效，见 `21-sfx-and-shots.md`

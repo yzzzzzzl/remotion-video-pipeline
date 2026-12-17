@@ -1,7 +1,7 @@
 ---
 name: remotion-video-pipeline
-description: 用 Remotion 做「口播讲解型」动画短视频的完整流水线：参考视频拆解（或只给主题直接推导）→ 原创口播稿 → 配音与逐字对轴 → 观点页/解释页交替的分镜动画 → 渲染成片。支持无参考视频、只给主题开工。含开头 15 秒黄金窗口强制规范（帧级快切 + 确定性特效 + 64 种整片画风）、成片与参考片的量化对齐门禁（切点密度/运动量/明暗起伏/色彩能量）、镜头层动作与画风可读性评级、两道必须停顿的用户确认门（选配音方式、审听音频后才做成片）。当用户要做横屏（默认）/竖屏（按需覆盖）讲解视频、知识动画、参考某条视频复刻同款风格、把一篇文章或口播稿变成带字幕和动画的 MP4、或要修改已做好的 Remotion 口播视频（删句、换录音、调节奏、重做开场）时使用。支持 64 种画风与 49 个动效组件正交组合。v1.11 起补齐「实拍质感 + 3D 渲染 + 平面排版」混合能力：LightKit 光照/噪点/投影/景深、DepthKit 漂浮 3D 卡片/粒子柱图/机械翻牌/挤出立体字/碎片炸开、SceneKit 10 种逐页轮换构图、ShotEngine 镜头级强运镜，并把构图多样性与高频质感纳入成片量化门禁。v1.12 起口播稿写完强制过去 AI 味门禁（声线基准、逐句特征诊断、双向核查、确定性扫描脚本），专治工整排比、名词串与书面腔。v1.13.1 起分屏密度由内容与参考片决定（一行一页与一句一屏都不是硬性要求），转场必须多样化（相邻不重复、全片 ≥3 种），阶段 4 镜头节奏静态门禁只卡短闪屏结果与转场单一。v1.14 起素材获取按对象分流（具体物件→联网检索 / 虚构氛围→AI 生成 / 精确可控→代码），阶段 4↔5 新增素材可追溯性门禁与三类覆盖率指标。v1.15 起阶段 6 改稿支持帧序列缓存：只动画面不改时间轴时只重渲改动页与前后转场帧，从图片序列重新封装成片并手动混流音轨，改 1 页从约 26 分钟降到约 4 分钟。v1.16 起阶段 5 强制观感工艺：主动作用 StyleHero 满幅演出，入场必须吃该画风的 motion.feel（feelOf / enterStyle），禁止角落几何壁纸和把主体关进白卡片；用 scripts/look_craft_scan.py --check 验收。v1.17 起画风只负责皮，另定一个舞台和一组反复出现的物件：一句话对应物件的一次状态变化，禁止整片居中大字；用 scripts/stage_prop_scan.py --check 验收。
-version: 1.17.0
+description: 用 Remotion 做「口播讲解型」动画短视频的完整流水线：参考视频拆解（或只给主题直接推导）→ 原创口播稿 → 配音与逐字对轴 → 观点页/解释页交替的分镜动画 → 渲染成片。支持无参考视频、只给主题开工。含开头 15 秒黄金窗口强制规范（帧级快切 + 确定性特效 + 64 种整片画风）、成片与参考片的量化对齐门禁（切点密度/运动量/明暗起伏/色彩能量）、镜头层动作与画风可读性评级、两道必须停顿的用户确认门（选配音方式、审听音频后才做成片）。当用户要做横屏（默认）/竖屏（按需覆盖）讲解视频、知识动画、参考某条视频复刻同款风格、把一篇文章或口播稿变成带字幕和动画的 MP4、或要修改已做好的 Remotion 口播视频（删句、换录音、调节奏、重做开场）时使用。支持 64 种画风与 49 个动效组件正交组合。v1.11 起补齐「实拍质感 + 3D 渲染 + 平面排版」混合能力：LightKit 光照/噪点/投影/景深、DepthKit 漂浮 3D 卡片/粒子柱图/机械翻牌/挤出立体字/碎片炸开、SceneKit 10 种逐页轮换构图、ShotEngine 镜头级强运镜，并把构图多样性与高频质感纳入成片量化门禁。v1.12 起口播稿写完强制过去 AI 味门禁（声线基准、逐句特征诊断、双向核查、确定性扫描脚本），专治工整排比、名词串与书面腔。v1.13.1 起分屏密度由内容与参考片决定（一行一页与一句一屏都不是硬性要求），转场必须多样化（相邻不重复、全片 ≥3 种），阶段 4 镜头节奏静态门禁只卡短闪屏结果与转场单一。v1.14 起素材获取按对象分流（具体物件→联网检索 / 虚构氛围→AI 生成 / 精确可控→代码），阶段 4↔5 新增素材可追溯性门禁与三类覆盖率指标。v1.15 起阶段 6 改稿支持帧序列缓存：只动画面不改时间轴时只重渲改动页与前后转场帧，从图片序列重新封装成片并手动混流音轨，改 1 页从约 26 分钟降到约 4 分钟。v1.16 起阶段 5 强制观感工艺：主动作用 StyleHero 满幅演出，入场必须吃该画风的 motion.feel（feelOf / enterStyle），禁止角落几何壁纸和把主体关进白卡片；用 scripts/look_craft_scan.py --check 验收。v1.17 起画风只负责皮，另定一个舞台和一组反复出现的物件：一句话对应物件的一次状态变化，禁止整片居中大字；用 scripts/stage_prop_scan.py --check 验收。v1.18 起每页再配一个已有镜头零件和一声原创短音效，音效由 scripts/build_sfx.py 合成，播放走 SfxBed。v1.19 起收录用户自有素材：20 张口播镜头卡 + 4 个镜头组 + 32 个 Remotion 参考实现 + 8 个口播版组件（shot-lib/，按句意查库并有静态门禁）、218 个逐条量过对齐点与响度的实录音效（assets/sfx-library/，含 22 类用途表与许可边界）、4 套在真片子上被认可过的整片风格工程（assets/style-projects/），并补上「画面怎么配合口播」的原理层与变奏旋钮门禁。
+version: 1.19.0
 ---
 
 # Remotion 口播讲解视频流水线
@@ -38,15 +38,15 @@ python scripts/check_env.py --mode whisper # G1 选了真人录音后复检
 
 | # | 阶段 | 关键产物 | 详情 |
 |---|---|---|---|
-| 0 | 定规格 | 时长 / 画幅（默认 **1920×1080 横屏**）/ **1 个整片画风** + **1 个舞台**（先查 `style-lib/styles/QUALITY.md` 的可读性等级，再从 `INDEX.md` 选皮，从 `20-stage-and-props.md` 选地方和物件，未指定按主题自动定，**不追问**）（**配音方式不在此定**） | 本文件 + `style-lib/STYLE-DIRECTOR.md` + `17-material-light.md` + **`20`** |
+| 0 | 定规格 | 时长 / 画幅（默认 **1920×1080 横屏**）/ **1 个整片画风** + **1 个舞台**（先查 `style-lib/styles/QUALITY.md` 的可读性等级，再从 `INDEX.md` 选皮，从 `20-stage-and-props.md` 选地方和物件；再按题材与手上素材自动匹配 `assets/style-projects/` 的 4 套实战风格工程之一，记 `style_project`，未指定按主题自动定，**不追问**）（**配音方式不在此定**） | 本文件 + `style-lib/STYLE-DIRECTOR.md` + `17-material-light.md` + **`20`** + **`24`** |
 | 1 | 配方卡（**双模式**） | 原片、抽帧、转写 + **配方卡**（风格+结构+节奏）+ **量化基线 `parity-baseline.json`** | A 拆解 `01` + `15` / **B 只给主题 `11`** |
 | 2 | 写口播稿 + **去 AI 味门禁** + 拆句 | `analysis/口播稿-V1.md`、`口播稿-纯文本.md`、`data/scenes.json` | `references/02-script-and-lines.md` + **`02b-script-deai.md`** |
 | 🚪 **G1** | **交付口播稿 + 选配音方式** | **用户的一次选择：自己录 / AI 生成** | `references/09-interaction-gates.md` |
 | 3 | 配音与时间轴 | `public/voiceover.mp3`、`data/timeline.json` | `references/03-audio-timeline.md` |
 | 🚪 **G2** | **交付音轨试听 + 确认** | **用户明确确认（AI 配音强制）** | `references/09-interaction-gates.md` |
-| 4 | 分镜设计（最关键） | `makeSceneShots()` 镜头表（每页标 **`scene` / `camera` / `zoom` / `light` / `chrome` / `asset` / `transition` / `asset_role`**）+ **分屏密度按内容定（不按行数配额）** + **转场多样化** + **镜头节奏门禁 `shot_rhythm_scan.py --check`** + 开场 6~7 种场景快切表 + 素材清单 + 画风 slug | `04` + **`04b-shot-rhythm.md`** + `10` + `16` + `15` §4 + `motion-lib/MOTION-DIRECTOR.md` |
+| 4 | 分镜设计（最关键） | `makeSceneShots()` 镜头表（每页标 **`scene` / `camera` / `zoom` / `light` / `chrome` / `asset` / `transition` / `asset_role` / `motion` / `shot` / `sfx`**）+ **按句意查 `shot-lib/` 镜头库（`check_shot_fit.py --check`）** + **分屏密度按内容定（不按行数配额）** + **转场多样化** + **镜头节奏门禁 `shot_rhythm_scan.py --check`** + 开场 6~7 种场景快切表 + 素材清单 + 画风 slug + **`旋钮` / `高点` 两栏（`check_variety.py`）** | `04` + **`04b-shot-rhythm.md`** + `10` + `16` + `15` §4 + **`22`** + **`25`** + `motion-lib/MOTION-DIRECTOR.md` |
 | 4↔5 | 素材获取（**按对象分流**） | **素材策略**（题材/外部目标）+ 每页 `asset_role` → **§3.4 决策树**：具体物件→联网检索 / 虚构氛围→AI 生成 / 精确可控→代码 → 统一画风 → 落 `public/assets/`；**`asset_sourcing_scan.py --check`** 校验可追溯性与配额 | **`12` §0.1 / §3.4 / §9** |
-| 5 | 视觉体系搭建 | **`LightStage` 光照 + `DepthKit` 3D + `SceneFrame` 构图** + `StyleStage` 画风底板 + 动效 + 素材引用；**Chrome 五件套改为按场景显隐**；**观感工艺：`StyleHero` 满幅 + `enterStyle` 吃画风质感 + `look_craft_scan.py --check`** | `05` + **`17-material-light.md`** + `16` + `10` + `13` + `14` + **`19-look-craft.md`** |
+| 5 | 视觉体系搭建 | **`LightStage` 光照 + `DepthKit` 3D + `SceneFrame` 构图** + `StyleStage` 画风底板 + 动效 + 素材引用；**镜头库参考实现按卡落地**，**实录音效按 `23` 扣对齐点后拷进 `public/sfx/` 由 `SfxBed` 播放**；**Chrome 五件套改为按场景显隐**；**观感工艺：`StyleHero` 满幅 + `enterStyle` 吃画风质感 + `look_craft_scan.py --check`** | `05` + **`17-material-light.md`** + `16` + `10` + `13` + `14` + **`19-look-craft.md`** + **`21` / `22` / `23` / `24`** |
 | 6 | 抽帧质检 + **量化对齐门禁** + 渲染 | 质检截图、**`visual_parity.py --check`（11 项指标）报告**、`validateSceneSequence()`、成片 MP4 | `06` + `15` §4 + `16` §7 + `17` §7 |
 | 7 | 改稿 | 删句/换录音/调节奏后的新成片；**只动画面不改时间轴时用帧缓存只重渲改动页（`render_cache.py patch`）** | `references/06-qc-render.md` §改稿 + **`18-render-cache.md`** |
 
@@ -130,6 +130,10 @@ python scripts/check_env.py --mode whisper # G1 选了真人录音后复检
 
 12. **画风是皮，舞台才是地方，物件才是内容。** 一次成片（蒸馏讲解）切点、字幕、明暗都按规范做了，画面仍是 35 页里的大多数「一个词 + 一条金线」。根因：铁律二被理解成「主体就是关键词」，质感门禁把颗粒和投影当成「有东西」，换 slug 只换了颜色。因此阶段 0 在 slug 之外再定 1 个舞台，阶段 4 每一页派该舞台里的一件物件，让它随这句台词改变状态。纯字页全片 ≤20%，不得连续 3 页。规范与 6 个舞台见 `references/20-stage-and-props.md`，物件代码在 `assets/components/PropKit.tsx`。阶段 5 跑 `python scripts/stage_prop_scan.py --src <工程>/src --check`。这道门不打断用户。
 
+### 真实素材库与「为什么」层（v1.19）
+
+13. **不是每句都要硬塞镜头，但每句都要查过镜头库。** 做全片最容易「做到后面就不回来查库」，不是没有合适的，是没回来查——结果后半段全是通用卡片。因此阶段 4 排对照表时每一句按 `shot-lib/index/koubo-fit.md` 的句子类型表查库，写「口播版组件 + 取哪一段」/「照卡现做 + 取哪个动作」/「不用：查过 xx、yy，为什么不合适」三选一，跑 `scripts/check_shot_fit.py --check` 才许做画面。音效同理：优先 `assets/sfx-library/` 的 218 个实录（**开始播放帧 = 画面帧 − 对齐点 × fps**），合成的 12 个只作兜底；许可红线见 `references/23-sfx-library.md` §5——Sonniss 音效可作成片素材、不得原样单独出售、不得用于训练或开发 AI 模型。整片意象层面按题材自动匹配 `assets/style-projects/` 的 4 套实战风格工程之一，读它的《好在哪》《锁死的和要拧的》《红线》，对照表加「旋钮 / 高点」两栏跑 `scripts/check_variety.py`。硬指标背后的「为什么」在 `references/25-picture-and-words.md`：数字只当体温计，找到该停下的地方要回答「这里有没有理由」。**以上全部是自动检查与自动选型，G1/G2 仍是仅有的两道门。**
+
 ## 工程结构（沿用即可）
 
 ```
@@ -192,6 +196,20 @@ cd <已有remotion工程> && cp -al node_modules <新工程路径>/node_modules
 | `references/20-stage-and-props.md` | **舞台与物件（v1.17）**：画风只是皮；6 个舞台、句意→物件状态、纯字页配额、字幕不要放进镜头缩放层 |
 | `assets/components/PropKit.tsx` | **舞台物件**：文件、印章、天平、路径、三格托盘、取舍叠、文件夹。色从本片色板传入 |
 | `scripts/stage_prop_scan.py` | **舞台物件静态扫描（v1.17）**：`no_prop` / `keyword_run` / `poster_ratio`；`--check` 命中 HARD 退出码 1；`--selftest` |
+| `references/21-sfx-and-shots.md` | **音效与镜头零件（v1.18，v1.19 扩充）**：每页一个 motion-lib 零件 + `shot` 镜头 + 一声短音效；句意对照表、`SfxBed` 落地 |
+| `references/22-shot-library.md` | **镜头库（v1.19，阶段 4 强制查库）**：20 张卡 / 4 个镜头组 / 32 个参考实现 / 8 个口播版组件，与 motion-lib·SceneKit·PropKit 分工、口播里改镜头三规矩、门禁与自检 |
+| `references/23-sfx-library.md` | **218 音效库（v1.19）**：22 类用途表、记录字段与对齐点/响度、配一条片子的七步、清单与许可边界（`Sonniss` 不得原样单独出售 / 不得用于训练或开发 AI 模型）、经验回库 |
+| `references/24-style-projects.md` | **4 套实战风格工程（v1.19）**：笔记本 / 操作台 / 书桌 / 简历的选型与风格卡格式、锁死的和要拧的六个旋钮、画幅与明暗红线冲突裁决、入库规则 |
+| `references/25-picture-and-words.md` | **画面怎么配合口播（v1.19）**：多媒体学习九条 +《主题不变，变奏不停》；硬指标背后的「为什么」层，数字只当体温计 |
+| `shot-lib/` | **口播镜头库（v1.19）**：`index/koubo-fit.md` 按句子类型查、`index/library-own.json` 机器索引、`index/thumbs/` 缩略图、`cards/` 20 张卡、`groups/` 4 张组卡、`demos/` 32 个 TSX 参考实现、`kit/` 共用零件、`koubo-kit/KouboShots.tsx` 8 个口播版组件 |
+| `assets/sfx-library/` | **218 个实录短音效（v1.19）**：12 个分类 + `补缺/` 22 个子目录；`音效库记录.json/.md`（逐条量过对齐点/响度/许可）、`sounds.json`、`记录草稿.json`、`试听.html`、`Sonniss-GDC-License.pdf` |
+| `assets/style-projects/` | **4 套被认可过的整片样子（v1.19）**：每套 `STYLE.md`（逐场《好在哪》/ 值 / 招牌动作 / 锁死的和要拧的 / 红线 / 用过的片子）+ `values.ts` + `样片/` 关键帧；书桌含 OFL 字体 |
+| `scripts/check_shot_fit.py` | **镜头库查库门禁（v1.19）**：扫对照表「镜头库」栏，HARD 判空着 / 没点名查过 / 无口播版却没写「照卡现做」，列出开做前要读的卡；`--check` / `--selftest`；**不新增确认门** |
+| `scripts/check_variety.py` | **变奏与高点门禁（v1.19）**：扫对照表「旋钮 / 高点」两栏，查没拧的拍、连续同旋钮、高点没写「★ 现做」；只判流程不判审美；`--selftest` |
+| `scripts/sfx_pick.py` | **音效检索与清单校验（v1.19）**：按「还能当什么用 / 描述 / 分类 / 材质」或 `--kind` 22 类检索候选（输出对齐点、响度、许可）；`--check` 校验引用都在库内且路径一致；`--list` / `--selftest` |
+| `scripts/sfx_library.py` / `_ff.py` / `sfx_mix.py` / `sfx_cue_page.py` | **音效库工具（v1.19）**：`build` 重测量并重建记录 / `usage` 把片子清单汇总回库 / 混音 / 生成逐条试听页。`usage` 与 `sfx_cue_page.py` 零额外依赖；`build` 与 `sfx_mix.py` 需 `numpy` + ffmpeg（已改为延迟导入，缺 numpy 不影响回库） |
+| `assets/sfx/` | **12 个原创合成短音效**（划过、点击、落印、纸张、轻点、上扬、重击、提示、打开、合上、确认、划掉）。由 `scripts/build_sfx.py` 合成；v1.19 起作实录库兜底 |
+| `assets/components/SfxBed.tsx` | 按帧播放短音效，放在镜头缩放层之外 |
 | `assets/components/Opening.tech.tsx` | **已验证横屏科技风开场**：7 页帧级快切 + 常驻 HUD；换主题改文件头色板与页表即可，见 `10-first-15s.md` §10 |
 | `motion-lib/` | **Agent 通用动效库（49 个效果）**：`AGENTS.md` 通用入口、`INDEX.md` 按触发词检索、每个效果一张 `MOTION.md` + `motion.json` + `demo.tsx`，`core/MotionKit.tsx` 是唯一代码源；`MOTION-DIRECTOR.md` 选效果、`MOTION-TECHNIQUE.md` 实现与质检、`MY-MOTIONS.md` 自定义效果。脱离本流水线也能单独用 |
 | `style-lib/` | **Agent 通用画风库（64 个画风 / 12 类）**：`AGENTS.md` 通用入口、`styles/INDEX.md` 按主题与触发词选、每个画风一张 `STYLE.md` + `style.json` + `demo.tsx`，`core/StyleKit.tsx` 是唯一渲染代码源（12 种底板族，纯 CSS 确定性）；`STYLE-DIRECTOR.md` 选画风、`STYLE-TECHNIQUE.md` 实现与质检、`MY-STYLES.md` 自定义画风。与动效库正交，也能脱离流水线单独用 |
@@ -222,6 +240,10 @@ cd <已有remotion工程> && cp -al node_modules <新工程路径>/node_modules
 - [ ] **用了讲解型动效的页**：动作绑台词锚点（`at(i)`，非拍秒数）、一页一个主动作、抽帧过「发声前 5 帧未出现 / 后 2 帧正进场 / 结果停稳」三帧（`13-motion-library.md` §6 / `motion-lib/MOTION-TECHNIQUE.md` §6）
 - [ ] **（v1.16 观感）** 主动作在 `StyleHero` 里且宽 ≥55%；入场是 `enterStyle(feelOf(...))`，不是 `popStyle`；常驻底板没有圆+三角+方；遮字仍能认出画风；`python scripts/look_craft_scan.py --src <工程>/src --check` 无 HARD（`19-look-craft.md`）
 - [ ] **（v1.17 舞台）** 配方卡有 `stage`；正文页是物件在变，不是居中大字；纯字页 ≤20% 且不连续 3 页；字幕在场景缩放层之外；`python scripts/stage_prop_scan.py --src <工程>/src --check` 无 HARD（`20-stage-and-props.md`）
+- [ ] **（v1.18 音效与零件）** 每页有 `motion`（motion-lib 组件）和 `sfx`（`assets/sfx-library/` 库内相对路径或 12 个合成兜底文件）；`public/sfx/` 已拷入；`SfxBed` 与口播同级播放，音量不盖住人声（`21-sfx-and-shots.md`）
+- [ ] **（v1.19 查库）** 对照表有「镜头库」栏且每格三选一；`python scripts/check_shot_fit.py <对照表.md> --check` 无 HARD，WARN 已裁决；镜头表每页标 `shot` 且与 `library-own.json` / koubo-fit 加粗名对得上；用了卡名的页已读卡的动效核心 / 参数表 / 已知坑（`22-shot-library.md`）
+- [ ] **（v1.19 音效库）** `python scripts/sfx_pick.py --check analysis/音效清单.json` 无 HARD；开始播放帧已扣 `对齐点 × fps`；`压在说话下面 = 只放句间` 的音没压在人声上；试听页随 G2 一并交付；许可按 `23-sfx-library.md` §5 复核（Sonniss 不单独出售、不用于训练/开发 AI 模型）
+- [ ] **（v1.19 风格工程与变奏）** 配方卡写了 `style_project`（或不用的理由）；读过该套 `STYLE.md` 的《好在哪》《锁死的和要拧的》《红线》与样片；对照表有「旋钮」「高点」两栏，`python scripts/check_variety.py <对照表.md>` 无 HARD；高点是从这条片子的素材现做的（`24-style-projects.md` / `25-picture-and-words.md`）
 - [ ] **若用了外部素材**：清单来源/授权/落地文件无空字段、授权可追溯，且计入 `external_shots` 而非 `rendered_shots`；素材已统一画风、用 `staticFile()` 从 `public/assets/` 引用；逐页过 `12` §7 四条铁律（非整页/有运动/卡字幕帧/不叠大段文字），音效未盖过口播
 - [ ] 任一门禁 FAIL 已按 `15` §5 **回到对应 skill 层修复并重走阶段 4~6**，不是只在 `<workdir>` 里手调单片
 - [ ] `ffprobe` 时长 = `timeline.durationInFrames / fps`，音轨长度对齐（差 < 0.1s）
@@ -255,4 +277,6 @@ cd <已有remotion工程> && cp -al node_modules <新工程路径>/node_modules
 - v1.14.0：**让「联网搜素材」从文档能力变成可执行 + 可验收的能力**。触发它的是用户质疑「skill 不是可以联网搜素材吗，怎么感觉没用过」。诊断：v1.11 把 AI 生成写成全局第一通道、检索降级兜底；`scripts/` 8 个脚本无一负责检索下载，`12` §3.1 只写「用联网搜索」四个字；`asset_coverage` 只读 `covered_shots` 两个数，而 `12` §0 又把 ≥960×540 本地渲染示例图算作非代码元素——实测 `skill-promo` 覆盖率 0.476 全靠本地重渲的画风预览与官方 logo CDN 直取，`v111-update` 只用了一张 AI 生成的 showroom，两支都没走过 §3.1 渠道表里的任何图库。落地：`references/12-asset-sourcing.md` 重写为**按对象分流的决策树**（真实存在的具体物件→联网检索、虚构氛围/场景→AI 生成、精确可控→代码/本地渲染；三者可叠加，文字一律 Remotion 渲染），新增「素材策略」`asset_strategy`、镜头表 `asset_role`、清单 `source_kind`、三类覆盖率口径、Openverse API + curl 可复制模板与配比表；新增 `scripts/asset_sourcing_scan.py`（可追溯性 HARD：source URL / license / file / AI prompt；题材配额 WARN；旧清单只给迁移 WARN 不判死；`--selftest`）；`visual_parity.py` 升 1.2.0，拆出 `external_asset_coverage`（下限 0.05）与 `rendered_preview_coverage`（只报告），清单缺细分字段时 11 项判定完全不变；`15` §2/§6、`SKILL` / `AGENTS` / `README` 同步挂接。实测：两支旧清单 `--check` 均 PASS（分别 2 / 4 条迁移 WARN，`v111-update` 正确命中 `no_external_asset` + `rendered_only_coverage`），v4 成片量化门禁 11 项全 PASS。**不是每片必搜**：纯抽象题材写 C 档理由即可，配额是 WARN。G1/G2、只打断两次、默认横屏、四条铁律、阶段 6 原有判定全部不变，**不新增确认门**。
 - v1.16.0：**补「材料感」——量化门禁过了，画面仍像同一套幻灯片。** 触发它的是一支包豪斯介绍片：切点、运动、明暗全部 PASS，看起来仍是每帧角落钉着圆三角方、要讲的东西缩在白卡片里、所有画风共用淡入上滑。根因是 `STYLE.md` 的 `motion.feel` 没有进代码，`StyleStage` 给平涂族贴同一组角标，官方示例又把主动作放进 `StyleCard`。落地：新增 `references/19-look-craft.md`（画风六件事、母题不能当壁纸、主动作满幅、8 种质感对照、遮字测试）与 `scripts/look_craft_scan.py`（`wallpaper_kit` / `generic_pop` / `card_without_hero` 三项 HARD，`--selftest`）；`MotionKit` 新增 `feelOf` / `enterStyle`，场景页按画风卡选择 `snap` / `ink` / `spring` 等，`popStyle` 仅留给旧组件内部；`StyleKit` 去掉平涂族的圆方三角角标和整页细边框，新增 `StyleHero`，`StyleCard` 降为证据条。官方示例改为满幅主体 + `enterStyle`。**G1/G2、只打断两次、默认横屏、画面四条、阶段 6 量化门禁全部不变，不新增确认门**；这道门在阶段 5，不用等渲染。
 - v1.17.0：**补「地方和物件」——皮换了，画面仍是居中大字。** 触发它的是把本流水线与一套口播视觉化流程对照：那边一句话是一个地方上的物件在动，这边一支蒸馏讲解片大多数镜头是「一个词 + 金线 + 字幕」。诊断：铁律二被当成「主体就是关键词」；质感门禁认可颗粒和投影；64 个 slug 只换色和字，不提供反复出现的东西。落地：新增 `references/20-stage-and-props.md`（6 个舞台、句意到物件状态、纯字页 ≤20% 且不得连续 3 页）、`assets/components/PropKit.tsx`（文件 / 印章 / 天平 / 路径 / 托盘 / 取舍 / 文件夹）、`scripts/stage_prop_scan.py`（`no_prop` / `keyword_run` / `poster_ratio`，`--selftest`）。`Video.example.tsx` 把字幕移出镜头缩放层，避免急推把字幕推出画面。`04`、`08`、`STYLE-DIRECTOR` 写明：词是标签，物件才是主体。**G1/G2、只打断两次、默认横屏、画面四条、阶段 6 量化门禁全部不变，不新增确认门。**
+- v1.18.0：**补上音效和「每页一个镜头零件」。** 外部音效包和镜头源码不能打包进本 skill。落地用自己合成的 12 个短音效（`scripts/build_sfx.py` → `assets/sfx/`）、已有的 49 个 motion-lib 组件按句意选用，以及 `SfxBed` 在口播旁边点一下。规范见 `references/21-sfx-and-shots.md`。**G1/G2、只打断两次、不新增确认门。**
+- v1.19.0：**把用户自己的素材库正式收进来，并补上「为什么」层。** 触发它的是用户提供 `F:\口播skill素材\` 并明确「只要是有用的都可以当作 skill 的素材，不论他是不是宣传片用的」——诊断结论：v1.18 的「外部许可不允许打包」这条前提已不成立（用户是权利人，音效库记录里也确认过可随 skill 发布），而此前用 12 个合成音与 49 个通用动效顶着，缺的是三样真东西：① **一整段怎么演**的镜头库（`shot-lib/`：20 张卡 / 4 组 / 32 个 TSX 参考实现 / 8 个口播版组件 / 按句子类型查的 `koubo-fit.md`）与「每句都查过库」的自动门禁 `scripts/check_shot_fit.py`；② **逐条量过对齐点与响度的 218 个实录音效**（`assets/sfx-library/`，含 22 类用途表、许可原文、试听页）与 `scripts/sfx_pick.py` 检索/清单校验，合成音降为兜底；③ **4 套在真片子上被认可过的整片风格工程**（`assets/style-projects/`，逐场《好在哪》/ 样片 / 旋钮与高点 / 红线）与「主题不变变奏不停」的原理层 `25-picture-and-words.md`、`scripts/check_variety.py`。新增 `references/22`~`25`，改写 `21` §0 的旧结论，阶段 0/4/5、铁律 13、资源表、交付前检查、`AGENTS.md` / `README.md` 同步挂接。原始素材的许可边界写进 `23` §5 并原样保留 `Sonniss-GDC-License.pdf`；`check_shot_fit.py` 特意删掉原脚本的「用户确认」要求，**G1/G2、只打断两次、默认横屏、画面四条铁律、阶段 6 量化门禁全部不变，不新增确认门**。
 - 官方 Remotion skill（项目脚手架与 API 速查）：`<skill 根目录同级>/remotion-skills/skills/remotion-create`
